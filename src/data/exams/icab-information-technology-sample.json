@@ -1,0 +1,643 @@
+{
+  "examTitle": "ICAB Information Technology Sample Paper",
+  "subject": "Information Technology",
+  "durationMinutes": 90,
+  "passPercentage": 50,
+  "keyStatus": "unofficial-ai",
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following was the first electric digital computer?",
+      "options": ["ENIVAC", "UNIVAC", "ALTAIR", "IBM PC"],
+      "correctIndex": 0,
+      "explanation": "ENIAC (printed as ENIVAC in the sample paper) was the first general-purpose electronic digital computer (1945); UNIVAC was the first commercially produced computer."
+    },
+    {
+      "id": 2,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is personal computer?",
+      "options": ["Microcomputer", "Mainframe Computer", "Super computers", "None of them"],
+      "correctIndex": 0,
+      "explanation": "A personal computer (PC) is classified as a microcomputer built around a microprocessor for individual use."
+    },
+    {
+      "id": 3,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The Information Systems evolved over a period in recent decades. In which decade, the concept of Strategic Information System (SIS) evolved?",
+      "options": ["1970s – 1980s", "1980s – 1990s", "1990s – 2000s", "2000s – date"],
+      "correctIndex": 1,
+      "explanation": "In O'Brien & Marakas's evolution of IS roles, Strategic Information Systems (SIS) and end-user support emerged during the 1980s–1990s."
+    },
+    {
+      "id": 4,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is/are not a fundamental role of Information Systems in business?",
+      "options": [
+        "Support of business process and operations",
+        "Support of decision making",
+        "Support of strategies for competitive advantages",
+        "Support of reporting to different management level"
+      ],
+      "correctIndex": 3,
+      "explanation": "The three fundamental roles of IS in business are supporting business processes/operations, decision making, and strategies for competitive advantage; reporting to management levels is a specific MIS function rather than one of the three fundamental roles."
+    },
+    {
+      "id": 5,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In transaction process system, transactions are processed in two ways: Batch processing & Real time processing.",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "Transaction Processing Systems (TPS) process transactions either in accumulated batches (batch processing) or immediately as they occur (real-time/online processing)."
+    },
+    {
+      "id": 6,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Executive Information System (EIS) provides:",
+      "options": [
+        "Information in form of reports",
+        "Support in decision making",
+        "Critical information from wide verity of sources",
+        "Operational support"
+      ],
+      "correctIndex": 2,
+      "explanation": "An Executive Information System (EIS) delivers critical strategic information drawn from a wide variety of internal and external sources in easy-to-use formats for top executives."
+    },
+    {
+      "id": 7,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which is not a component of Information System (IS)?",
+      "options": [
+        "Hardware and Software",
+        "People",
+        "Policies and Procedures",
+        "Internet",
+        "Data Resources"
+      ],
+      "correctIndex": 3,
+      "explanation": "Core components of an Information System are people, hardware, software, data resources, networks, and procedures/policies. The Internet is a specific global network rather than a generic IS component."
+    },
+    {
+      "id": 8,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Expert systems are knowledge-based systems that provide expert advice and act as expert _____ to users.",
+      "options": ["Consultants", "Manager", "Employee", "Decision maker"],
+      "correctIndex": 0,
+      "explanation": "Expert systems encode domain knowledge to provide expert advice and act as expert consultants to end users."
+    },
+    {
+      "id": 9,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which is/are not part of Management Support Systems?",
+      "options": [
+        "Executive Information System",
+        "Process Control System",
+        "Enterprise Collaboration System",
+        "Decision Support System",
+        "Management Information System"
+      ],
+      "correctIndices": [1, 2],
+      "explanation": "Management Support Systems comprise MIS, DSS, and EIS. Process Control Systems and Enterprise Collaboration Systems belong to Operations Support Systems."
+    },
+    {
+      "id": 10,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the options below completes the sentence correctly?\n\nCross-functional integration is needed in today's business environment because ______",
+      "options": [
+        "management needs to be presented with a comprehensive picture of the company as a whole",
+        "management needs to be presented with detailed reports on each function independently",
+        "management needs to be presented with reports comparing effectiveness and efficiency of each function in the business",
+        "None of the above"
+      ],
+      "correctIndex": 0,
+      "explanation": "Cross-functional integration connects functional silos so management receives a comprehensive, enterprise-wide view of company operations."
+    },
+    {
+      "id": 11,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Information is the data which _____ and _____ context for end users.",
+      "options": [
+        "Meaningful, beautiful",
+        "Thoughtful, useful",
+        "Meaningful, useful",
+        "Valuable, significant"
+      ],
+      "correctIndex": 2,
+      "explanation": "Information is defined as data that has been converted into a meaningful and useful context for specific end users."
+    },
+    {
+      "id": 12,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Knowledge workers are people who",
+      "options": [
+        "Develop and operate information systems",
+        "Create, use and distribute information",
+        "Use information that system produces",
+        "Preserve information"
+      ],
+      "correctIndex": 1,
+      "explanation": "Knowledge workers spend most of their time collaborating in teams and creating, using, and distributing information."
+    },
+    {
+      "id": 13,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Information processing instructions are called_________.",
+      "options": ["Programs", "Procedures", "Software", "Logics"],
+      "correctIndex": 2,
+      "explanation": "Software resources encompass all sets of information processing instructions (comprising both computer programs and human operating procedures). Note: verify whether the setter intended 'Procedures' specifically for people-facing information processing instructions."
+    },
+    {
+      "id": 14,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "ROM is volatile memory.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Read-Only Memory (ROM) is non-volatile and retains its contents without power; RAM is volatile memory."
+    },
+    {
+      "id": 15,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "If one disk is failed, data can be recovered from backups automatically stored on another disk. Which disk has this feature?",
+      "options": ["Floppy disk", "Hard disk drive", "RAID", "RFID"],
+      "correctIndex": 2,
+      "explanation": "RAID (Redundant Array of Independent Disks) provides fault tolerance and automatic recovery across redundant drives when a disk fails."
+    },
+    {
+      "id": 16,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which software manages and supports operations of computers systems and network?",
+      "options": [
+        "Application software",
+        "System software",
+        "General Purpose Application Software",
+        "Application Specific Programs"
+      ],
+      "correctIndex": 1,
+      "explanation": "System software (such as operating systems and network management programs) manages and supports the operations of computer systems and networks."
+    },
+    {
+      "id": 17,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Groupware is software that helps work groups and teams collaborate to accomplish single assignment.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Groupware helps workgroups and teams collaborate to accomplish group assignments broadly, not only a single assignment."
+    },
+    {
+      "id": 18,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A software license that allows modifications and derived work is the following:",
+      "options": ["Shareware", "Freeware", "Open Source", "Commercial"],
+      "correctIndex": 2,
+      "explanation": "Open-source licenses grant access to source code and allow users to modify and create derived works."
+    },
+    {
+      "id": 19,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which statement is wrong for open source software?",
+      "options": [
+        "Allow anyone to contribute to the software",
+        "Development code can be used by anyone",
+        "One has to pay to own the software",
+        "It is free to use"
+      ],
+      "correctIndex": 2,
+      "explanation": "Open-source software does not require paying a license fee to own or use it; its source code is freely accessible under open-source terms."
+    },
+    {
+      "id": 20,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is COBOL?",
+      "options": [
+        "Machine language",
+        "Assembler language",
+        "High level languages",
+        "Fourth Generation Languages"
+      ],
+      "correctIndex": 2,
+      "explanation": "COBOL (Common Business-Oriented Language) is a classic third-generation high-level programming language."
+    },
+    {
+      "id": 21,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is interpreter?",
+      "options": [
+        "Translates symbolic instruction codes of programs in machine language",
+        "Translate high level language statement",
+        "Translate and execute statement in a program at a time",
+        "None of these"
+      ],
+      "correctIndex": 2,
+      "explanation": "An interpreter translates and executes one program statement at a time, whereas an assembler handles symbolic assembly codes and a compiler translates the full high-level program beforehand."
+    },
+    {
+      "id": 22,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is the mostly used database structure?",
+      "options": [
+        "Network structure",
+        "Hierarchical Structure",
+        "Relational Structure",
+        "All of them"
+      ],
+      "correctIndex": 2,
+      "explanation": "The relational database structure (storing data in related two-dimensional tables) is the most widely used database model."
+    },
+    {
+      "id": 23,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Data marts are subdivided into data warehouse",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. The relationship is reversed: a central data warehouse is subdivided into smaller, subject-specific data marts."
+    },
+    {
+      "id": 24,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Enterprise Collaboration System consists of ______.",
+      "options": ["Communication", "Coordination", "Collaborate", "All of them"],
+      "correctIndex": 3,
+      "explanation": "Enterprise Collaboration Systems (ECS) support team communication, coordination, and collaboration."
+    },
+    {
+      "id": 25,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is E-mail?",
+      "options": [
+        "Electronic communication tool",
+        "Electronic Conferencing tool",
+        "Collaborative work management tool",
+        "None of them"
+      ],
+      "correctIndex": 0,
+      "explanation": "In Enterprise Collaboration System classifications, e-mail is an electronic communication tool."
+    },
+    {
+      "id": 26,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is Chat Systems?",
+      "options": [
+        "Electronic communication tool",
+        "Electronic Conferencing tool",
+        "Collaborative work management tool",
+        "None of them"
+      ],
+      "correctIndex": 1,
+      "explanation": "In O'Brien's ECS tools taxonomy, chat systems are categorized under electronic conferencing tools alongside discussion forums and video conferencing."
+    },
+    {
+      "id": 27,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which can integrate front end office and back end office of a business?",
+      "options": ["EAI", "ERP", "Database", "Program"],
+      "correctIndex": 0,
+      "explanation": "Enterprise Application Integration (EAI) software integrates front-office (customer-facing) and back-office (internal operations) business applications."
+    },
+    {
+      "id": 28,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What does cover Marketing Information System?",
+      "options": [
+        "Sales Force Automation",
+        "Customer Relationship Manager",
+        "Interactive Marketing",
+        "All of them"
+      ],
+      "correctIndex": 3,
+      "explanation": "Marketing Information Systems cover sales force automation, customer relationship management, interactive marketing, sales management, and market research."
+    },
+    {
+      "id": 29,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which tool can be used to track customer online behavior?",
+      "options": [
+        "Business Intelligence",
+        "Cookies",
+        "Advertisements",
+        "Digital billboard"
+      ],
+      "correctIndex": 1,
+      "explanation": "Browser cookies store small pieces of user/session data used by websites to track online customer browsing and purchasing behavior."
+    },
+    {
+      "id": 30,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which one is the oldest and widely used system?",
+      "options": [
+        "Accounting System",
+        "Marketing System",
+        "Manufacturing System",
+        "Human resources System"
+      ],
+      "correctIndex": 0,
+      "explanation": "Accounting Information Systems are the oldest and most widely used information systems in business."
+    },
+    {
+      "id": 31,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which one is not financial information system?",
+      "options": [
+        "Investment Management",
+        "Capital Budgeting",
+        "Payroll",
+        "Financial Planning"
+      ],
+      "correctIndex": 2,
+      "explanation": "Payroll is an operational accounting/HR system, whereas investment management, capital budgeting, cash management, and financial planning belong to financial management information systems."
+    },
+    {
+      "id": 32,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which type of ecommerce sites offer customers an attractive web storefront?",
+      "options": ["B2C", "B2B", "C2C", "All of them"],
+      "correctIndex": 0,
+      "explanation": "Business-to-Consumer (B2C) e-commerce sites build attractive online storefronts and catalogs to market and sell directly to retail consumers."
+    },
+    {
+      "id": 33,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is/are example(s) of functional e-business system?",
+      "options": [
+        "Enterprise Resource Planning (ERP)",
+        "Customer Relationship Management (CRM)",
+        "Human Resource Management System (HRMS)",
+        "Supply Chain Management System (SCM)"
+      ],
+      "correctIndex": 2,
+      "explanation": "HRMS is a functional business system supporting the HR department, whereas ERP, CRM, and SCM are cross-functional enterprise systems spanning multiple functions."
+    },
+    {
+      "id": 34,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which tool will help customers to find e-commerce site quickly?",
+      "options": [
+        "Digital marketing",
+        "SEO (Search engine optimization)",
+        "Web store",
+        "Advertising"
+      ],
+      "correctIndex": 1,
+      "explanation": "Search Engine Optimization (SEO) improves a website's visibility and ranking in search engine results so customers can find it quickly."
+    },
+    {
+      "id": 35,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which of the following is/are examples of B2B ecommerce businesses?",
+      "options": ["Bikroy.com", "Shopup.com", "Alibaba.com", "Amazon.com"],
+      "correctIndices": [1, 2],
+      "explanation": "ShopUp (Bangladesh's B2B commerce platform connecting retailers and suppliers) and Alibaba.com (global wholesale marketplace) are B2B e-commerce businesses, whereas Bikroy.com is primarily C2C and Amazon.com is primarily B2C."
+    },
+    {
+      "id": 36,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following shall be considered as key success factors for e-commerce business?\n\ni. Selection and value\nii. Performance and service\niii. Look and feel\niv. Advertising and incentives\nv. Personal attention",
+      "options": [
+        "i, ii, iii and v",
+        "i, ii, iv and v",
+        "ii, iii, iv and v",
+        "None",
+        "All"
+      ],
+      "correctIndex": 4,
+      "explanation": "All five items (selection and value, performance and service, look and feel, advertising and incentives, and personal attention) are core e-commerce success factors."
+    },
+    {
+      "id": 37,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "“Cryptocurrency and blockchain are the same thing”?",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Blockchain is the underlying distributed ledger technology, while cryptocurrency is only one application built on top of blockchain."
+    },
+    {
+      "id": 38,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following typically is the largest cost in implementing an ERP software?",
+      "options": [
+        "Software License",
+        "Hardware and Infrastructure",
+        "Process Reengineering",
+        "Change Management"
+      ],
+      "correctIndex": 2,
+      "explanation": "Business process reengineering typically accounts for the largest single share (over 40%) of total ERP implementation costs."
+    },
+    {
+      "id": 39,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is/are not considered as the challenges for implementing ERP in Bangladesh?",
+      "options": [
+        "Business process standardization",
+        "Understanding local needs",
+        "Technical issues",
+        "Data quality issues",
+        "None of the above"
+      ],
+      "correctIndex": 4,
+      "explanation": "All four listed factors (business process standardization, understanding local needs, technical issues, and data quality issues) are real challenges in ERP implementation in Bangladesh, so 'None of the above' is correct."
+    },
+    {
+      "id": 40,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which e-commerce is the wholesale and supply side of commercial process where business buy, sell or trade with other business?",
+      "options": ["B2C", "B2B", "C2C", "All of them"],
+      "correctIndex": 1,
+      "explanation": "Business-to-Business (B2B) e-commerce encompasses the wholesale and supply-chain side where businesses transact with other businesses."
+    },
+    {
+      "id": 41,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "______ systems are major form of electric payment system in banking and retailing industries.",
+      "options": ["EFT", "ATMS", "Check payment", "Cash payment"],
+      "correctIndex": 0,
+      "explanation": "Electronic Funds Transfer (EFT) systems are a major form of electronic payment system in banking and retailing industries."
+    },
+    {
+      "id": 42,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which is/are not a major component of a CRM application?",
+      "options": [
+        "Sales",
+        "Marketing and Fulfillment",
+        "Customer Service and Support",
+        "Retention and Loyalty Program"
+      ],
+      "correctIndex": 3,
+      "explanation": "The three core operational CRM pillars are Sales, Marketing & Fulfillment, and Customer Service & Support; Retention and Loyalty Program is often treated as an outcome/phase rather than a core pillar (note: verify against course notes, as O'Brien's 5-component diagram also lists Retention and Loyalty Programs)."
+    },
+    {
+      "id": 43,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Why does CRM mostly fail?",
+      "options": [
+        "Lack of senior management sponsorship",
+        "Improper change management",
+        "Lack of or poor integration between CRM and core business system",
+        "Lack of end user incentives"
+      ],
+      "correctIndex": 0,
+      "explanation": "Lack of senior management sponsorship (alongside weak preparation and change management) is widely cited as the primary driver of CRM project failure. Note: verify against your ICAB lecture slides whether 'Improper change management' or 'Poor integration' is keyed."
+    },
+    {
+      "id": 44,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which CRM allows to analyse, predict and derive customer value?",
+      "options": [
+        "Operational CRM",
+        "Analytical CRM",
+        "Collaborative CRM",
+        "Portal Based CRM"
+      ],
+      "correctIndex": 1,
+      "explanation": "Analytical CRM extracts and analyzes customer data to identify trends, predict behavior, and derive customer lifetime value."
+    },
+    {
+      "id": 45,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which is a cross functional enterprise system that supports the basic internal business process of a company?",
+      "options": ["CRM", "ERP", "SCM", "E-commerce"],
+      "correctIndex": 1,
+      "explanation": "Enterprise Resource Planning (ERP) is a cross-functional enterprise system integrating core internal business processes such as finance, manufacturing, HR, and logistics."
+    },
+    {
+      "id": 46,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "______ involves the electronic exchange of business transaction documents over internet and other networks between supply chain trading partner?",
+      "options": ["EDI", "SCM", "ERP", "CRM"],
+      "correctIndex": 0,
+      "explanation": "Electronic Data Interchange (EDI) is the standardized electronic exchange of business documents (such as purchase orders and invoices) between supply chain trading partners."
+    },
+    {
+      "id": 47,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "According to Metcalfe’s law, how many connections will be made between 12 nodes?",
+      "options": ["66", "120", "60", "96"],
+      "correctIndex": 0,
+      "explanation": "By Metcalfe's law, the number of unique pairwise connections among n nodes is n(n − 1) / 2 = 12 × 11 / 2 = 66."
+    },
+    {
+      "id": 48,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Open system is programming that serves to glue together or mediate between two separate programs.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Software that glues together or mediates between two separate programs is called middleware, not an open system."
+    },
+    {
+      "id": 49,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which one is a network inside an organization that use internet technologies to provide internet like environment within enterprise?",
+      "options": ["Internet", "Extranet", "Intranet", "All of them"],
+      "correctIndex": 2,
+      "explanation": "An intranet is a private internal network within an organization that uses Internet protocols and web technologies."
+    },
+    {
+      "id": 50,
+      "subject": "Information Technology",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which will establish secure intranets and extranets?",
+      "options": ["VPN", "Terminal", "Network server", "Routing"],
+      "correctIndex": 0,
+      "explanation": "A Virtual Private Network (VPN) uses encryption and tunneling over public networks to establish secure intranets and extranets."
+    }
+  ]
+}
