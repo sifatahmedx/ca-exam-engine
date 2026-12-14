@@ -2,7 +2,7 @@
 
 Zero-backend, client-side timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across **Accounting**, **Business, Technology & Finance**, **Information Technology**, and related subjects.
 
-**Live site:** https://siyam-eng.github.io/exam-engine/
+**Live site:** https://sifatahmedx.github.io/ca-exam-engine/
 
 ## Features
 

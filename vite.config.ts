@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  base: '/exam-engine/',
+  base: '/ca-exam-engine/',
   plugins: [react(), tailwindcss()],
   test: {
     environment: 'jsdom',
