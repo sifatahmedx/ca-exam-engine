@@ -486,11 +486,6 @@ export function SetupView({
                                 Custom
                               </span>
                             )}
-                            {card.keyStatus === 'unofficial-ai' && (
-                              <span className="inline-flex items-center rounded-[4px] border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                                Unofficial AI Key
-                              </span>
-                            )}
                           </div>
 
                           <h3 className="text-base font-semibold leading-snug text-[#212529] transition-colors duration-150 group-hover:text-[#73060A]">

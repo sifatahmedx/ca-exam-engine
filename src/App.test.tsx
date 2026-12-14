@@ -54,7 +54,7 @@ describe('CA Exam Engine UI integration', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders ICAB CA sample papers with Unofficial AI Key badges, marks, exhibits, and filters by CA subject', async () => {
+  it('renders ICAB CA sample papers without pre-exam AI warning badges and filters by CA subject', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -78,8 +78,8 @@ describe('CA Exam Engine UI integration', () => {
       within(library).getByText('ICAB Principles of Taxation Sample Paper'),
     ).toBeInTheDocument();
 
-    // Metadata & Unofficial AI Key badges
-    expect(within(library).getAllByText('Unofficial AI Key')).toHaveLength(7);
+    // No pre-exam AI Key badges; marks, duration, and exhibits displayed cleanly
+    expect(within(library).queryByText(/Unofficial AI Key/i)).toBeNull();
     expect(within(library).getAllByText(/100 marks/i)).toHaveLength(5);
     expect(within(library).getAllByText(/94 marks/i)).toHaveLength(1);
     expect(within(library).getAllByText(/50 marks/i)).toHaveLength(1);
@@ -125,7 +125,7 @@ describe('CA Exam Engine UI integration', () => {
     ).toBeInTheDocument();
   });
 
-  it('lazy-loads a CA sample paper card into Start Exam modal with Total Marks and Unofficial AI Key notice', async () => {
+  it('lazy-loads a CA sample paper card into Start Exam modal with Total Marks and without pre-exam AI Key notice', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -138,7 +138,7 @@ describe('CA Exam Engine UI integration', () => {
     expect(
       within(startModal).getByText('ICAB Certificate Level Accounting Sample Paper'),
     ).toBeInTheDocument();
-    expect(within(startModal).getByText('Unofficial AI Key')).toBeInTheDocument();
+    expect(within(startModal).queryByText(/Unofficial AI Key/i)).toBeNull();
     expect(within(startModal).getByText(/Total Marks/i)).toBeInTheDocument();
     expect(within(startModal).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(60);
   });
@@ -348,6 +348,15 @@ describe('CA Exam Engine UI integration', () => {
       within(confirmDialog).getByRole('button', { name: /Submit all and finish/i }),
     );
 
+    // Post-submission AI-generated answer warning banner on Result & Solution page
+    const aiWarning = screen.getByRole('note', {
+      name: /AI-generated answer key warning/i,
+    });
+    expect(
+      within(aiWarning).getByText(/AI-Generated Results & Solutions/i),
+    ).toBeInTheDocument();
+    expect(within(aiWarning).getByText(/official ICAB answer sheet/i)).toBeInTheDocument();
+
     // ResultView Summary: 6 + 2 + 1 + 1 + 1 + 2 = 13 / 21 (61.9%), Passed >= 50%
     const summary = screen.getByRole('region', { name: /Score Summary/i });
     expect(within(summary).getByText('13')).toBeInTheDocument();
@@ -488,9 +497,18 @@ describe('CA Exam Engine UI integration', () => {
     expect(screen.getByText(/OUTPUT FORMAT/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Close$/i }));
 
-    // Invalid JSON in Add Exam modal
+    // Invalid JSON in Add Exam modal (verifies both Gemini prompts & Gemini heading guidance)
     await user.click(screen.getByRole('button', { name: /Add Exam/i }));
     const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
+    expect(
+      within(addDialog).getByText(/Have Google Gemini generate the JSON first/i),
+    ).toBeInTheDocument();
+    expect(
+      within(addDialog).getByRole('button', { name: /1\. Add Exam \(AI Answers\)/i }),
+    ).toBeInTheDocument();
+    expect(
+      within(addDialog).getByRole('button', { name: /2\. Add Exam with Answers/i }),
+    ).toBeInTheDocument();
     await user.click(within(addDialog).getByRole('tab', { name: /Paste JSON/i }));
     fireEvent.change(within(addDialog).getByLabelText(/Paste Exam JSON/i), {
       target: { value: '{"examTitle": "", "durationMinutes": 0}' },

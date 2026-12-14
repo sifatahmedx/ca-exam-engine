@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { AlertTriangle, Info, Play } from 'lucide-react';
+import { Info, Play } from 'lucide-react';
 import type { Exam, ExamOverrides } from '../domain/types';
 import { formatScore, getSubjectCounts } from '../utils/format';
 import { getSubjectBadgeClass } from '../utils/subjects';
@@ -128,19 +128,13 @@ export function StartExamModal({
           )}
 
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {stagedExam.isRetryAttempt && (
+            {stagedExam.isRetryAttempt && (
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                   Retry: Wrong, Partial &amp; Unanswered
                 </span>
-              )}
-              {stagedExam.exam.keyStatus === 'unofficial-ai' && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-                  Unofficial AI Key
-                </span>
-              )}
-            </div>
+              </div>
+            )}
 
             <h3 className="text-lg font-bold leading-snug text-slate-900">
               {stagedExam.exam.examTitle}
@@ -167,13 +161,6 @@ export function StartExamModal({
               </span>
             </div>
           </div>
-
-          {stagedExam.exam.keyStatus === 'unofficial-ai' && (
-            <p className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs leading-relaxed text-amber-900">
-              Answer keys for this paper are AI-generated and unofficial. Review your
-              worked solutions against ICAB study materials after submission.
-            </p>
-          )}
 
           <div className="space-y-2">
             <div className="flex flex-wrap gap-2">

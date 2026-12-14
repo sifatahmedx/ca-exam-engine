@@ -4,7 +4,11 @@ import { scoreAttempt } from '../domain/scoring';
 import type { ProFormaRow } from '../domain/types';
 import { TEST_CA_EXAM } from '../test/fixtures';
 import { CA_EXAMS, createCAExamRegistry, getCAExams, loadCAExam } from './caExams';
-import { EXTRACTION_PROMPT } from './extractionPrompt';
+import {
+  EXTRACTION_PROMPT,
+  EXTRACTION_PROMPT_AI_ANSWERS,
+  EXTRACTION_PROMPT_WITH_ANSWERS,
+} from './extractionPrompt';
 
 const FORBIDDEN_ATTEMPT_KEYS = new Set([
   'correctIndex',
@@ -60,6 +64,15 @@ describe('EXTRACTION_PROMPT', () => {
 
     expect(EXTRACTION_PROMPT).not.toContain('negativeMark');
     expect(EXTRACTION_PROMPT).not.toContain('passageId');
+  });
+
+  it('provides dedicated Gemini prompts for AI-solved exams and official-answer-sheet exams', () => {
+    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('Google Gemini');
+    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('"keyStatus": "unofficial-ai"');
+
+    expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('Google Gemini');
+    expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('official answer sheet');
+    expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('"keyStatus": "official"');
   });
 });
 

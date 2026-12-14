@@ -967,6 +967,11 @@ export function ResultView({
                   Unofficial AI Key
                 </span>
               )}
+              {exam.keyStatus === 'official' && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white">
+                  Official Key (Gemini)
+                </span>
+              )}
               <span className="text-xs text-white/85">
                 Submitted {formatTimestamp(entry.submittedAt)}
               </span>
@@ -1039,6 +1044,53 @@ export function ResultView({
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
             <span>{historySaveWarning}</span>
+          </div>
+        )}
+
+        {/* Post-submission Answer Key / AI Warning Notice */}
+        {exam.keyStatus === 'unofficial-ai' && (
+          <div
+            role="note"
+            aria-label="AI-generated answer key warning"
+            className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-950 shadow-2xs"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <p className="font-semibold text-amber-950">
+                AI-Generated Results &amp; Solutions
+              </p>
+              <p className="text-xs leading-relaxed text-amber-900 sm:text-sm">
+                The answers, scores, and explanations shown here are AI-generated. Please
+                refer to the official ICAB answer sheet or study materials to verify your
+                results.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {exam.keyStatus === 'official' && (
+          <div
+            role="note"
+            aria-label="Official answer key note"
+            className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50/80 px-4 py-3 text-sm text-sky-950"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#00629E]"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <p className="font-semibold text-sky-950">
+                Official Answer Key (Extracted via Gemini)
+              </p>
+              <p className="text-xs leading-relaxed text-sky-900">
+                These answers were extracted from an official answer sheet using Gemini.
+                Please cross-check with the original official answer sheet if anything
+                looks unexpected.
+              </p>
+            </div>
           </div>
         )}
 
@@ -1153,12 +1205,13 @@ export function ResultView({
 
         {/* Detailed Question Review */}
         <section aria-label="Detailed Question Review" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-slate-900">
-              Detailed Question Review
-            </h2>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-slate-900">
+                Detailed Question Review
+              </h2>
 
-            {/* Filter Pills */}
+              {/* Filter Pills */}
             <div
               role="group"
               aria-label="Filter reviewed Questions"
@@ -1192,6 +1245,13 @@ export function ResultView({
                 );
               })}
             </div>
+            </div>
+            {exam.keyStatus === 'unofficial-ai' && (
+              <p className="text-xs text-amber-900">
+                Note: Solutions and answer keys below are AI-generated — always confirm
+                critical points against the official answer sheet.
+              </p>
+            )}
           </div>
 
           {filteredItems.length === 0 ? (

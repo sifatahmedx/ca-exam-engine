@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { AlertCircle, Upload, X } from 'lucide-react';
 import { parseExamJson } from '../domain/parser';
 import type { Exam, ValidationIssue } from '../domain/types';
+import { GeminiPromptPicker } from './GeminiPromptPicker';
 import { ModalDialog } from './ModalDialog';
 
 export interface AddExamModalProps {
@@ -78,8 +79,8 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
       open={open}
       onClose={onClose}
       title="Add Exam"
-      description="Import a CA Certificate Level Exam via .json file upload or raw JSON paste. Valid Exams are saved to your library."
-      maxWidthClass="max-w-xl"
+      description="Have Google Gemini build your Exam JSON first using one of the prompts below, then upload or paste the JSON here so the website can add it."
+      maxWidthClass="max-w-2xl"
       footer={
         <>
           <button
@@ -146,7 +147,24 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
           </section>
         )}
 
-        {/* Mode Switcher */}
+        {/* Step 1: Gemini Prompt Builder */}
+        <section
+          aria-label="Step 1: Generate Exam JSON with Google Gemini"
+          className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5"
+        >
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#004F81]">
+            Step 1 · Generate Exam JSON in Google Gemini
+          </h3>
+          <GeminiPromptPicker open={open} compact />
+        </section>
+
+        {/* Step 2: Upload / Paste Exam JSON */}
+        <div className="space-y-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            Step 2 · Add JSON from Gemini
+          </h3>
+
+          {/* Mode Switcher */}
         <div
           role="tablist"
           aria-label="Custom Exam input mode"
@@ -249,6 +267,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
             </p>
           </div>
         )}
+        </div>
       </div>
     </ModalDialog>
   );

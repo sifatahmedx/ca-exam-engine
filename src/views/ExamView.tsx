@@ -610,11 +610,6 @@ export function ExamView({
                 Retry
               </span>
             )}
-            {exam.keyStatus === 'unofficial-ai' && (
-              <span className="rounded-[2px] bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-950">
-                Unofficial AI Key
-              </span>
-            )}
           </div>
 
           <p className="mt-0.5 text-[13px] text-white/85 tabular-nums">

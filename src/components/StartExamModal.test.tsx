@@ -9,7 +9,7 @@ describe('StartExamModal', () => {
     cleanup();
   });
 
-  it('displays question count, total marks, pass threshold, AI key notice, and editable duration without negative mark', async () => {
+  it('displays question count, total marks, and editable duration without negative mark or pre-exam AI warning', async () => {
     const user = userEvent.setup();
     const onStartExam = vi.fn();
 
@@ -24,7 +24,7 @@ describe('StartExamModal', () => {
       />,
     );
 
-    expect(screen.getByText('Unofficial AI Key')).toBeInTheDocument();
+    expect(screen.queryByText(/Unofficial AI Key/i)).toBeNull();
     expect(screen.getByText('21')).toBeInTheDocument();
     expect(screen.getByText('50%')).toBeInTheDocument();
     expect(screen.queryByLabelText(/Negative Mark/i)).toBeNull();
