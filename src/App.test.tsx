@@ -286,6 +286,14 @@ describe('CA Exam Engine UI integration', () => {
       'aria-pressed',
       'true',
     );
+    // Flagged question chip appears in navigation & mobile/iPad bar, and Jump to... labels it as Flagged
+    expect(
+      screen.getAllByRole('button', { name: /Jump to flagged Question 2/i }).length,
+    ).toBeGreaterThanOrEqual(1);
+    const jumpSelect = screen.getByLabelText(/Jump to question/i);
+    expect(
+      within(jumpSelect).getByRole('option', { name: /Question 2.*Flagged/i }),
+    ).toBeInTheDocument();
 
     // Q3: Multiple-response with selection cap (select 1 right + 1 wrong -> 1 / 2 Partial)
     await user.click(screen.getByRole('button', { name: /Next page/i }));

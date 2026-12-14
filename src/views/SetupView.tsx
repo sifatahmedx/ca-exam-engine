@@ -264,7 +264,7 @@ export function SetupView({
       </div>
 
       {/* Sticky Main Heading Bar (ICAB Blue) */}
-      <header className="icab-blue-ribbon sticky top-0 z-20 border-b-2 border-[#00416B] text-white shadow-sm">
+      <header className="icab-glass-sticky-blue sticky top-0 z-20 border-b-2 border-[#00416B] text-white shadow-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
             <div className="flex items-center gap-3.5">

@@ -40,7 +40,11 @@ export function MoodleQuestionMeta({
       type="button"
       aria-pressed={isFlagged}
       onClick={() => onToggleFlag(questionId)}
-      className="inline-flex items-center gap-1.5 text-left text-[12px] font-medium text-[#0f6cbf] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+      className={`inline-flex items-center gap-1.5 text-left text-[12px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf] ${
+        isFlagged
+          ? 'rounded-full border border-[#c9302c]/40 bg-[#fff0f0] px-2.5 py-0.5 font-semibold text-[#9E0B0F] hover:bg-[#ffe4e4]'
+          : 'font-medium text-[#0f6cbf] hover:underline'
+      }`}
     >
       <Flag
         className={`h-3.5 w-3.5 shrink-0 ${

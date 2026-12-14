@@ -197,7 +197,7 @@
 
 .icab-btn-dynamic {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   transition:
     transform 150ms ease,
     box-shadow 180ms ease,
@@ -232,9 +232,10 @@
 }
 
 .icab-glass-dark {
+  isolation: isolate;
   background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px) saturate(140%);
   -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
@@ -247,14 +248,15 @@
 }
 
 .icab-glass-header-cta {
+  isolation: isolate;
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.28) 0%,
     rgba(255, 255, 255, 0.14) 55%,
     rgba(255, 255, 255, 0.2) 100%
   );
-  backdrop-filter: blur(12px) saturate(165%);
   -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.48);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.65),
@@ -281,8 +283,8 @@
     rgba(190, 20, 26, 0.84) 0%,
     rgba(142, 9, 13, 0.88) 100%
   );
-  backdrop-filter: blur(10px) saturate(145%);
   -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
@@ -304,8 +306,8 @@
     rgba(14, 119, 184, 0.86) 0%,
     rgba(0, 82, 134, 0.9) 100%
   );
-  backdrop-filter: blur(10px) saturate(145%);
   -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
@@ -323,8 +325,8 @@
 
 .icab-glass-light {
   background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(8px) saturate(135%);
   -webkit-backdrop-filter: blur(8px) saturate(135%);
+  backdrop-filter: blur(8px) saturate(135%);
   border: 1px solid rgba(208, 218, 228, 0.92);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
@@ -341,14 +343,15 @@
 
 .icab-glass-tab-active {
   background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px) saturate(140%);
   -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     0 2px 6px rgba(0, 32, 58, 0.18);
 }
 
 .icab-glass-toggle-track {
+  isolation: isolate;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -359,8 +362,8 @@
     rgba(0, 32, 58, 0.34) 0%,
     rgba(255, 255, 255, 0.08) 100%
   );
-  backdrop-filter: blur(12px) saturate(155%);
   -webkit-backdrop-filter: blur(12px) saturate(155%);
+  backdrop-filter: blur(12px) saturate(155%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     inset 0 1px 2px rgba(0, 18, 36, 0.28),
@@ -383,8 +386,8 @@
     rgba(255, 255, 255, 0.16) 52%,
     rgba(255, 255, 255, 0.22) 100%
   );
-  backdrop-filter: blur(10px) saturate(165%);
   -webkit-backdrop-filter: blur(10px) saturate(165%);
+  backdrop-filter: blur(10px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.52);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.68),
@@ -403,6 +406,66 @@
   box-shadow:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.82),
     0 5px 14px rgba(0, 22, 44, 0.3);
+}
+
+.icab-glass-sticky-blue {
+  background-color: rgba(0, 98, 158, 0.86);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    radial-gradient(640px circle at 10% 0%, rgba(56, 178, 240, 0.26), transparent 65%),
+    linear-gradient(
+      115deg,
+      rgba(0, 74, 122, 0.88) 0%,
+      rgba(0, 98, 158, 0.84) 48%,
+      rgba(0, 121, 191, 0.84) 100%
+    );
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.icab-glass-sticky-red {
+  background-color: rgba(158, 11, 15, 0.86);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    radial-gradient(520px circle at 14% 0%, rgba(255, 255, 255, 0.14), transparent 65%),
+    linear-gradient(
+      120deg,
+      rgba(120, 7, 11, 0.88) 0%,
+      rgba(158, 11, 15, 0.84) 48%,
+      rgba(190, 21, 27, 0.84) 100%
+    );
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.icab-glass-bar {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -4px 18px rgba(15, 23, 42, 0.08);
+}
+
+.icab-glass-sheet {
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -183,6 +183,11 @@ export function ExamView({
     [exam.questions],
   );
 
+  const flaggedItems = useMemo(
+    () => indexedQuestions.filter((item) => flaggedSet.has(item.question.id)),
+    [indexedQuestions, flaggedSet],
+  );
+
   const { hasSections, sectionGroups, sectionFilterTabs } = useMemo<{
     hasSections: boolean;
     sectionGroups: NavSectionGroup[];
@@ -338,11 +343,19 @@ export function ExamView({
           compactHorizontal ? 'h-[38px] w-[36px] shrink-0' : 'h-[40px] w-full'
         } ${
           isCurrent
-            ? 'border-2 border-[#111111]'
-            : 'border border-[#888888] hover:border-[#0f6cbf]'
+            ? isFlagged
+              ? 'border-2 border-[#111111] ring-2 ring-[#c9302c]/45'
+              : 'border-2 border-[#111111]'
+            : isFlagged
+              ? 'border border-[#c9302c] hover:border-[#9E0B0F]'
+              : 'border border-[#888888] hover:border-[#0f6cbf]'
         }`}
       >
-        <span className="flex h-[20px] w-full items-center justify-center bg-white text-[12px] font-semibold leading-none text-[#212529] tabular-nums">
+        <span
+          className={`flex h-[20px] w-full items-center justify-center text-[12px] font-semibold leading-none tabular-nums ${
+            isFlagged ? 'bg-[#fff2f2] text-[#9E0B0F]' : 'bg-white text-[#212529]'
+          }`}
+        >
           {displayIndex}
         </span>
         <span
@@ -358,7 +371,7 @@ export function ExamView({
         {isFlagged && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 h-0 w-0 border-l-[9px] border-t-[9px] border-l-transparent border-t-[#c9302c]"
+            className="pointer-events-none absolute right-0 top-0 h-0 w-0 border-solid border-l-[11px] border-t-[11px] border-l-transparent border-t-[#c9302c]"
           />
         )}
       </button>
@@ -377,9 +390,37 @@ export function ExamView({
           Incomplete ({partialCount})
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2 w-2 border-l-[6px] border-t-[6px] border-l-transparent border-t-[#c9302c]" />
+          <span className="inline-block h-2 w-2 border-solid border-l-[6px] border-t-[6px] border-l-transparent border-t-[#c9302c]" />
           Flagged ({flaggedCount})
         </span>
+      </div>
+    );
+  }
+
+  function renderFlaggedJumpStrip(compact = false) {
+    if (flaggedItems.length === 0) return null;
+
+    return (
+      <div
+        className={`flex flex-wrap items-center gap-1.5 ${
+          compact ? 'text-[11px]' : 'text-xs'
+        }`}
+      >
+        <span className="inline-flex items-center gap-1 font-semibold text-[#9E0B0F]">
+          <Flag className="h-3 w-3 fill-[#c9302c] text-[#c9302c]" aria-hidden="true" />
+          Flagged:
+        </span>
+        {flaggedItems.map((item) => (
+          <button
+            key={item.question.id}
+            type="button"
+            onClick={() => goToQuestion(item.index)}
+            aria-label={`Jump to flagged Question ${item.displayIndex}`}
+            className="inline-flex items-center rounded-full border border-[#c9302c]/35 bg-[#fff0f0] px-2 py-0.5 text-[11px] font-semibold text-[#9E0B0F] tabular-nums transition-colors hover:border-[#c9302c] hover:bg-[#ffe2e2] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#c9302c]"
+          >
+            Q{item.displayIndex}
+          </button>
+        ))}
       </div>
     );
   }
@@ -422,19 +463,22 @@ export function ExamView({
           </div>
 
           {!desktopNavCollapsed && (
-            <div className="mt-2.5 flex flex-wrap items-start gap-x-6 gap-y-2.5 border-t border-[#dee2e6] pt-2.5">
-              {sectionGroups.map((group, groupIdx) => (
-                <div key={`${group.sectionName ?? 'all'}-${groupIdx}`}>
-                  {group.sectionName && (
-                    <h3 className="mb-1 text-[12px] font-semibold text-[#495057]">
-                      {group.sectionName}
-                    </h3>
-                  )}
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.items.map((item) => renderQuestionTile(item, true))}
+            <div className="mt-2.5 space-y-2.5 border-t border-[#dee2e6] pt-2.5">
+              {renderFlaggedJumpStrip(true)}
+              <div className="flex flex-wrap items-start gap-x-6 gap-y-2.5">
+                {sectionGroups.map((group, groupIdx) => (
+                  <div key={`${group.sectionName ?? 'all'}-${groupIdx}`}>
+                    {group.sectionName && (
+                      <h3 className="mb-1 text-[12px] font-semibold text-[#495057]">
+                        {group.sectionName}
+                      </h3>
+                    )}
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.items.map((item) => renderQuestionTile(item, true))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -470,7 +514,10 @@ export function ExamView({
           </button>
         </div>
 
-        <div className="mt-3 border-t border-[#dee2e6] pt-2.5">{renderNavLegend()}</div>
+        <div className="mt-3 space-y-2.5 border-t border-[#dee2e6] pt-2.5">
+          {renderNavLegend()}
+          {renderFlaggedJumpStrip(true)}
+        </div>
       </div>
     );
   }
@@ -510,7 +557,7 @@ export function ExamView({
   return (
     <div className="flex min-h-screen flex-col bg-[#f4f5f7] pb-14 text-[#212529] lg:pb-0">
       {/* Sticky ICAB Logo Red Top Navbar with Pinned Timer, View Toggle, and Primary Controls */}
-      <header className="icab-red-banner sticky top-0 z-30 border-b-2 border-[#640508] text-white shadow-sm">
+      <header className="icab-glass-sticky-red sticky top-0 z-30 border-b-2 border-[#640508] text-white shadow-sm">
         <div
           className={`mx-auto flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5 ${containerMaxWidth}`}
         >
@@ -714,11 +761,13 @@ export function ExamView({
             {/* Bottom Secondary Bar in Single Mode */}
             {browseMode === 'single' && (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[#495057]">
-                <div className="tabular-nums">
-                  <span className="font-medium text-[#212529]">{answeredCount}</span> of{' '}
-                  <span className="font-medium text-[#212529]">{totalCount}</span> saved
-                  {partialCount > 0 && ` · ${partialCount} incomplete`}
-                  {flaggedCount > 0 && ` · ${flaggedCount} flagged`}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 tabular-nums">
+                  <span>
+                    <span className="font-medium text-[#212529]">{answeredCount}</span> of{' '}
+                    <span className="font-medium text-[#212529]">{totalCount}</span> saved
+                    {partialCount > 0 && ` · ${partialCount} incomplete`}
+                  </span>
+                  {renderFlaggedJumpStrip(true)}
                 </div>
 
                 <div className="mx-auto sm:mx-0">
@@ -746,6 +795,7 @@ export function ExamView({
                             {group.items.map(({ question, index, displayIndex }) => (
                               <option key={question.id} value={String(index)}>
                                 Question {displayIndex}
+                                {flaggedSet.has(question.id) ? ' ⚑ (Flagged)' : ''}
                               </option>
                             ))}
                           </optgroup>
@@ -753,6 +803,7 @@ export function ExamView({
                       : indexedQuestions.map(({ question, index, displayIndex }) => (
                           <option key={question.id} value={String(index)}>
                             Question {displayIndex}
+                            {flaggedSet.has(question.id) ? ' ⚑ (Flagged)' : ''}
                           </option>
                         ))}
                     <option value="__summary__">Summary of attempt</option>
@@ -868,11 +919,13 @@ export function ExamView({
               {/* Bottom Secondary Bar in Single Mode */}
               {viewMode === 'question' && browseMode === 'single' && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[#495057]">
-                  <div className="tabular-nums">
-                    <span className="font-medium text-[#212529]">{answeredCount}</span> of{' '}
-                    <span className="font-medium text-[#212529]">{totalCount}</span> saved
-                    {partialCount > 0 && ` · ${partialCount} incomplete`}
-                    {flaggedCount > 0 && ` · ${flaggedCount} flagged`}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 tabular-nums">
+                    <span>
+                      <span className="font-medium text-[#212529]">{answeredCount}</span> of{' '}
+                      <span className="font-medium text-[#212529]">{totalCount}</span> saved
+                      {partialCount > 0 && ` · ${partialCount} incomplete`}
+                    </span>
+                    {renderFlaggedJumpStrip(true)}
                   </div>
 
                   <div className="mx-auto sm:mx-0">
@@ -900,6 +953,7 @@ export function ExamView({
                               {group.items.map(({ question, index, displayIndex }) => (
                                 <option key={question.id} value={String(index)}>
                                   Question {displayIndex}
+                                  {flaggedSet.has(question.id) ? ' ⚑ (Flagged)' : ''}
                                 </option>
                               ))}
                             </optgroup>
@@ -907,6 +961,7 @@ export function ExamView({
                         : indexedQuestions.map(({ question, index, displayIndex }) => (
                             <option key={question.id} value={String(index)}>
                               Question {displayIndex}
+                              {flaggedSet.has(question.id) ? ' ⚑ (Flagged)' : ''}
                             </option>
                           ))}
                       <option value="__summary__">Summary of attempt</option>
@@ -935,25 +990,48 @@ export function ExamView({
         onClose={() => setCalculatorOpen(false)}
       />
 
-      {/* Mobile Bottom Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#dee2e6] bg-white px-4 py-2.5 shadow-md lg:hidden">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3">
-          <div className="text-xs text-[#495057] tabular-nums">
-            <span className="font-semibold text-[#212529]">
-              {viewMode === 'summary'
-                ? 'Summary'
-                : browseMode === 'all'
-                  ? `${visibleItems.length} shown`
-                  : `Page ${safeIndex + 1}/${totalCount}`}
-            </span>
-            {' · '}
-            <span>{answeredCount} saved</span>
-            {flaggedCount > 0 && ` · ${flaggedCount} flagged`}
+      {/* Mobile / iPad Bottom Bar */}
+      <div className="icab-glass-bar fixed inset-x-0 bottom-0 z-30 px-4 py-2 lg:hidden">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto text-xs text-[#495057] tabular-nums">
+            <div className="shrink-0 whitespace-nowrap">
+              <span className="font-semibold text-[#212529]">
+                {viewMode === 'summary'
+                  ? 'Summary'
+                  : browseMode === 'all'
+                    ? `${visibleItems.length} shown`
+                    : `Page ${safeIndex + 1}/${totalCount}`}
+              </span>
+              {' · '}
+              <span>{answeredCount} saved</span>
+            </div>
+            {flaggedItems.length > 0 && (
+              <div
+                aria-label="Flagged questions"
+                className="flex shrink-0 items-center gap-1 border-l border-slate-300/80 pl-2"
+              >
+                <Flag
+                  className="h-3 w-3 shrink-0 fill-[#c9302c] text-[#c9302c]"
+                  aria-hidden="true"
+                />
+                {flaggedItems.map((item) => (
+                  <button
+                    key={item.question.id}
+                    type="button"
+                    onClick={() => goToQuestion(item.index)}
+                    aria-label={`Jump to flagged Question ${item.displayIndex}`}
+                    className="inline-flex shrink-0 items-center rounded-full border border-[#c9302c]/40 bg-[#fff0f0]/95 px-2 py-0.5 text-[11px] font-semibold text-[#9E0B0F] hover:border-[#c9302c] hover:bg-[#ffe2e2]"
+                  >
+                    Q{item.displayIndex}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <button
             type="button"
             onClick={() => setMobilePaletteOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#ced4da] bg-[#f8f9fa] px-3 py-1.5 text-xs font-medium text-[#212529] hover:bg-[#e9ecef]"
+            className="icab-glass-light inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#212529]"
           >
             <Menu className="h-3.5 w-3.5 text-[#0f6cbf]" aria-hidden="true" />
             Quiz navigation
@@ -961,7 +1039,7 @@ export function ExamView({
         </div>
       </div>
 
-      {/* Mobile Quiz Navigation Drawer */}
+      {/* Mobile / iPad Quiz Navigation Drawer */}
       {mobilePaletteOpen && (
         <div
           role="dialog"
@@ -972,9 +1050,9 @@ export function ExamView({
               setMobilePaletteOpen(false);
             }
           }}
-          className="fixed inset-0 z-40 flex flex-col justify-end bg-black/45 lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col justify-end bg-black/45 backdrop-blur-xs lg:hidden"
         >
-          <div className="max-h-[78vh] overflow-y-auto rounded-t-lg border-t border-[#dee2e6] bg-white p-4 shadow-2xl">
+          <div className="icab-glass-sheet max-h-[78vh] overflow-y-auto rounded-t-2xl border-t border-white/75 p-4 shadow-2xl">
             <div className="mb-2 flex items-center justify-end">
               <button
                 type="button"
