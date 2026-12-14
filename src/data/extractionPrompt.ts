@@ -1,63 +1,185 @@
-export const EXTRACTION_PROMPT = `You are converting a Dhaka University (DU) B-Unit admission coaching MCQ PDF into a strictly valid Exam JSON file for Exam Engine.
+export const EXTRACTION_PROMPT = `You are converting a Chartered Accountancy (CA / ICAB / ICAEW Certificate Level) exam or sample question paper PDF into a strictly valid Exam JSON file for CA Exam Engine.
 
 OUTPUT FORMAT
-Return ONLY a single valid JSON object (no commentary before or after). Follow this exact schema:
+Return ONLY a single valid JSON object (no commentary, no markdown code fences before or after). Follow this exact top-level schema:
 
 {
-  "examTitle": "Focus English Paper Final 01",
-  "durationMinutes": 45,
-  "negativeMark": 0.25,
-  "passages": [
+  "examTitle": "ICAB Accounting Sample Paper",
+  "subject": "Accounting",
+  "durationMinutes": 90,
+  "passPercentage": 50,
+  "keyStatus": "official",
+  "exhibits": [
     {
-      "id": "p1",
-      "title": "Reading Passage (Questions 1–5)",
-      "text": "Full reading passage text.\\nUse \\\\n for paragraph or stanza breaks."
+      "id": "ex1",
+      "title": "Statement of Financial Position as at 30 June 2020",
+      "text": "Optional narrative context.\\nUse \\\\n for paragraph breaks.",
+      "tables": [
+        {
+          "title": "ABC Limited — Statement of Financial Position",
+          "subtitle": "As at 30 June 2020",
+          "columns": ["Particulars", "2020 (Tk.)", "2019 (Tk.)"],
+          "numericColumns": [1, 2],
+          "rows": [
+            { "kind": "heading", "label": "Non-current assets" },
+            { "kind": "line", "label": "Property, plant and equipment", "values": ["3,200,000", "2,850,000"], "indent": 1 },
+            { "kind": "total", "label": "Total assets", "values": ["4,500,000", "3,900,000"] }
+          ]
+        }
+      ],
+      "notes": [
+        "a) Depreciation charged for the year was Tk. 1,100,000."
+      ]
     }
   ],
   "questions": [
     {
       "id": 1,
-      "subject": "English",
-      "passageId": "p1",
-      "question": "Choose the closest meaning of the __underlined__ word.",
-      "options": ["Option one", "Option two", "Option three", "Option four"],
-      "correctIndex": 0,
-      "explanation": "Brief rationale explaining why option one is correct."
+      "subject": "Accounting",
+      "section": "Section A: Scenario",
+      "marks": 40,
+      "kind": "scenario",
+      "exhibitIds": ["ex1"],
+      "question": "Prepare a statement of cash flows for ABC Limited for the year ended 30 June 2020 in accordance with IAS 7.",
+      "proForma": {
+        "title": "Statement of Cash Flows",
+        "subtitle": "For the year ended 30 June 2020",
+        "valueColumnHeader": "2019-2020 (Tk.)",
+        "rows": [
+          { "id": "sec_op", "kind": "section-header", "label": "Cash flows from operating activities" },
+          { "id": "pbt", "kind": "numeric", "label": "Profit before tax", "correctValue": 756000, "marks": 1, "unitPrefix": "Tk.", "explanation": "Taken from the Statement of Profit or Loss." },
+          { "id": "inv_inc", "kind": "numeric", "label": "Investment income", "correctValue": -55000, "marks": 1, "unitPrefix": "Tk." },
+          { "id": "cash_ops", "kind": "subtotal", "label": "Cash generated from operations", "correctValue": 2010000, "marks": 1, "unitPrefix": "Tk." },
+          { "id": "net_op", "kind": "total", "label": "Net cash flows from operating activities", "correctValue": 1827000, "marks": 1, "unitPrefix": "Tk." }
+        ]
+      }
     },
     {
       "id": 2,
-      "subject": "Bangla",
-      "passage": "উদ্দীপকের কবিতার চরণ (শুধু একটি প্রশ্নের জন্য হলে inline passage ব্যবহার করুন)",
-      "question": "চরণটির রচয়িতা কে?",
-      "options": ["প্রথম বিকল্প", "দ্বিতীয় বিকল্প", "তৃতীয় বিকল্প", "চতুর্থ বিকল্প"],
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Which accounting concept requires revenue to be recognised when earned rather than when cash is received?",
+      "options": ["Accruals concept", "Going concern concept", "Prudence concept", "Consistency concept"],
       "correctIndex": 0,
-      "explanation": "সঠিক উত্তরের সংক্ষিপ্ত ব্যাখ্যা।"
+      "explanation": "Under the accruals basis, transactions are recognised when they occur rather than when cash is received or paid."
+    },
+    {
+      "id": 3,
+      "subject": "Business, Technology & Finance",
+      "section": "Section B: Short Questions",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which **two** of the following are external stakeholders of a company?",
+      "options": ["Suppliers", "Board of directors", "Employees", "Tax authorities"],
+      "correctIndices": [0, 3],
+      "explanation": "Suppliers and tax authorities are external to the organisation, whereas directors and employees are internal stakeholders."
+    },
+    {
+      "id": 4,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "select-blank",
+      "question": "Complete the statement on inventory valuation under IAS 2.",
+      "template": "Inventories shall be measured at the {{b1}} of cost and {{b2}}.",
+      "blanks": [
+        { "id": "b1", "options": ["lower", "higher", "average", "replacement"], "correctIndex": 0 },
+        { "id": "b2", "options": ["net realisable value", "historical cost", "fair value less tax", "nominal value"], "correctIndex": 0 }
+      ],
+      "explanation": "IAS 2 requires inventories to be measured at the lower of cost and net realisable value."
+    },
+    {
+      "id": 5,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "numeric",
+      "question": "Calculate the closing balance of trade receivables as at 30 June 2020.",
+      "correctValue": 330000,
+      "tolerance": 0,
+      "unitPrefix": "Tk.",
+      "explanation": "Opening balance plus credit sales minus cash received and irrecoverable debts written off."
+    },
+    {
+      "id": 6,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "multi-part",
+      "question": "Determine whether each of the following statements regarding bank reconciliations is True or False.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "Unpresented cheques are deducted from the bank statement balance.",
+          "kind": "single-choice",
+          "options": ["True", "False"],
+          "correctIndex": 0,
+          "marks": 1.25
+        },
+        {
+          "id": "b",
+          "label": "Bank charges omitted from the cash book require an adjustment to the bank statement.",
+          "kind": "single-choice",
+          "options": ["True", "False"],
+          "correctIndex": 1,
+          "marks": 1.25
+        }
+      ]
     }
   ]
 }
 
-STRICT RULES
-1. MCQ ONLY: Extract every multiple-choice question in order with unique sequential integer "id" values (1, 2, 3, ...). Stop before any Written / রচনামূলক section.
-2. CANONICAL SUBJECTS: Set "subject" on every question to one of "Bangla", "English", or "General Knowledge" (or the exact subject name printed on the paper).
-3. PASSAGES:
-   - If 2 or more questions share a reading passage or Bangla poem/উদ্দীপক, put it once in the top-level "passages" array with a unique "id" (e.g. "p1", "p2") and reference it via "passageId" on those questions.
-   - If only 1 question has a short standalone quote or stanza, put it directly in that question's "passage" string field.
-   - Omit "passages", "passageId", and "passage" when not needed.
-4. INLINE MARKUP (NO RAW HTML):
-   - Use __underline__ for underlined words or phrases (critical for DU B-Unit grammar/vocabulary questions).
-   - Use **bold** for bold and *italic* for italic.
-   - Use \\n for line or paragraph breaks.
-   - NEVER output raw HTML tags such as <u>, <b>, <i>, or <br>.
-5. BANGLA UNICODE (UTF-8) ONLY:
-   - Transcribe all Bangla text in clean, natural Bangla Unicode (UTF-8).
-   - NEVER copy garbled legacy Bijoy ANSI / SutonnyMJ ASCII text (e.g. "evsjv", "†", "‡", "Ö", "¶"). Read the PDF pages visually if needed.
-6. OPTIONS & PREFIX STRIPPING:
-   - Each question must have 2 to 5 non-empty option strings.
-   - Strip all leading option prefixes such as "a) ", "b. ", "(A) ", "ক) ", "খ. " from option strings.
-7. 0-BASED ANSWER KEY & VERIFICATION:
-   - "correctIndex" MUST be a 0-based integer: a/A/ক = 0, b/B/খ = 1, c/C/গ = 2, d/D/ঘ = 3, e/E/ঙ = 4.
-   - Double-check EVERY single question's "correctIndex" against the PDF's official answer key and verify 0 <= correctIndex < options.length.
-8. EXPLANATIONS:
-   - Include "explanation" when the PDF provides one; strip leading labels like "Explanation:" or "ব্যাখ্যা:". Omit the field if none exists.
-9. FINAL SELF-CHECK:
-   - Verify valid JSON syntax, no trailing commas, non-empty examTitle, positive durationMinutes, negativeMark >= 0 (default 0.25 for DU B-Unit), no duplicate question ids, and every passageId exists in passages[].`;
+SCHEMA & STRICT RULES
+1. TOP-LEVEL EXAM FIELDS:
+   - "examTitle": non-empty string.
+   - "subject": optional canonical CA subject (e.g., "Accounting", "Business, Technology & Finance", "Information Technology", "Assurance", "Law", "Management Information", "Principles of Taxation").
+   - "durationMinutes": positive number (e.g., 90 for ICAB Certificate Level papers).
+   - "passPercentage": number 0–100 (default 50).
+   - "keyStatus": "official" if answers come directly from an official marking key in the PDF, or "unofficial-ai" if answers were solved/verified by you.
+   - "exhibits": optional array of Exhibit objects { id, title?, text?, tables?, notes? }.
+   - "questions": non-empty array with unique sequential integer "id" values (1, 2, 3, ...).
+
+2. COMMON QUESTION FIELDS:
+   - Every question requires: "id", "subject", "marks" (positive number; defaults to 1 if omitted), "kind", and "question".
+   - Include "section" (e.g., "Section A: Scenario", "Section B: Short Questions") whenever the PDF divides questions into sections.
+   - Reference shared exhibits via "exhibitId" (single string) or "exhibitIds" (string array) matching an entry in top-level "exhibits[]". Do NOT duplicate a multi-question exhibit inside each question.
+   - Standalone tables belonging to a single question go in that question's "tables" array.
+
+3. ALL SIX QUESTION KINDS:
+   - "single-choice": "options" (2 to 5 strings) and 0-based integer "correctIndex". Use this for True/False or Correct/Incorrect single items too (options: ["True", "False"]).
+   - "multiple-response": "options" (2 to 6 strings) and "correctIndices" (array of >= 2 unique 0-based integers). Use whenever the prompt asks to "Select TWO", "Which THREE...", or clearly requires multiple selections.
+   - "select-blank": "template" containing {{id}} placeholders + "blanks" array of { id, options, correctIndex }. Every {{id}} in "template" must match a blank's "id". CRITICAL: If the PDF shows a fill-in-the-blank question WITHOUT printed dropdown choices, create a 4-option word bank (1 exact answer + 3 plausible accounting/domain distractors) for each blank.
+   - "numeric": "correctValue" (plain JSON number), optional "tolerance" (default 0), optional "unitPrefix" (e.g. "Tk.", "£"), optional "unitSuffix" (e.g. "%", "days").
+   - "multi-part": "parts" array of SubPart objects, each with "id", optional "label", "kind" ("single-choice" | "select-blank" | "numeric"), optional "marks", optional "explanation", plus the matching kind fields ("options" + "correctIndex", or "template" + "blanks", or "correctValue" + optional "tolerance"/"unitPrefix"/"unitSuffix").
+   - "scenario": "proForma" object { title, subtitle?, valueColumnHeader?, rows: ProFormaRow[] }. Supported ProFormaRow kinds:
+     * "section-header": { id, kind: "section-header", label, indent? }
+     * "note": { id, kind: "note", label, value?, indent? }
+     * "numeric" | "subtotal" | "total": { id, kind, label, indent?, correctValue, tolerance?, marks?, unitPrefix?, unitSuffix?, explanation? }
+     * "dropdown": { id, kind: "dropdown", label, indent?, options, correctIndex, marks?, explanation? }
+     * "dropdown-numeric": { id, kind: "dropdown-numeric", label, indent?, options, correctIndex, correctValue, tolerance?, marks?, unitPrefix?, unitSuffix?, explanation? }
+     IMPORTANT FOR PRO-FORMA STATEMENTS: Every subtotal and total line MUST be an interactive graded row (kind: "subtotal" or "total" with its own correctValue and marks)—there is no auto-summing spreadsheet.
+
+4. STRUCTURED FINANCIAL TABLES (NO MARKDOWN OR HTML TABLES):
+   - NEVER use Markdown pipe tables (| col | col |) or HTML <table> tags.
+   - Represent all financial statements, trial balances, and schedules as FinancialTable objects:
+     { id?, title?, subtitle?, columns: string[] (>= 2 columns), numericColumns?: number[], rows: FinancialTableRow[] }
+   - Each FinancialTableRow has { label: string, values?: string[], kind?: "heading" | "line" | "subtotal" | "total", indent?: 0 | 1 | 2 }.
+   - Heading rows omit "values"; every non-heading row MUST have "values" with length === columns.length - 1.
+
+5. STRICT NUMERIC VALUES:
+   - Every "correctValue" (in numeric questions, numeric sub-parts, and proForma rows) MUST be a plain JSON number (e.g., 220000, -55000, 12.5).
+   - Use a leading minus sign (-) for negatives/outflows/deductions; NEVER use parentheses like "(55,000)", commas like "220,000", currency prefixes like "Tk.", or strings.
+
+6. INLINE MARKUP (NO RAW HTML):
+   - Use __underline__ for underlined words/phrases, **bold** for bold, *italic* for italic, and \\n for line/paragraph breaks.
+   - NEVER output raw HTML tags such as <u>, <b>, <i>, <br>, or <table>.
+
+7. OPTIONS & PREFIX STRIPPING:
+   - Strip all leading option prefixes such as "a) ", "b. ", "(A) ", "1) ", "i. " from every option string.
+   - Double-check every 0-based "correctIndex" and "correctIndices" against the options array.
+
+8. EXPLANATIONS & FINAL SELF-CHECK:
+   - Include "explanation" when a rationale or working exists (strip leading labels like "Explanation:" or "Solution:").
+   - Verify valid JSON syntax, no trailing commas, non-empty examTitle, positive durationMinutes, 0 <= passPercentage <= 100, unique sequential question ids, total marks match the paper, and every exhibitId / exhibitIds / {{id}} blank reference resolves cleanly.`;

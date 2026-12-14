@@ -1,15 +1,17 @@
-# Exam Engine
+# CA Exam Engine
 
-Zero-backend, client-side timed MCQ practice application tailored for Dhaka University B-Unit admission tests (Bangla, English, and General Knowledge).
+Zero-backend, client-side timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across **Accounting**, **Business, Technology & Finance**, **Information Technology**, and related subjects.
 
 **Live site:** https://siyam-eng.github.io/exam-engine/
 
 ## Features
 
-- **Preloaded Focus Exams**: 7 Focus DU B-Unit papers (Bangla, English with shared reading passages, and General Knowledge) bundled and lazy-loaded for every visitor.
-- **Add Custom Exams**: Click **+ Add Exam** in the menu bar to upload or paste JSON exams locally (saved in your browser's IndexedDB), or use **Copy Extraction Prompt** to convert coaching PDFs with an LLM.
-- **Exam Discipline**: Wall-clock countdown timer, automatic submission on expiration, strict Answer Isolation until submission, Clear Selection for negative marking, Question Flags, and refresh-safe progress recovery.
-- **Detailed Review & Retry**: Net Score (`Correct × 1 − Wrong × Negative Mark`), Subject breakdown, filterable explanations, local Attempt History (last 15), and **Practice Wrong & Unanswered**.
+- **Bundled ICAB Certificate Level Sample Papers**: Preloaded Accounting (40-mark IAS 7 Cash Flow Scenario + 24 short questions), Business, Technology & Finance (50 questions), and Information Technology (50 questions) papers lazy-loaded for every visitor.
+- **Six CA Question Formats**: Supports Single-Choice, selection-capped Multiple-Response ("Select N"), Multi-Part (including True/False & sub-calculations), Select-Blank dropdowns, strict Numeric Entry, and full Scenario Pro-forma Statements.
+- **Scenario Split-Pane & Built-in Calculator**: Long-form Scenarios display sticky tabbed Exhibits (Statements of Financial Position, Profit or Loss, Additional Information tables, and Notes) alongside an interactive Pro-forma Statement and a floating scratchpad calculator.
+- **Add Custom Exams**: Click **+ Add Exam** in the menu bar to paste or upload JSON exams locally (saved in your browser's IndexedDB), or use **Copy Extraction Prompt** to convert CA / ICAB / ICAEW PDFs with an LLM.
+- **Exam Discipline**: Wall-clock countdown timer (`endsAt`), automatic submission on expiration, strict Answer Isolation until submission, reversible Question Flags, and refresh-safe progress recovery.
+- **Detailed Review & Retry**: Marks & Score percentage against configurable Pass Threshold, pro-rata Partial Credit breakdowns by Subject and Section, filterable explanations, local Attempt History (last 15), and **Practice Wrong & Unanswered**.
 
 ## Local Development
 
@@ -28,6 +30,6 @@ pnpm build
 
 ## Adding New Built-in Exams for All Users
 
-1. Place any valid `.json` exam file under `src/data/exams/` (the app discovers `src/data/exams/*.json` automatically via `import.meta.glob`).
-2. *(Optional)* Add its static card metadata (title, question count, duration, passage count) in `src/data/focusExams.ts` and update `src/data/data.test.ts` if you keep exact count assertions.
-3. Run `pnpm typecheck && pnpm test:run`, commit, and push to `master` — the GitHub Actions workflow in `.github/workflows/deploy-pages.yml` automatically tests, builds, and redeploys GitHub Pages.
+1. Place any valid `.json` exam file under `src/data/exams/` (discovered automatically via `import.meta.glob`).
+2. Add its static card metadata (label, subject group, question count, total marks, duration, exhibit count, key status) in `src/data/caExams.ts` and update `src/data/data.test.ts` if needed.
+3. Run `pnpm typecheck && pnpm test:run`, commit, and push — `.github/workflows/deploy-pages.yml` automatically tests, builds, and deploys GitHub Pages.
