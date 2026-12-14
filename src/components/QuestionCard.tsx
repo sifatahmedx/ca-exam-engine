@@ -484,7 +484,7 @@ export function QuestionCard({
       />
 
       {/* Moodle Ice-Blue Question Body */}
-      <div className="min-w-0 flex-1 rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-4 text-[#212529] sm:p-5">
+      <div className="exam-reading-font min-w-0 flex-1 rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-4 text-[#212529] sm:p-5">
         {/* Resolved Exhibits or Reference Badge */}
         {exhibits.length > 0 ? (
           <div className="mb-4 space-y-3">

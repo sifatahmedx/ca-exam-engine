@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Copy, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Copy } from 'lucide-react';
 import {
   EXTRACTION_PROMPT_AI_ANSWERS,
   EXTRACTION_PROMPT_WITH_ANSWERS,
@@ -22,23 +22,22 @@ const PROMPT_OPTIONS: readonly {
 }[] = [
   {
     id: 'ai-answers',
-    title: '1. Add Exam (AI Answers)',
-    subtitle: 'Question paper only — Gemini solves & generates answers.',
-    badge: 'AI Key',
+    title: 'Question Paper Only',
+    subtitle: 'Gemini solves the paper and generates the answers.',
+    badge: 'AI Answers',
     prompt: EXTRACTION_PROMPT_AI_ANSWERS,
   },
   {
     id: 'with-answers',
-    title: '2. Add Exam with Answers',
-    subtitle: 'Question paper + official answer sheet — Gemini maps official answers.',
-    badge: 'Official Sheet',
+    title: 'Question Paper + Answer Sheet',
+    subtitle: 'Attach both (or a marked paper) — Gemini uses your official answers.',
+    badge: 'Official Answers',
     prompt: EXTRACTION_PROMPT_WITH_ANSWERS,
   },
 ];
 
 /**
- * Reusable 2-mode Google Gemini prompt picker with one-click copy and optional
- * collapsible prompt preview.
+ * Simple 2-option Google Gemini prompt picker with one-click copy and optional preview.
  */
 export function GeminiPromptPicker({
   open = true,
@@ -86,24 +85,7 @@ export function GeminiPromptPicker({
   }
 
   return (
-    <div className="space-y-3">
-      {/* Gemini Guidance Banner */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-[#00629E]/25 bg-[#F1F7FB] px-3.5 py-2.5 text-xs text-[#1f3a4d]">
-        <Sparkles
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#00629E]"
-          aria-hidden="true"
-        />
-        <p className="leading-relaxed">
-          <strong className="font-semibold text-[#004F81]">
-            Have Google Gemini generate the JSON first:
-          </strong>{' '}
-          copy either prompt below into{' '}
-          <strong className="font-semibold">Google Gemini</strong> along with your
-          exam PDF, then simply upload or paste Gemini&apos;s JSON output here so the
-          website only handles adding it.
-        </p>
-      </div>
-
+    <div className="space-y-2.5">
       {/* Prompt Mode Selector */}
       <div
         role="group"
@@ -160,17 +142,17 @@ export function GeminiPromptPicker({
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#00629E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#004F81] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#00629E] px-4 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#004F81] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
           >
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                Copied Prompt
+                Copied!
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                Copy Prompt for Gemini
+                Copy Prompt
               </>
             )}
           </button>
@@ -189,7 +171,7 @@ export function GeminiPromptPicker({
             ) : (
               <>
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                Preview prompt
+                Show prompt
               </>
             )}
           </button>
@@ -197,7 +179,7 @@ export function GeminiPromptPicker({
 
         {copyFailed && (
           <span className="text-xs font-medium text-rose-600">
-            Clipboard blocked — click Preview prompt to copy manually.
+            Clipboard blocked — click Show prompt to copy manually.
           </span>
         )}
       </div>

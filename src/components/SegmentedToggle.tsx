@@ -242,8 +242,8 @@ export function SegmentedToggle<T extends string>({
             onClick={() => handleTabClick(option.value)}
             className={`relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full transition-colors duration-150 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
               isSmall
-                ? 'px-3 py-1 text-[11px] sm:text-xs'
-                : 'px-4 py-1.5 text-sm'
+                ? 'px-3.5 py-1 text-[11px] sm:text-xs'
+                : 'px-5 py-1.5 text-sm'
             } ${
               isSelected
                 ? 'cursor-grab active:cursor-grabbing'

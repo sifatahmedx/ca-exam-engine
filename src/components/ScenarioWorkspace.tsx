@@ -373,7 +373,7 @@ export function ScenarioWorkspace({
       />
 
       {/* Moodle Ice-Blue Question Body */}
-      <div className="rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-2.5 text-[#212529] sm:p-4">
+      <div className="exam-reading-font rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-2.5 text-[#212529] sm:p-4">
         {/* Scenario Prompt */}
         <div className="max-w-[76ch] text-[14.5px] font-medium leading-[1.6] text-[#212529]">
           <RichText text={question.question} />

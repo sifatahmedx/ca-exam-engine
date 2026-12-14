@@ -12,7 +12,7 @@ export interface AddExamModalProps {
 }
 
 export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps) {
-  const [loaderMode, setLoaderMode] = useState<'file' | 'paste'>('file');
+  const [loaderMode, setLoaderMode] = useState<'paste' | 'file'>('paste');
   const [rawJson, setRawJson] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -23,7 +23,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
 
   useEffect(() => {
     if (!open) {
-      setLoaderMode('file');
+      setLoaderMode('paste');
       setRawJson('');
       setIsDragging(false);
       setIsSaving(false);
@@ -79,14 +79,14 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
       open={open}
       onClose={onClose}
       title="Add Exam"
-      description="Have Google Gemini build your Exam JSON first using one of the prompts below, then upload or paste the JSON here so the website can add it."
+      description="First have Google Gemini prepare your exam using a prompt below, then paste or upload Gemini's reply here so the website can add it."
       maxWidthClass="max-w-2xl"
       footer={
         <>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+            className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
           >
             Cancel
           </button>
@@ -95,9 +95,9 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
               type="button"
               disabled={isSaving}
               onClick={() => void handleParseRawJson()}
-              className="rounded-lg bg-[#0f6cbf] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0c589c] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+              className="icab-btn-dynamic icab-glass-blue rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
             >
-              {isSaving ? 'Saving…' : 'Save & Preview'}
+              {isSaving ? 'Adding…' : 'Add Exam'}
             </button>
           )}
         </>
@@ -147,126 +147,125 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
           </section>
         )}
 
-        {/* Step 1: Gemini Prompt Builder */}
+        {/* Step 1: Copy prompt for Google Gemini */}
         <section
-          aria-label="Step 1: Generate Exam JSON with Google Gemini"
-          className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5"
+          aria-label="Step 1: Copy prompt for Google Gemini"
+          className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
         >
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#004F81]">
-            Step 1 · Generate Exam JSON in Google Gemini
+            Step 1 · Copy a prompt for Google Gemini
           </h3>
           <GeminiPromptPicker open={open} compact />
         </section>
 
-        {/* Step 2: Upload / Paste Exam JSON */}
+        {/* Step 2: Paste or upload Gemini's reply */}
         <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Step 2 · Add JSON from Gemini
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Step 2 · Add Gemini&apos;s reply
+            </h3>
 
-          {/* Mode Switcher */}
-        <div
-          role="tablist"
-          aria-label="Custom Exam input mode"
-          className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={loaderMode === 'file'}
-            onClick={() => setLoaderMode('file')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              loaderMode === 'file'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Upload File
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={loaderMode === 'paste'}
-            onClick={() => setLoaderMode('paste')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              loaderMode === 'paste'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Paste JSON
-          </button>
-        </div>
-
-        {loaderMode === 'file' ? (
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              const file = e.dataTransfer.files?.[0];
-              void handleFile(file);
-            }}
-            className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
-              isDragging
-                ? 'border-[#0f6cbf] bg-[#e7f3f5]/60'
-                : 'border-slate-300 bg-slate-50/60 hover:border-slate-400'
-            }`}
-          >
-            <Upload className="h-7 w-7 text-slate-400" aria-hidden="true" />
-            <p className="mt-2.5 text-sm font-medium text-slate-800">
-              Drop a{' '}
-              <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-xs">
-                .json
-              </code>{' '}
-              Exam file here
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Or browse your device to select an Exam file
-            </p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,application/json"
-              aria-label="Choose Exam JSON file"
-              className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                void handleFile(file);
-                e.target.value = '';
-              }}
-            />
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={() => fileInputRef.current?.click()}
-              className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+            {/* Mode Switcher */}
+            <div
+              role="tablist"
+              aria-label="Custom Exam input mode"
+              className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
             >
-              {isSaving ? 'Saving…' : 'Choose JSON File'}
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={loaderMode === 'paste'}
+                onClick={() => setLoaderMode('paste')}
+                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  loaderMode === 'paste'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Paste from Gemini
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={loaderMode === 'file'}
+                onClick={() => setLoaderMode('file')}
+                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  loaderMode === 'file'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Upload File
+              </button>
+            </div>
           </div>
-        ) : (
-          <div className="space-y-2.5">
-            <label htmlFor={pasteTextareaId} className="sr-only">
-              Paste Exam JSON
-            </label>
-            <textarea
-              id={pasteTextareaId}
-              rows={8}
-              value={rawJson}
-              onChange={(e) => setRawJson(e.target.value)}
-              placeholder='{"examTitle": "ICAB Accounting Practice", "subject": "Accounting", "durationMinutes": 60, "passPercentage": 50, "questions": [...]}'
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#0f6cbf] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
-            />
-            <p className="text-xs text-slate-500">
-              Markdown code fences (<code>```json</code>) are stripped automatically.
-            </p>
-          </div>
-        )}
+
+          {loaderMode === 'paste' ? (
+            <div className="space-y-2">
+              <label htmlFor={pasteTextareaId} className="sr-only">
+                Paste Gemini&apos;s reply
+              </label>
+              <textarea
+                id={pasteTextareaId}
+                rows={7}
+                value={rawJson}
+                onChange={(e) => setRawJson(e.target.value)}
+                placeholder="Paste what Google Gemini gave you here..."
+                className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#00629E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00629E]/20"
+              />
+              <p className="text-xs text-slate-500">
+                Paste Gemini&apos;s full reply as-is — extra formatting is cleaned up
+                automatically.
+              </p>
+            </div>
+          ) : (
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                void handleFile(file);
+              }}
+              className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-7 text-center transition-colors ${
+                isDragging
+                  ? 'border-[#00629E] bg-[#e7f3f5]/60'
+                  : 'border-slate-300 bg-slate-50/60 hover:border-slate-400'
+              }`}
+            >
+              <Upload className="h-7 w-7 text-slate-400" aria-hidden="true" />
+              <p className="mt-2 text-sm font-medium text-slate-800">
+                Drop your exam file here
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Or choose a saved file from your device
+              </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                aria-label="Choose Exam JSON file"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  void handleFile(file);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-3.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
+              >
+                {isSaving ? 'Adding…' : 'Choose File'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </ModalDialog>

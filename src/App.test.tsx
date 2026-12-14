@@ -28,12 +28,12 @@ async function importTestExamViaModal(
 ) {
   await user.click(screen.getByRole('button', { name: /Add Exam/i }));
   const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
-  await user.click(within(addDialog).getByRole('tab', { name: /Paste JSON/i }));
-  const textarea = within(addDialog).getByLabelText(/Paste Exam JSON/i);
+  await user.click(within(addDialog).getByRole('tab', { name: /Paste from Gemini/i }));
+  const textarea = within(addDialog).getByLabelText(/Paste Gemini's reply/i);
   fireEvent.change(textarea, {
     target: { value: JSON.stringify(exam) },
   });
-  await user.click(within(addDialog).getByRole('button', { name: /Save & Preview/i }));
+  await user.click(within(addDialog).getByRole('button', { name: /^Add Exam$/i }));
   return await screen.findByRole('dialog', { name: /Start Exam/i });
 }
 
@@ -492,28 +492,35 @@ describe('CA Exam Engine UI integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Open Extraction Prompt modal
-    await user.click(screen.getByRole('button', { name: /Copy Extraction Prompt/i }));
-    expect(screen.getByText(/OUTPUT FORMAT/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^Close$/i }));
+    // Standalone Get Gemini Prompt header button should be removed
+    expect(screen.queryByRole('button', { name: /Get Gemini Prompt/i })).not.toBeInTheDocument();
 
-    // Invalid JSON in Add Exam modal (verifies both Gemini prompts & Gemini heading guidance)
+    // Invalid JSON in Add Exam modal (verifies Gemini prompt picker collapsed by default + reveal dropdown)
     await user.click(screen.getByRole('button', { name: /Add Exam/i }));
     const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
     expect(
-      within(addDialog).getByText(/Have Google Gemini generate the JSON first/i),
+      within(addDialog).getByText(/First have Google Gemini prepare your exam/i),
     ).toBeInTheDocument();
     expect(
-      within(addDialog).getByRole('button', { name: /1\. Add Exam \(AI Answers\)/i }),
+      within(addDialog).getByRole('button', { name: /Question Paper Only/i }),
     ).toBeInTheDocument();
     expect(
-      within(addDialog).getByRole('button', { name: /2\. Add Exam with Answers/i }),
+      within(addDialog).getByRole('button', { name: /Question Paper \+ Answer Sheet/i }),
     ).toBeInTheDocument();
-    await user.click(within(addDialog).getByRole('tab', { name: /Paste JSON/i }));
-    fireEvent.change(within(addDialog).getByLabelText(/Paste Exam JSON/i), {
+    expect(within(addDialog).getByRole('button', { name: /Copy Prompt/i })).toBeInTheDocument();
+    expect(within(addDialog).queryByText(/OUTPUT FORMAT/i)).not.toBeInTheDocument();
+
+    // Dropdown reveals and hides the prompt text on click
+    await user.click(within(addDialog).getByRole('button', { name: /Show prompt/i }));
+    expect(within(addDialog).getByText(/OUTPUT FORMAT/i)).toBeInTheDocument();
+    await user.click(within(addDialog).getByRole('button', { name: /Hide prompt/i }));
+    expect(within(addDialog).queryByText(/OUTPUT FORMAT/i)).not.toBeInTheDocument();
+
+    await user.click(within(addDialog).getByRole('tab', { name: /Paste from Gemini/i }));
+    fireEvent.change(within(addDialog).getByLabelText(/Paste Gemini's reply/i), {
       target: { value: '{"examTitle": "", "durationMinutes": 0}' },
     });
-    await user.click(within(addDialog).getByRole('button', { name: /Save & Preview/i }));
+    await user.click(within(addDialog).getByRole('button', { name: /^Add Exam$/i }));
     const alert = within(addDialog).getByRole('alert', { name: /Exam validation errors/i });
     expect(within(alert).getByText(/examTitle must be a non-empty string\./i)).toBeInTheDocument();
     await user.click(within(addDialog).getByRole('button', { name: /^Cancel$/i }));

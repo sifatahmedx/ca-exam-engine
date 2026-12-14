@@ -66,13 +66,16 @@ describe('EXTRACTION_PROMPT', () => {
     expect(EXTRACTION_PROMPT).not.toContain('passageId');
   });
 
-  it('provides dedicated Gemini prompts for AI-solved exams and official-answer-sheet exams', () => {
+  it('provides dedicated Gemini prompts for AI-solved exams and official-answer-sheet exams with ICAB & flexible scenario patterns', () => {
     expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('Google Gemini');
     expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('"keyStatus": "unofficial-ai"');
+    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('40+ short questions');
+    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('Statement of Financial Position');
 
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('Google Gemini');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('official answer sheet');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('"keyStatus": "official"');
+    expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('40+ short questions');
   });
 });
 

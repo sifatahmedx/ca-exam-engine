@@ -1319,8 +1319,9 @@ export function ResultView({
                       )}
                     </div>
 
-                    {/* Non-scenario Exhibit Context */}
-                    {question.kind !== 'scenario' && exhibits.length > 0 && (
+                    <div className="exam-reading-font">
+                      {/* Non-scenario Exhibit Context */}
+                      {question.kind !== 'scenario' && exhibits.length > 0 && (
                       <div className="mt-4">
                         <ExhibitBlockList exhibits={exhibits} />
                       </div>
@@ -1510,6 +1511,7 @@ export function ResultView({
                         <RichText text={question.explanation} />
                       </div>
                     )}
+                    </div>
                   </article>
                 );
               })}

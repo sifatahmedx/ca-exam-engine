@@ -5,7 +5,6 @@ import {
   BookOpen,
   Clock,
   Eye,
-  FileText,
   History,
   Info,
   Plus,
@@ -25,7 +24,6 @@ import type {
 } from '../domain/types';
 import { AddExamModal } from '../components/AddExamModal';
 import { AppFooter } from '../components/AppFooter';
-import { ExtractionPromptModal } from '../components/ExtractionPromptModal';
 import { IcabBrandMark } from '../components/IcabBrandMark';
 import { ModalDialog } from '../components/ModalDialog';
 import { SegmentedToggle } from '../components/SegmentedToggle';
@@ -127,7 +125,6 @@ export function SetupView({
   const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>([]);
 
   const [addExamModalOpen, setAddExamModalOpen] = useState(false);
-  const [promptModalOpen, setPromptModalOpen] = useState(false);
   const [clearHistoryConfirmOpen, setClearHistoryConfirmOpen] = useState(false);
   const [pendingDeleteCustomExam, setPendingDeleteCustomExam] =
     useState<SavedCustomExam | null>(null);
@@ -306,16 +303,8 @@ export function SetupView({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setPromptModalOpen(true)}
-              className="icab-btn-dynamic icab-glass-dark inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <FileText className="h-4 w-4 text-white/90" aria-hidden="true" />
-              Copy Extraction Prompt
-            </button>
-            <button
-              type="button"
               onClick={() => setAddExamModalOpen(true)}
-              className="icab-btn-dynamic icab-glass-red inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="icab-btn-dynamic icab-glass-header-cta inline-flex items-center justify-center gap-1.5 rounded-full px-6 py-2 text-xs font-semibold text-white sm:min-w-[144px] sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Exam
@@ -698,12 +687,6 @@ export function SetupView({
         open={addExamModalOpen}
         onClose={() => setAddExamModalOpen(false)}
         onImportExam={handleModalImportExam}
-      />
-
-      {/* Extraction Prompt Modal */}
-      <ExtractionPromptModal
-        open={promptModalOpen}
-        onClose={() => setPromptModalOpen(false)}
       />
 
       {/* Delete Custom Exam Confirmation Modal */}
