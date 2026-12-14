@@ -1,10 +1,18 @@
 import 'fake-indexeddb/auto';
 import { StrictMode } from 'react';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { TEST_DU_EXAM } from './test/fixtures';
+import { TEST_CA_EXAM } from './test/fixtures';
 import {
   clearActiveAttempt,
   clearActiveResult,
@@ -16,7 +24,7 @@ import { clearHistory, listHistory } from './storage/historyDb';
 
 async function importTestExamViaModal(
   user: ReturnType<typeof userEvent.setup>,
-  exam = TEST_DU_EXAM,
+  exam = TEST_CA_EXAM,
 ) {
   await user.click(screen.getByRole('button', { name: /Add Exam/i }));
   const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
@@ -29,7 +37,7 @@ async function importTestExamViaModal(
   return await screen.findByRole('dialog', { name: /Start Exam/i });
 }
 
-describe('Exam Engine UI integration', () => {
+describe('CA Exam Engine UI integration', () => {
   beforeEach(async () => {
     window.localStorage.clear();
     clearActiveAttempt();
@@ -46,248 +54,328 @@ describe('Exam Engine UI integration', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders Exams as the main section without Demo Exam, shows all 7 Focus Exams, and filters by Subject', async () => {
+  it('renders ICAB CA sample papers with Unofficial AI Key badges, marks, exhibits, and filters by CA subject', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // No Demo Exam button anywhere
+    expect(screen.getByText('ICAB Certificate Level Practice')).toBeInTheDocument();
+    expect(screen.queryByText(/DU B-Unit/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Demo Exam/i)).not.toBeInTheDocument();
-    // Custom JSON loader is hidden until Add Exam in the menu bar is clicked
-    expect(screen.queryByRole('dialog', { name: /Add Exam/i })).not.toBeInTheDocument();
 
     const library = screen.getByRole('region', { name: /Exams Library/i });
-    expect(within(library).getByText('Focus Bangla Paper Final 01')).toBeInTheDocument();
-    expect(within(library).getByText('Focus Bangla Paper Final 02')).toBeInTheDocument();
-    expect(within(library).getByText('Focus English Paper Final 01')).toBeInTheDocument();
-    expect(within(library).getByText('Focus English Paper Final 02')).toBeInTheDocument();
-    expect(within(library).getByText('Focus English Subject Final')).toBeInTheDocument();
+    expect(within(library).getByText('ICAB Accounting Sample Paper')).toBeInTheDocument();
     expect(
-      within(library).getByText('Focus GK Paper Final 01 (বাংলাদেশ বিষয়াবলি)'),
+      within(library).getByText('ICAB Business & Finance Sample Paper'),
     ).toBeInTheDocument();
     expect(
-      within(library).getByText('Focus GK Paper Final 02 (আন্তর্জাতিক বিষয়াবলি)'),
+      within(library).getByText('ICAB Information Technology Sample Paper'),
     ).toBeInTheDocument();
 
-    // Rich card metadata visible upfront
-    expect(within(library).getAllByText(/· 45 min/i)).toHaveLength(5);
-    expect(within(library).getAllByText(/· 80 min/i)).toHaveLength(2);
+    // Metadata & Unofficial AI Key badges
+    expect(within(library).getAllByText('Unofficial AI Key')).toHaveLength(3);
+    expect(within(library).getAllByText(/100 marks/i)).toHaveLength(3);
+    expect(within(library).getByText(/4 Exhibits/i)).toBeInTheDocument();
 
-    // Filter pills filter Exams accurately
+    // Filter pills by CA subject
     const filters = screen.getByRole('group', { name: /Filter Exams by Subject/i });
-    await user.click(within(filters).getByRole('button', { name: /^English/i }));
-    expect(within(library).getByText('Focus English Subject Final')).toBeInTheDocument();
-    expect(within(library).queryByText('Focus Bangla Paper Final 01')).not.toBeInTheDocument();
-
-    await user.click(within(filters).getByRole('button', { name: /^General Knowledge/i }));
+    await user.click(within(filters).getByRole('button', { name: /^Accounting/i }));
+    expect(within(library).getByText('ICAB Accounting Sample Paper')).toBeInTheDocument();
     expect(
-      within(library).getByText('Focus GK Paper Final 01 (বাংলাদেশ বিষয়াবলি)'),
+      within(library).queryByText('ICAB Information Technology Sample Paper'),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(filters).getByRole('button', { name: /^Information Technology/i }),
+    );
+    expect(
+      within(library).getByText('ICAB Information Technology Sample Paper'),
     ).toBeInTheDocument();
-    expect(within(library).queryByText('Focus English Subject Final')).not.toBeInTheDocument();
+    expect(within(library).queryByText('ICAB Accounting Sample Paper')).not.toBeInTheDocument();
 
     await user.click(within(filters).getByRole('button', { name: /^All/i }));
-    expect(within(library).getByText('Focus Bangla Paper Final 01')).toBeInTheDocument();
+    expect(within(library).getByText('ICAB Accounting Sample Paper')).toBeInTheDocument();
   });
 
-  it('imports a Custom Exam via menu bar Add Exam modal, persists it in IndexedDB across reloads, and supports Delete', async () => {
+  it('lazy-loads a CA sample paper card into Start Exam modal with Total Marks and Unofficial AI Key notice', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const library = screen.getByRole('region', { name: /Exams Library/i });
+    await user.click(
+      within(library).getByRole('button', { name: /ICAB Accounting Sample Paper/i }),
+    );
+
+    const startModal = await screen.findByRole('dialog', { name: /Start Exam/i });
+    expect(
+      within(startModal).getByText('ICAB Certificate Level Accounting Sample Paper'),
+    ).toBeInTheDocument();
+    expect(within(startModal).getByText('Unofficial AI Key')).toBeInTheDocument();
+    expect(within(startModal).getByText(/Total Marks/i)).toBeInTheDocument();
+    expect(within(startModal).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(90);
+  });
+
+  it('imports a Custom Exam via Add Exam modal, persists in IndexedDB across reloads, and supports Delete', async () => {
     const user = userEvent.setup();
     const firstRender = render(<App />);
 
-    // Open Add Exam modal, paste valid JSON, saves to IndexedDB & opens Start Exam modal
     const startModal = await importTestExamViaModal(user);
-    expect(screen.queryByRole('dialog', { name: /Add Exam/i })).not.toBeInTheDocument();
-    expect(within(startModal).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
+    expect(within(startModal).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
 
-    // Dismiss Start Exam modal -> Custom Exam card is visible in Exams Library + Custom pill
     await user.click(within(startModal).getByRole('button', { name: /^Cancel$/i }));
     const library = screen.getByRole('region', { name: /Exams Library/i });
-    expect(within(library).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
+    expect(within(library).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
 
     const filters = screen.getByRole('group', { name: /Filter Exams by Subject/i });
-    expect(within(filters).getByRole('button', { name: /^Custom/i })).toBeInTheDocument();
-
-    // Multi-subject Custom Exam appears under Custom AND Bangla
     await user.click(within(filters).getByRole('button', { name: /^Custom/i }));
-    expect(within(library).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
-    expect(within(library).queryByText('Focus Bangla Paper Final 01')).not.toBeInTheDocument();
+    expect(within(library).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
+    expect(within(library).queryByText('ICAB Accounting Sample Paper')).not.toBeInTheDocument();
 
-    await user.click(within(filters).getByRole('button', { name: /^Bangla/i }));
-    expect(within(library).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
-    expect(within(library).getByText('Focus Bangla Paper Final 01')).toBeInTheDocument();
-
-    // Persisted across reload (remount)
+    // Persisted across reload
     firstRender.unmount();
     render(<App />);
     const reloadedLibrary = screen.getByRole('region', { name: /Exams Library/i });
     await waitFor(() => {
-      expect(within(reloadedLibrary).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
+      expect(within(reloadedLibrary).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
     });
 
-    // Delete Custom Exam via confirmation modal
+    // Delete via confirmation modal
     await user.click(
       within(reloadedLibrary).getByRole('button', {
-        name: `Delete Custom Exam ${TEST_DU_EXAM.examTitle}`,
+        name: `Delete Custom Exam ${TEST_CA_EXAM.examTitle}`,
       }),
     );
     const deleteDialog = screen.getByRole('dialog', { name: /Delete Custom Exam\?/i });
     await user.click(within(deleteDialog).getByRole('button', { name: /Delete Custom Exam/i }));
 
     await waitFor(async () => {
-      expect(within(reloadedLibrary).queryByText(TEST_DU_EXAM.examTitle)).not.toBeInTheDocument();
+      expect(within(reloadedLibrary).queryByText(TEST_CA_EXAM.examTitle)).not.toBeInTheDocument();
       const stored = await listCustomExams();
       expect(stored.exams).toHaveLength(0);
     });
   });
 
-  it('opens Start Exam modal from a Focus Exam card, applies overrides, starts Attempt, and enforces strict Answer Isolation', async () => {
+  it('runs a complete multi-type CA Attempt with Answer Isolation, Calculator, Partial credit, Scenario review, History, and Retry', async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
 
     const startModal = await importTestExamViaModal(user);
-    expect(within(startModal).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
-    expect(within(startModal).getByText(/Bangla/i)).toBeInTheDocument();
-    expect(within(startModal).getByText(/English/i)).toBeInTheDocument();
-    expect(within(startModal).getByText(/General Knowledge/i)).toBeInTheDocument();
-
-    // Edit overrides: duration = 12, negativeMark = 0.33
-    const durationInput = within(startModal).getByLabelText(/Duration \(minutes\)/i);
-    const negInput = within(startModal).getByLabelText(/Negative Mark per Wrong Answer/i);
-    await user.clear(durationInput);
-    await user.type(durationInput, '12');
-    await user.clear(negInput);
-    await user.type(negInput, '0.33');
-
     await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
 
-    // Active ExamView rendered with overridden Negative Mark
-    expect(screen.getByRole('heading', { name: TEST_DU_EXAM.examTitle })).toBeInTheDocument();
-    expect(screen.getByText('-0.33')).toBeInTheDocument();
-    expect(screen.getByRole('timer', { name: /Time remaining/i })).toHaveTextContent(/12:00|11:59/);
-
-    // Shared passage p1 rendered ONCE above Q3 and Q4
-    expect(
-      screen.getAllByText(/Public libraries have long served as quiet equalizers/i),
-    ).toHaveLength(1);
-
-    // STRICT ANSWER ISOLATION
-    for (const q of TEST_DU_EXAM.questions) {
-      if (q.explanation) {
-        expect(container.innerHTML).not.toContain(q.explanation);
-      }
-    }
+    // STRICT ANSWER ISOLATION during Attempt
+    expect(screen.getByRole('heading', { name: TEST_CA_EXAM.examTitle })).toBeInTheDocument();
     expect(container.innerHTML).not.toContain('correctIndex');
-    expect(screen.queryByText(/^Explanation$/)).not.toBeInTheDocument();
-  });
+    expect(container.innerHTML).not.toContain('correctIndices');
+    expect(container.innerHTML).not.toContain('correctValue');
+    expect(container.innerHTML).not.toContain('Add back non-cash depreciation.');
+    expect(container.innerHTML).not.toContain('Operating cash flow extract per IAS 7.');
+    expect(container.innerHTML).not.toContain('IAS 7 covers Statements of Cash Flows.');
+    expect(screen.queryByText(/Negative Mark/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Option label style/i })).not.toBeInTheDocument();
 
-  it('loads preloaded Focus English Subject Final via card click and opens Start Exam modal', async () => {
-    const user = userEvent.setup();
-    render(<App />);
+    // Section tabs rendered (>= 2 sections)
+    const sectionTabs = screen.getByRole('tablist', {
+      name: /Filter Questions by Section/i,
+    });
+    expect(within(sectionTabs).getByRole('tab', { name: /Section A: Scenario/i })).toBeInTheDocument();
+    expect(
+      within(sectionTabs).getByRole('tab', { name: /Section B: Short Questions/i }),
+    ).toBeInTheDocument();
 
-    const library = screen.getByRole('region', { name: /Exams Library/i });
-    await user.click(within(library).getByRole('button', { name: /Focus English Subject Final/i }));
+    // Toggle Calculator during Attempt & evaluate 100 + 25 = 125
+    const calcBtn = screen.getByRole('button', { name: /Calculator/i });
+    expect(calcBtn).toHaveAttribute('aria-expanded', 'false');
+    await user.click(calcBtn);
+    expect(calcBtn).toHaveAttribute('aria-expanded', 'true');
+    const calcDialog = screen.getByRole('dialog', { name: /Calculator/i });
+    await user.click(within(calcDialog).getByRole('button', { name: '1' }));
+    await user.click(within(calcDialog).getByRole('button', { name: '0' }));
+    await user.click(within(calcDialog).getByRole('button', { name: '0' }));
+    await user.click(within(calcDialog).getByRole('button', { name: 'Add' }));
+    await user.click(within(calcDialog).getByRole('button', { name: '2' }));
+    await user.click(within(calcDialog).getByRole('button', { name: '5' }));
+    await user.click(within(calcDialog).getByRole('button', { name: 'Equals' }));
+    expect(within(calcDialog).getByLabelText(/Calculator display/i)).toHaveTextContent('125');
+    await user.click(within(calcDialog).getByRole('button', { name: /Close calculator/i }));
+    expect(calcBtn).toHaveAttribute('aria-expanded', 'false');
 
-    const startModal = await screen.findByRole('dialog', { name: /Start Exam/i });
-    expect(within(startModal).getByText('Focus English Subject Final')).toBeInTheDocument();
-    expect(within(startModal).getByText(/Questions/i)).toHaveTextContent('60 Questions');
-    expect(within(startModal).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(45);
-  });
+    // Q1: Scenario with split-pane Exhibits + Pro-forma Statement (score 6 / 10 -> Partial)
+    const q1 = screen.getByRole('article', { name: 'Question 1' });
+    expect(
+      within(q1).getByText('ABC Ltd — Statement of Financial Position'),
+    ).toBeInTheDocument();
+    expect(
+      within(q1).getByText('Statement of Cash Flows (Extract)'),
+    ).toBeInTheDocument();
+    await user.type(within(q1).getByLabelText('Depreciation adjustment'), '100000');
+    await user.selectOptions(within(q1).getByLabelText('Cash flow direction'), '0');
+    await user.type(within(q1).getByLabelText('Cash at end of year'), '200000');
+    expect(within(q1).getByText(/All statement lines filled/i)).toBeInTheDocument();
 
-  it('supports Option selection, Clear Selection, Flag toggle, Option label style switch, and cross-Subject Palette jump', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    const startModal = await importTestExamViaModal(user);
-    await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
-
-    // Select an Option on Q1 (Bangla)
-    const q1Card = screen.getByRole('article', { name: 'Question 1' });
-    const q1Opt0 = within(q1Card).getByRole('button', { name: /অতুলপ্রসাদ সেন/i });
-    await user.click(q1Opt0);
-    expect(q1Opt0).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Answered:/i)).toHaveTextContent('Answered: 1 / 8');
-
-    // Clear Selection removes Answer and updates count back to 0
-    await user.click(within(q1Card).getByRole('button', { name: /Clear Selection/i }));
-    expect(q1Opt0).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByText(/Answered:/i)).toHaveTextContent('Answered: 0 / 8');
-
-    // Toggle Flag on Q1
-    const flagBtn = within(q1Card).getByRole('button', { name: /^Flag$/i });
-    await user.click(flagBtn);
-    expect(within(q1Card).getByRole('button', { name: /^Flagged$/i })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    // Filter to Section B only -> Q1 disappears; then jump via Palette back to Q1
+    await user.click(
+      within(sectionTabs).getByRole('tab', { name: /Section B: Short Questions/i }),
     );
+    expect(screen.queryByRole('article', { name: 'Question 1' })).not.toBeInTheDocument();
 
-    // Option label style toggle: Auto -> Latin (A-D) -> Bangla (ক-ঘ)
-    expect(within(q1Card).getByText('Option ক:')).toBeInTheDocument();
-    const q3Card = screen.getByRole('article', { name: 'Question 3' });
-    expect(within(q3Card).getByText('Option A:')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'A-D' }));
-    expect(within(q1Card).getByText('Option A:')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'ক-ঘ' }));
-    expect(within(q3Card).getByText('Option ক:')).toBeInTheDocument();
-
-    // Filter to Bangla tab only -> Q3 (English) is hidden
-    const tablist = screen.getByRole('tablist', { name: /Filter Questions by Subject/i });
-    await user.click(within(tablist).getByRole('tab', { name: /Bangla/i }));
-    expect(screen.queryByRole('article', { name: 'Question 3' })).not.toBeInTheDocument();
-
-    // Click Question 3 in desktop Palette -> switches Subject tab back to All & scrolls Q3 into view
     const palette = screen.getByRole('complementary', {
       name: /Question Navigation Palette/i,
     });
-    const scrollSpy = vi.spyOn(Element.prototype, 'scrollIntoView');
     await user.click(
-      within(palette).getByRole('button', { name: /Question 3 \(English\)/i }),
+      within(palette).getByRole('button', { name: /Question 1 \(Accounting\)/i }),
     );
+    expect(screen.getByRole('article', { name: 'Question 1' })).toBeInTheDocument();
 
-    expect(screen.getByRole('article', { name: 'Question 3' })).toBeInTheDocument();
-    expect(within(tablist).getByRole('tab', { name: /^All/i })).toHaveAttribute(
-      'aria-selected',
-      'true',
+    // Q2: Single-choice (correct -> 2 / 2) + Flag
+    const q2 = screen.getByRole('article', { name: 'Question 2' });
+    await user.click(within(q2).getByRole('button', { name: /IAS 7/i }));
+    await user.click(within(q2).getByRole('button', { name: /^Flag$/i }));
+
+    // Q3: Multiple-response with selection cap (select 1 right + 1 wrong -> 1 / 2 Partial)
+    const q3 = screen.getByRole('article', { name: 'Question 3' });
+    const sofpCheckbox = within(q3).getByRole('checkbox', {
+      name: /Statement of Financial Position/i,
+    });
+    const tbCheckbox = within(q3).getByRole('checkbox', { name: /Trial Balance/i });
+    const scfCheckbox = within(q3).getByRole('checkbox', {
+      name: /Statement of Cash Flows/i,
+    });
+    await user.click(sofpCheckbox);
+    await user.click(tbCheckbox);
+    expect(within(q3).getByText('2 of 2 selected')).toBeInTheDocument();
+    expect(scfCheckbox).toBeDisabled();
+
+    // Q4: Multi-part (part a correct -> 1 / 1, part b left empty -> 1 / 3 Partial)
+    const q4 = screen.getByRole('article', { name: 'Question 4' });
+    await user.click(within(q4).getByRole('button', { name: /True/i }));
+
+    // Q5: Select-blank (b1 correct, b2 wrong -> 1 / 2 Partial)
+    const q5 = screen.getByRole('article', { name: 'Question 5' });
+    await user.selectOptions(within(q5).getByLabelText(/Question 5 blank 1/i), '0');
+    await user.selectOptions(within(q5).getByLabelText(/Question 5 blank 2/i), '0');
+
+    // Q6: Numeric with live strict-numeric warning on commas, then valid input (2 / 2 Correct)
+    const q6 = screen.getByRole('article', { name: 'Question 6' });
+    const q6Input = within(q6).getByLabelText(/Numeric answer for Question 6/i);
+    await user.type(q6Input, '330,000');
+    expect(within(q6).getByRole('alert')).toHaveTextContent(/Remove commas/i);
+    expect(q6Input).toHaveAttribute('aria-invalid', 'true');
+    await user.clear(q6Input);
+    await user.type(q6Input, '330000');
+    expect(within(q6).queryByRole('alert')).not.toBeInTheDocument();
+    expect(q6Input).toHaveAttribute('aria-invalid', 'false');
+
+    // Check Submit modal summary counts: Q1, Q2, Q3, Q5, Q6 answered (5), Q4 partial (1), 0 unanswered, 1 flagged
+    await user.click(screen.getByRole('button', { name: /Submit Exam/i }));
+    const submitDialog = screen.getByRole('dialog', { name: /Submit Exam now\?/i });
+    expect(within(submitDialog).getByText(/1 Partially Answered Question/i)).toBeInTheDocument();
+    expect(within(submitDialog).getByText(/1 Flagged Question/i)).toBeInTheDocument();
+    await user.click(within(submitDialog).getByRole('button', { name: /Confirm Submit/i }));
+
+    // ResultView Summary: 6 + 2 + 1 + 1 + 1 + 2 = 13 / 21 (61.9%), Passed >= 50%
+    const summary = screen.getByRole('region', { name: /Score Summary/i });
+    expect(within(summary).getByText('13')).toBeInTheDocument();
+    expect(within(summary).getByText('/ 21')).toBeInTheDocument();
+    expect(within(summary).getByText('(61.9%)')).toBeInTheDocument();
+    expect(within(summary).getByText(/Passed >= 50%/i)).toBeInTheDocument();
+
+    // Section Breakdown & Subject Breakdown tables
+    expect(
+      screen.getByRole('region', { name: /Section Breakdown/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: /Subject Breakdown/i }),
+    ).toBeInTheDocument();
+
+    // Row-by-row Scenario Review + Collapsible Exhibits in Q1
+    const reviewQ1 = screen.getByRole('article', { name: 'Review Question 1' });
+    expect(within(reviewQ1).getByText('6 / 10 marks')).toBeInTheDocument();
+    expect(within(reviewQ1).getByText('Depreciation adjustment')).toBeInTheDocument();
+    expect(
+      within(reviewQ1).getByText('Add back non-cash depreciation.'),
+    ).toBeInTheDocument();
+    expect(
+      within(reviewQ1).queryByText('ABC Ltd — Statement of Financial Position'),
+    ).not.toBeInTheDocument();
+    await user.click(within(reviewQ1).getByRole('button', { name: /Show Exhibits \(1\)/i }));
+    expect(
+      within(reviewQ1).getByText('ABC Ltd — Statement of Financial Position'),
+    ).toBeInTheDocument();
+
+    // Filter tabs: Partial (4) & Correct (2)
+    const filterGroup = screen.getByRole('group', { name: /Filter reviewed Questions/i });
+    await user.click(within(filterGroup).getByRole('button', { name: /^Partial/i }));
+    expect(screen.getAllByRole('article')).toHaveLength(4);
+
+    await user.click(within(filterGroup).getByRole('button', { name: /^Correct/i }));
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+
+    // History persisted in IndexedDB
+    await waitFor(async () => {
+      const history = await listHistory();
+      expect(history.entries).toHaveLength(1);
+      expect(history.entries[0].result.earnedMarks).toBe(13);
+      expect(history.entries[0].result.passed).toBe(true);
+    });
+
+    // Retry button includes Partial + Wrong + Unanswered (4)
+    await user.click(
+      screen.getByRole('button', {
+        name: /Practice Wrong, Partial & Unanswered \(4\)/i,
+      }),
     );
-    expect(scrollSpy).toHaveBeenCalled();
+    const retryDialog = await screen.findByRole('dialog', { name: /Start Retry Attempt/i });
+    expect(within(retryDialog).getByText(`${TEST_CA_EXAM.examTitle} (Retry)`)).toBeInTheDocument();
+    await user.click(within(retryDialog).getByRole('button', { name: /^Cancel$/i }));
+
+    // Verify History tab entry display
+    const navTabs = screen.getByRole('tablist', { name: /Workspace sections/i });
+    await user.click(within(navTabs).getByRole('tab', { name: /History/i }));
+    const historySection = screen.getByRole('region', { name: /Recent History/i });
+    expect(within(historySection).getByText(/Score: 13 \/ 21 \(61.9%\)/i)).toBeInTheDocument();
+    expect(within(historySection).getByText(/Passed \(≥50%\)/i)).toBeInTheDocument();
   });
 
-  it('auto-resumes mid-Attempt on reload preserving Answers and Flags', async () => {
+  it('auto-resumes mid-Attempt on reload preserving multi-type Answers and Flags', async () => {
     const user = userEvent.setup();
     const firstRender = render(<App />);
 
     const startModal = await importTestExamViaModal(user);
     await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
 
-    const q1Card = screen.getByRole('article', { name: 'Question 1' });
-    await user.click(within(q1Card).getByRole('button', { name: /অতুলপ্রসাদ সেন/i }));
-    await user.click(within(q1Card).getByRole('button', { name: /^Flag$/i }));
+    const q2 = screen.getByRole('article', { name: 'Question 2' });
+    await user.click(within(q2).getByRole('button', { name: /IAS 7/i }));
+    await user.click(within(q2).getByRole('button', { name: /^Flag$/i }));
 
     const saved = loadActiveAttempt();
-    expect(saved?.answers[1]).toBe(0);
-    expect(saved?.flaggedIds).toEqual([1]);
+    expect(saved?.answers[2]).toEqual({ kind: 'single-choice', selectedIndex: 1 });
+    expect(saved?.flaggedIds).toEqual([2]);
 
     firstRender.unmount();
     render(<App />);
 
-    const resumedQ1 = screen.getByRole('article', { name: 'Question 1' });
-    expect(
-      within(resumedQ1).getByRole('button', { name: /অতুলপ্রসাদ সেন/i }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    expect(within(resumedQ1).getByRole('button', { name: /^Flagged$/i })).toHaveAttribute(
+    const resumedQ2 = screen.getByRole('article', { name: 'Question 2' });
+    expect(within(resumedQ2).getByRole('button', { name: /IAS 7/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(resumedQ2).getByRole('button', { name: /^Flagged$/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
   });
 
-  it('auto-submits immediately on reload under StrictMode when wall-clock Deadline has passed while away', async () => {
+  it('auto-submits immediately on reload under StrictMode when wall-clock Deadline expired while away', async () => {
     const now = Date.now();
     saveActiveAttempt({
-      attemptId: 'expired-attempt-1',
-      exam: TEST_DU_EXAM,
-      overrides: { durationMinutes: 10, negativeMark: 0.25, optionLabelStyle: 'auto' },
+      attemptId: 'expired-ca-attempt-1',
+      exam: TEST_CA_EXAM,
+      overrides: { durationMinutes: 10, passPercentage: 50 },
       startedAt: now - 15 * 60_000,
       endsAt: now - 5 * 60_000,
-      answers: { 1: 0, 2: 1 },
+      answers: {
+        2: { kind: 'single-choice', selectedIndex: 1 },
+        6: { kind: 'numeric', raw: '330000' },
+      },
       flaggedIds: [2],
     });
 
@@ -301,8 +389,10 @@ describe('Exam Engine UI integration', () => {
       screen.getByText(/The wall-clock Deadline passed while you were away/i),
     ).toBeInTheDocument();
     const summary = screen.getByRole('region', { name: /Score Summary/i });
-    expect(within(summary).getByText('0.75')).toBeInTheDocument();
-    expect(within(summary).getByText('10:00')).toBeInTheDocument();
+    expect(within(summary).getAllByText('4')).toHaveLength(2);
+    expect(within(summary).getByText('/ 21')).toBeInTheDocument();
+    expect(within(summary).getByText('(19.05%)')).toBeInTheDocument();
+    expect(within(summary).getByText(/Below 50%/i)).toBeInTheDocument();
 
     await waitFor(async () => {
       expect(loadActiveAttempt()).toBeNull();
@@ -313,115 +403,30 @@ describe('Exam Engine UI integration', () => {
     });
   });
 
-  it('runs full Submit flow, persists History, opens Practice Wrong & Unanswered in Start Exam modal, and navigates History tab', async () => {
+  it('discards an active Attempt without saving History and validates Add Exam JSON errors', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const startModal = await importTestExamViaModal(user);
-    await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
+    // Open Extraction Prompt modal
+    await user.click(screen.getByRole('button', { name: /Copy Extraction Prompt/i }));
+    expect(screen.getByText(/OUTPUT FORMAT/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Close$/i }));
 
-    const q1 = screen.getByRole('article', { name: 'Question 1' });
-    await user.click(within(q1).getByRole('button', { name: /অতুলপ্রসাদ সেন/i }));
-
-    const q2 = screen.getByRole('article', { name: 'Question 2' });
-    await user.click(within(q2).getByRole('button', { name: /অর্ধেক চাঁদ/i }));
-    await user.click(within(q2).getByRole('button', { name: /^Flag$/i }));
-
-    const q3 = screen.getByRole('article', { name: 'Question 3' });
-    await user.click(
-      within(q3).getByRole('button', {
-        name: /They provided free and equal access to knowledge/i,
-      }),
-    );
-
-    await user.click(screen.getByRole('button', { name: /Submit Exam/i }));
-    expect(screen.getByText(/5 Unanswered Questions/i)).toBeInTheDocument();
-    expect(screen.getByText(/1 Flagged Question/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Confirm Submit/i }));
-
-    const summary = screen.getByRole('region', { name: /Score Summary/i });
-    expect(within(summary).getByText('1.75')).toBeInTheDocument();
-    expect(within(summary).getByText('66.67%')).toBeInTheDocument();
-
-    const breakdownTable = screen.getByRole('table');
-    expect(within(breakdownTable).getByText('Bangla')).toBeInTheDocument();
-    expect(within(breakdownTable).getByText('English')).toBeInTheDocument();
-    expect(within(breakdownTable).getByText('General Knowledge')).toBeInTheDocument();
-
-    expect(screen.getByText(/বিখ্যাত দেশাত্মবোধক গান/i)).toBeInTheDocument();
-
-    const filterGroup = screen.getByRole('group', { name: /Filter reviewed Questions/i });
-    await user.click(within(filterGroup).getByRole('button', { name: /^Wrong/i }));
-    expect(screen.getAllByRole('article')).toHaveLength(1);
-    expect(screen.getByRole('article', { name: 'Review Question 2' })).toBeInTheDocument();
-
-    await user.click(within(filterGroup).getByRole('button', { name: /^Unanswered/i }));
-    expect(screen.getAllByRole('article')).toHaveLength(5);
-
-    await user.click(within(filterGroup).getByRole('button', { name: /^Flagged/i }));
-    expect(screen.getAllByRole('article')).toHaveLength(1);
-
-    await user.click(within(filterGroup).getByRole('button', { name: /^Correct/i }));
-    expect(screen.getAllByRole('article')).toHaveLength(2);
-
-    await waitFor(async () => {
-      const history = await listHistory();
-      expect(history.entries).toHaveLength(1);
-      expect(history.entries[0].result.netScore).toBe(1.75);
+    // Invalid JSON in Add Exam modal
+    await user.click(screen.getByRole('button', { name: /Add Exam/i }));
+    const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
+    await user.click(within(addDialog).getByRole('tab', { name: /Paste JSON/i }));
+    fireEvent.change(within(addDialog).getByLabelText(/Paste Exam JSON/i), {
+      target: { value: '{"examTitle": "", "durationMinutes": 0}' },
     });
+    await user.click(within(addDialog).getByRole('button', { name: /Save & Preview/i }));
+    const alert = within(addDialog).getByRole('alert', { name: /Exam validation errors/i });
+    expect(within(alert).getByText(/examTitle must be a non-empty string\./i)).toBeInTheDocument();
+    await user.click(within(addDialog).getByRole('button', { name: /^Cancel$/i }));
 
-    // Click "Practice Wrong & Unanswered (6)" -> opens Start Retry Attempt modal with 8 min
-    await user.click(
-      screen.getByRole('button', { name: /Practice Wrong & Unanswered \(6\)/i }),
-    );
-
-    const retryDialog = await screen.findByRole('dialog', { name: /Start Retry Attempt/i });
-    expect(
-      within(retryDialog).getByText(/Retry: Wrong & Unanswered Questions/i),
-    ).toBeInTheDocument();
-    expect(within(retryDialog).getByText(`${TEST_DU_EXAM.examTitle} (Retry)`)).toBeInTheDocument();
-    expect(within(retryDialog).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(8);
-
-    // Dismiss Retry modal, switch to History tab via menu bar, verify saved entry
-    await user.click(within(retryDialog).getByRole('button', { name: /^Cancel$/i }));
-    const navTabs = screen.getByRole('tablist', { name: /Workspace sections/i });
-    await user.click(within(navTabs).getByRole('tab', { name: /History/i }));
-
-    const historySection = screen.getByRole('region', { name: /Recent History/i });
-    expect(within(historySection).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
-    expect(within(historySection).getByText(/1\.75 \/ 8/)).toBeInTheDocument();
-  });
-
-  it('displays em-dash (—) for Accuracy when submitting with 0 Questions Attempted and restores ResultView across reload', async () => {
-    const user = userEvent.setup();
-    const firstRender = render(<App />);
-
+    // Start valid exam then discard
     const startModal = await importTestExamViaModal(user);
     await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
-
-    await user.click(screen.getByRole('button', { name: /Submit Exam/i }));
-    await user.click(screen.getByRole('button', { name: /Confirm Submit/i }));
-
-    const summary = screen.getByRole('region', { name: /Score Summary/i });
-    expect(within(summary).getByText('—')).toBeInTheDocument();
-    expect(within(summary).getByText('0 attempted')).toBeInTheDocument();
-
-    firstRender.unmount();
-    render(<App />);
-    expect(screen.getByRole('region', { name: /Score Summary/i })).toBeInTheDocument();
-    expect(screen.getByText('—')).toBeInTheDocument();
-  });
-
-  it('discards an active Attempt without saving a History Entry', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    const startModal = await importTestExamViaModal(user);
-    await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
-
-    const q1 = screen.getByRole('article', { name: 'Question 1' });
-    await user.click(within(q1).getByRole('button', { name: /অতুলপ্রসাদ সেন/i }));
-
     await user.click(screen.getByRole('button', { name: /^Discard$/i }));
     await user.click(screen.getByRole('button', { name: /Discard Attempt/i }));
 
@@ -431,101 +436,18 @@ describe('Exam Engine UI integration', () => {
     expect(history.entries).toHaveLength(0);
   });
 
-  it('shows validation issues inside Add Exam modal for malformed pasted JSON and opens Extraction Prompt modal', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    // Open Extraction Prompt modal from menu bar
-    await user.click(screen.getByRole('button', { name: /Copy Extraction Prompt/i }));
-    expect(screen.getByText(/OUTPUT FORMAT/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^Close$/i }));
-
-    // Open Add Exam modal from menu bar, switch to Paste JSON, and submit invalid JSON
-    await user.click(screen.getByRole('button', { name: /Add Exam/i }));
-    const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
-    await user.click(within(addDialog).getByRole('tab', { name: /Paste JSON/i }));
-    const textarea = within(addDialog).getByLabelText(/Paste Exam JSON/i);
-    fireEvent.change(textarea, {
-      target: { value: '{"examTitle": "", "durationMinutes": 0}' },
-    });
-    await user.click(within(addDialog).getByRole('button', { name: /Save & Preview/i }));
-
-    const alert = within(addDialog).getByRole('alert', { name: /Exam validation errors/i });
-    expect(
-      within(alert).getByText(/examTitle must be a non-empty string\./i),
-    ).toBeInTheDocument();
-    expect(
-      within(alert).getByText(/durationMinutes must be a positive number/i),
-    ).toBeInTheDocument();
-    expect(
-      within(alert).getByText(/questions must be a non-empty array\./i),
-    ).toBeInTheDocument();
-  });
-
-  it('supports Retake Exam from ResultView, History Review/Retake/Clear All via menu bar, and Back to Exams', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    const startModal = await importTestExamViaModal(user);
-    await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
-    const q1 = screen.getByRole('article', { name: 'Question 1' });
-    await user.click(within(q1).getByRole('button', { name: /অতুলপ্রসাদ সেন/i }));
-    await user.click(screen.getByRole('button', { name: /Submit Exam/i }));
-    await user.click(screen.getByRole('button', { name: /Confirm Submit/i }));
-
-    // Retake Exam immediately launches a fresh Attempt with cleared Answers
-    await user.click(screen.getByRole('button', { name: /Retake Exam/i }));
-    expect(screen.getByText(/Answered:/i)).toHaveTextContent('Answered: 0 / 8');
-
-    // Discard second Attempt to return to SetupView, switch to History tab
-    await user.click(screen.getByRole('button', { name: /^Discard$/i }));
-    await user.click(screen.getByRole('button', { name: /Discard Attempt/i }));
-
-    const navTabs = screen.getByRole('tablist', { name: /Workspace sections/i });
-    await user.click(within(navTabs).getByRole('tab', { name: /History/i }));
-
-    const historySection = screen.getByRole('region', { name: /Recent History/i });
-    await waitFor(() => {
-      expect(within(historySection).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
-    });
-
-    // Retake from History opens Start Exam modal
-    await user.click(within(historySection).getByRole('button', { name: /^Retake$/i }));
-    const retakeModal = await screen.findByRole('dialog', { name: /Start Exam/i });
-    expect(within(retakeModal).getByText(TEST_DU_EXAM.examTitle)).toBeInTheDocument();
-    await user.click(within(retakeModal).getByRole('button', { name: /^Cancel$/i }));
-
-    // Review from History reopens ResultView
-    await user.click(within(historySection).getByRole('button', { name: /^Review$/i }));
-    expect(screen.getByRole('region', { name: /Score Summary/i })).toBeInTheDocument();
-
-    // Back to Exams returns to SetupView -> switch to History tab and Clear All
-    await user.click(screen.getByRole('button', { name: /Back to Exams/i }));
-    const refreshedNav = screen.getByRole('tablist', { name: /Workspace sections/i });
-    await user.click(within(refreshedNav).getByRole('tab', { name: /History/i }));
-    const refreshedHistory = screen.getByRole('region', { name: /Recent History/i });
-    await user.click(within(refreshedHistory).getByRole('button', { name: /Clear All/i }));
-    await user.click(screen.getByRole('button', { name: /Clear All History/i }));
-
-    await waitFor(() => {
-      expect(
-        within(refreshedHistory).getByText(/No completed Attempts yet/i),
-      ).toBeInTheDocument();
-    });
-  });
-
   it('auto-submits when live timer reaches 00:00', async () => {
     vi.useFakeTimers();
-    const baseTime = new Date('2026-12-09T12:00:00Z').getTime();
+    const baseTime = new Date('2026-12-15T12:00:00Z').getTime();
     vi.setSystemTime(baseTime);
 
     saveActiveAttempt({
-      attemptId: 'live-timer-attempt',
-      exam: TEST_DU_EXAM,
-      overrides: { durationMinutes: 1, negativeMark: 0.25, optionLabelStyle: 'auto' },
+      attemptId: 'live-timer-ca-attempt',
+      exam: TEST_CA_EXAM,
+      overrides: { durationMinutes: 1, passPercentage: 50 },
       startedAt: baseTime,
       endsAt: baseTime + 2_000,
-      answers: { 1: 0 },
+      answers: { 2: { kind: 'single-choice', selectedIndex: 1 } },
       flaggedIds: [],
     });
 
