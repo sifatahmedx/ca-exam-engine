@@ -1,0 +1,1094 @@
+{
+  "examTitle": "ICAB Certificate Level Accounting Sample Paper",
+  "subject": "Accounting",
+  "durationMinutes": 90,
+  "passPercentage": 50,
+  "keyStatus": "unofficial-ai",
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Accounting",
+      "section": "Section A: Scenario",
+      "kind": "scenario",
+      "marks": 40,
+      "question": "Prepare a statement of cash flows for ABC Limited, for the year ended 30 June 2020 in accordance with IAS 7.",
+      "exhibits": [
+        {
+          "id": "ex-sofp",
+          "title": "Summarized Statement of Financial Position",
+          "text": "As at 30 June 2019 and 30 June 2020 ABC Limited had the following summarized statement of financial position:",
+          "tables": [
+            {
+              "id": "tbl-sofp",
+              "columns": ["Particulars", "30 June 2020 (Taka)", "30 June 2019 (Taka)"],
+              "numericColumns": [1, 2],
+              "rows": [
+                { "label": "Assets", "kind": "heading" },
+                { "label": "Non-current assets", "kind": "heading" },
+                {
+                  "label": "Property, plant and equipment",
+                  "values": ["2,543,000", "2,401,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Intangibles",
+                  "values": ["550,000", "584,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Investments",
+                  "values": ["406,000", "-"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Total non-current assets",
+                  "values": ["3,499,000", "2,985,000"],
+                  "kind": "subtotal",
+                  "indent": 1
+                },
+                { "label": "Current assets", "kind": "heading" },
+                {
+                  "label": "Inventories",
+                  "values": ["685,000", "598,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Trade and other receivables",
+                  "values": ["480,000", "465,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Prepayments",
+                  "values": ["96,000", "126,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Cash and cash equivalents",
+                  "values": ["426,000", "200,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Total current assets",
+                  "values": ["1,687,000", "1,389,000"],
+                  "kind": "subtotal",
+                  "indent": 1
+                },
+                {
+                  "label": "Total assets:",
+                  "values": ["5,186,000", "4,374,000"],
+                  "kind": "total"
+                },
+                { "label": "Equity and Liabilities", "kind": "heading" },
+                { "label": "Equity", "kind": "heading" },
+                {
+                  "label": "Share capital",
+                  "values": ["1,100,000", "1,000,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Share premium",
+                  "values": ["342,000", "200,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Retained earnings",
+                  "values": ["1,785,000", "1,311,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Total equity",
+                  "values": ["3,227,000", "2,511,000"],
+                  "kind": "subtotal",
+                  "indent": 1
+                },
+                { "label": "Non-current liabilities", "kind": "heading" },
+                {
+                  "label": "Borrowings",
+                  "values": ["500,000", "1,000,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Redeemable preference shares",
+                  "values": ["200,000", "-"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Total non-current liabilities",
+                  "values": ["700,000", "1,000,000"],
+                  "kind": "subtotal",
+                  "indent": 1
+                },
+                { "label": "Current liabilities", "kind": "heading" },
+                {
+                  "label": "Trade payables",
+                  "values": ["749,000", "427,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Accruals",
+                  "values": ["108,000", "131,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Income tax payables",
+                  "values": ["282,000", "165,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Provisions",
+                  "values": ["120,000", "140,000"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Total current liabilities",
+                  "values": ["1,259,000", "863,000"],
+                  "kind": "subtotal",
+                  "indent": 1
+                },
+                {
+                  "label": "Total Equity and Liabilities",
+                  "values": ["5,186,000", "4,374,000"],
+                  "kind": "total"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ex-spl",
+          "title": "Statement of Profit or Loss",
+          "text": "ABC Limited's statement of profit or loss for the year ended 30 June 2020 was as follows:",
+          "tables": [
+            {
+              "id": "tbl-spl",
+              "columns": ["Particulars", "2019-2020 (Taka)"],
+              "numericColumns": [1],
+              "rows": [
+                { "label": "Revenue", "values": ["5,762,000"], "kind": "line" },
+                { "label": "Less: Cost of sales", "values": ["(4,630,000)"], "kind": "line" },
+                { "label": "Gross Profit", "values": ["1,132,000"], "kind": "subtotal" },
+                { "label": "Less: Distribution cost", "values": ["(236,000)"], "kind": "line" },
+                { "label": "Less: Administrative expenses", "values": ["(127,000)"], "kind": "line" },
+                { "label": "Profit from operation", "values": ["769,000"], "kind": "subtotal" },
+                { "label": "Add: Investment income", "values": ["55,000"], "kind": "line" },
+                { "label": "Less: Finance cost", "values": ["(68,000)"], "kind": "line" },
+                { "label": "Profit before tax", "values": ["756,000"], "kind": "subtotal" },
+                { "label": "Less: Income tax expenses", "values": ["(232,000)"], "kind": "line" },
+                { "label": "Net profit after tax for the year", "values": ["524,000"], "kind": "total" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ex-info",
+          "title": "Additional Information",
+          "text": "The following additional information is relevant:",
+          "tables": [
+            {
+              "id": "tbl-ppe-intangibles",
+              "columns": ["Particulars", "30 June 2020", "30 June 2019"],
+              "numericColumns": [1, 2],
+              "rows": [
+                { "label": "Property plant and equipment", "kind": "heading" },
+                { "label": "Cost", "values": ["7,464,000", "6,375,000"], "kind": "line", "indent": 1 },
+                {
+                  "label": "Less: Accumulated depreciation",
+                  "values": ["(4,921,000)", "(3,974,000)"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Carrying amount",
+                  "values": ["2,543,000", "2,401,000"],
+                  "kind": "total",
+                  "indent": 1
+                },
+                { "label": "Intangible assets", "kind": "heading" },
+                { "label": "Cost", "values": ["883,000", "938,000"], "kind": "line", "indent": 1 },
+                {
+                  "label": "Less: Accumulated amortization",
+                  "values": ["(333,000)", "(354,000)"],
+                  "kind": "line",
+                  "indent": 1
+                },
+                {
+                  "label": "Carrying amount",
+                  "values": ["550,000", "584,000"],
+                  "kind": "total",
+                  "indent": 1
+                }
+              ]
+            }
+          ],
+          "notes": [
+            "a) During the year, plant with an original cost of Taka 479,000 and a carrying amount at the date of disposal of Taka 326,000 was sold for Taka 424,000 which was received in cash.",
+            "b) ABC Limited received Taka 20,000 during the year from the sale of highly liquid investments, which were classified as cash and cash equivalents.",
+            "c) During the year, ABC Limited made a 1 for 20 bonus issue of its ordinary shares. The subsequent issue of shares was made at a premium.",
+            "d) Included in trade and other receivables at the year-end was Taka 25,000 in relation to investment income. The corresponding figure for 2019 was Taka 15,000.",
+            "e) Intangible assets with accumulated amortization at the date of disposal of Taka 40,000 were sold for Taka 12,000. There were no acquisitions of intangible assets during the year.",
+            "f) Redeemable preference shares in the amount of Taka 200,000 were issued during the year."
+          ]
+        },
+        {
+          "id": "ex-req",
+          "title": "Requirements",
+          "text": "Prepare a statement of cash flows for ABC Limited, for the year ended 30 June 2020 in accordance with IAS 7."
+        }
+      ],
+      "proForma": {
+        "title": "Statement of Cash Flows",
+        "subtitle": "For the year ended 30 June 2020",
+        "valueColumnHeader": "2019-2020 (Taka)",
+        "rows": [
+          {
+            "id": "hdr-operating",
+            "kind": "section-header",
+            "label": "Cash flows from operating activities"
+          },
+          {
+            "id": "pbt",
+            "kind": "numeric",
+            "label": "Profit before tax",
+            "indent": 0,
+            "correctValue": 756000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Taken directly from the Statement of Profit or Loss (Tk. 756,000)."
+          },
+          {
+            "id": "inv-income-adj",
+            "kind": "numeric",
+            "label": "Investment income",
+            "indent": 0,
+            "correctValue": -55000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Deduct non-operating investment income included in profit before tax (-55,000); cash received is shown under investing activities."
+          },
+          {
+            "id": "fin-costs-adj",
+            "kind": "numeric",
+            "label": "Finance costs",
+            "indent": 0,
+            "correctValue": 68000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Add back finance costs deducted in profit before tax (+68,000); actual interest paid is shown separately below."
+          },
+          {
+            "id": "depreciation",
+            "kind": "numeric",
+            "label": "Depreciation",
+            "indent": 0,
+            "correctValue": 1100000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Disposal accumulated depreciation = 479,000 - 326,000 = 153,000. Charge = Closing 4,921,000 - Opening 3,974,000 + 153,000 = 1,100,000."
+          },
+          {
+            "id": "amortisation",
+            "kind": "numeric",
+            "label": "Amortisation of intangible assets",
+            "indent": 0,
+            "correctValue": 19000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Closing accumulated amortisation 333,000 - Opening 354,000 + disposal accumulated amortisation 40,000 = 19,000."
+          },
+          {
+            "id": "ppe-disposal-gain",
+            "kind": "numeric",
+            "label": "Gain/loss on sale of property, plant and equipment",
+            "indent": 0,
+            "correctValue": -98000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Proceeds 424,000 - carrying amount 326,000 = gain of 98,000, deducted from profit before tax (-98,000)."
+          },
+          {
+            "id": "intangible-disposal-loss",
+            "kind": "numeric",
+            "label": "Gain/loss on sale of intangible assets",
+            "indent": 0,
+            "correctValue": 3000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Cost disposed = 938,000 - 883,000 = 55,000 (no acquisitions). Carrying amount = 55,000 - 40,000 = 15,000. Proceeds 12,000 give a loss of 3,000 (+3,000)."
+          },
+          {
+            "id": "wc-inventories",
+            "kind": "numeric",
+            "label": "Increase/decrease in inventories",
+            "indent": 0,
+            "correctValue": -87000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Inventories increased from 598,000 to 685,000 (-87,000)."
+          },
+          {
+            "id": "wc-receivables",
+            "kind": "numeric",
+            "label": "Increase/decrease in trade and other receivables",
+            "indent": 0,
+            "correctValue": -5000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Exclude investment income receivable (note d): 2019 = 465,000 - 15,000 = 450,000; 2020 = 480,000 - 25,000 = 455,000. Increase of 5,000 (-5,000)."
+          },
+          {
+            "id": "wc-prepayments",
+            "kind": "numeric",
+            "label": "Increase/decrease in prepayments",
+            "indent": 0,
+            "correctValue": 30000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Prepayments decreased from 126,000 to 96,000 (+30,000)."
+          },
+          {
+            "id": "wc-payables",
+            "kind": "numeric",
+            "label": "Increase/decrease in trade payables",
+            "indent": 0,
+            "correctValue": 322000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Trade payables increased from 427,000 to 749,000 (+322,000)."
+          },
+          {
+            "id": "wc-accruals",
+            "kind": "numeric",
+            "label": "Increase/decrease in accruals",
+            "indent": 0,
+            "correctValue": -23000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Accruals decreased from 131,000 to 108,000 (-23,000)."
+          },
+          {
+            "id": "wc-provisions",
+            "kind": "numeric",
+            "label": "Increase/decrease in provisions",
+            "indent": 0,
+            "correctValue": -20000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Provisions decreased from 140,000 to 120,000 (-20,000)."
+          },
+          {
+            "id": "cash-gen-ops",
+            "kind": "subtotal",
+            "label": "Cash generated from operations",
+            "indent": 0,
+            "correctValue": 2010000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "756,000 - 55,000 + 68,000 + 1,100,000 + 19,000 - 98,000 + 3,000 - 87,000 - 5,000 + 30,000 + 322,000 - 23,000 - 20,000 = 2,010,000."
+          },
+          {
+            "id": "interest-paid",
+            "kind": "numeric",
+            "label": "Interest paid",
+            "indent": 0,
+            "correctValue": -68000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Finance cost for the year of 68,000 with no separate interest payable accrual (-68,000)."
+          },
+          {
+            "id": "tax-paid",
+            "kind": "numeric",
+            "label": "Tax paid",
+            "indent": 0,
+            "correctValue": -115000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Opening tax payable 165,000 + tax expense 232,000 - closing tax payable 282,000 = 115,000 paid (-115,000)."
+          },
+          {
+            "id": "net-operating",
+            "kind": "total",
+            "label": "Net cash flows from/used in operating activities",
+            "indent": 0,
+            "correctValue": 1827000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "2,010,000 - 68,000 - 115,000 = 1,827,000."
+          },
+          {
+            "id": "hdr-investing",
+            "kind": "section-header",
+            "label": "Cash flows from investing activities"
+          },
+          {
+            "id": "purchase-ppe",
+            "kind": "numeric",
+            "label": "Purchase of property, plant and equipment",
+            "indent": 0,
+            "correctValue": -1568000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Closing cost 7,464,000 - (Opening cost 6,375,000 - disposal cost 479,000) = 1,568,000 outflow (-1,568,000)."
+          },
+          {
+            "id": "purchase-intangibles",
+            "kind": "numeric",
+            "label": "Purchase of intangible assets",
+            "indent": 0,
+            "correctValue": 0,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Per note (e), there were no acquisitions of intangible assets during the year (0)."
+          },
+          {
+            "id": "purchase-investments",
+            "kind": "numeric",
+            "label": "Purchase of investments",
+            "indent": 0,
+            "correctValue": -406000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Non-current investments increased from 0 to 406,000 (-406,000). Note (b) highly liquid investments are cash & cash equivalents, not investing."
+          },
+          {
+            "id": "proceeds-ppe",
+            "kind": "numeric",
+            "label": "Proceeds from sale of property, plant and equipment",
+            "indent": 0,
+            "correctValue": 424000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Per note (a), cash proceeds received from plant disposal = 424,000."
+          },
+          {
+            "id": "proceeds-intangibles",
+            "kind": "numeric",
+            "label": "Proceeds from sale of intangibles",
+            "indent": 0,
+            "correctValue": 12000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Per note (e), proceeds from sale of intangible assets = 12,000."
+          },
+          {
+            "id": "inv-income-received",
+            "kind": "numeric",
+            "label": "Investment income",
+            "indent": 0,
+            "correctValue": 45000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "Opening receivable 15,000 + P&L investment income 55,000 - closing receivable 25,000 = 45,000 cash received."
+          },
+          {
+            "id": "net-investing",
+            "kind": "total",
+            "label": "Net cash flows from/used in investing activities",
+            "indent": 0,
+            "correctValue": -1493000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "-1,568,000 + 0 - 406,000 + 424,000 + 12,000 + 45,000 = -1,493,000."
+          },
+          {
+            "id": "hdr-financing",
+            "kind": "section-header",
+            "label": "Cash flows from financing activities"
+          },
+          {
+            "id": "proceeds-shares",
+            "kind": "numeric",
+            "label": "Proceeds from issue of share capital",
+            "indent": 0,
+            "correctValue": 242000,
+            "tolerance": 0,
+            "marks": 2,
+            "explanation": "1-for-20 bonus issue transfers 50,000 from share premium to share capital (non-cash). Cash issue = (1,100,000 + 342,000) - (1,000,000 + 200,000) = 242,000."
+          },
+          {
+            "id": "movements-borrowings",
+            "kind": "numeric",
+            "label": "Movements in borrowings",
+            "indent": 0,
+            "correctValue": -300000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Borrowings repaid (1,000,000 -> 500,000 = -500,000) plus redeemable preference shares issued (+200,000) = -300,000."
+          },
+          {
+            "id": "dividends-paid",
+            "kind": "numeric",
+            "label": "Dividends paid",
+            "indent": 0,
+            "correctValue": -50000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Opening retained earnings 1,311,000 + profit 524,000 - closing retained earnings 1,785,000 = 50,000 dividends paid (-50,000)."
+          },
+          {
+            "id": "net-financing",
+            "kind": "total",
+            "label": "Net cash flows from/used in financing activities",
+            "indent": 0,
+            "correctValue": -108000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "242,000 - 300,000 - 50,000 = -108,000."
+          },
+          {
+            "id": "net-cash-change",
+            "kind": "subtotal",
+            "label": "Net increase/decrease in cash and cash equivalents",
+            "indent": 0,
+            "correctValue": 226000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "1,827,000 - 1,493,000 - 108,000 = 226,000."
+          },
+          {
+            "id": "cash-beginning",
+            "kind": "numeric",
+            "label": "Cash and cash equivalents at the beginning of the year",
+            "indent": 0,
+            "correctValue": 200000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Opening cash and cash equivalents as at 30 June 2019 = 200,000."
+          },
+          {
+            "id": "cash-ending",
+            "kind": "total",
+            "label": "Cash and cash equivalents at the end of the year",
+            "indent": 0,
+            "correctValue": 426000,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "200,000 + 226,000 = 426,000 (matches 30 June 2020 Statement of Financial Position)."
+          }
+        ]
+      },
+      "explanation": "Reconciles Operating (+1,827,000), Investing (-1,493,000), and Financing (-108,000) to Net increase of Tk. 226,000 (Opening Tk. 200,000 + Tk. 226,000 = Closing Tk. 426,000)."
+    },
+    {
+      "id": 2,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "The business entity concept helps in-",
+      "options": [
+        "Determining the value of fixed assets",
+        "Determining the profit of the organization",
+        "Calculating net worth of the organization",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "By keeping the owner's personal transactions separate from business transactions, the business entity concept ensures only business revenues and expenses are matched to determine the true profit of the organization."
+    },
+    {
+      "id": 3,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "ABC Ltd. Purchased a machine on 01 January 2018 and whimsically selected reducing balance method for calculating depreciation. On 01 January 2020, the company changed the depreciation method to straight line to comply with the requirement of IAS 16. This change of method would be considered as:",
+      "options": [
+        "Changes in accounting policy",
+        "Rectification of prior year’s error",
+        "Changes in accounting estimation",
+        "All of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under IAS 16.61 and IAS 8, a change in depreciation method reflects a change in the expected pattern of consumption of future economic benefits and is accounted for prospectively as a change in accounting estimate. (Note: if the original choice had been treated as non-compliant/erroneous rather than a method reassessment, prior period error rectification might be argued.)"
+    },
+    {
+      "id": 4,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "A business can make a profit and yet have a decreased cash in hand and cash at bank. Which of the following might cause this to happen?",
+      "options": [
+        "The sale of non-current assets at a loss",
+        "The charging of depreciation in the Statement of profit or Loss and other comprehensive income",
+        "The lengthening of the period of credit given to customers",
+        "The shortening of the period of credit taken from suppliers"
+      ],
+      "correctIndex": 2,
+      "explanation": "Lengthening the credit period given to customers ties up cash in trade receivables without reducing sales profit. Note: option (d) shortening credit taken from suppliers would also reduce cash outflows relative to profit; (c) is the standard ICAEW bank answer."
+    },
+    {
+      "id": 5,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "Which of the following are regarded as the fundamental concept?",
+      "options": [
+        "The going concern concept",
+        "The business entity concept",
+        "The prudence concept",
+        "Correction concept"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under IAS 1 and the IASB Conceptual Framework, going concern (alongside accruals) is a fundamental underlying assumption in preparing financial statements."
+    },
+    {
+      "id": 6,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "multiple-response",
+      "marks": 2.5,
+      "question": "In performing a bank reconciliation exercise, which two of the following require an entry in the cash at bank account?",
+      "options": [
+        "Cheque paid in, subsequently dishonored on the bank transaction report",
+        "Error by bank",
+        "Bank charges",
+        "Lodgements credited after date",
+        "Outstanding cheques not yet presented"
+      ],
+      "correctIndices": [0, 2],
+      "explanation": "Dishonored cheques and bank charges appear on the bank statement before being recorded in the business's cash at bank account, so both require cash book entries. Bank errors, uncredited lodgements, and unpresented cheques are reconciling items on the bank reconciliation statement."
+    },
+    {
+      "id": 7,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "An error of principle would occur if plant and machinery purchased:",
+      "options": [
+        "was omitted from the accounting records",
+        "was debited to the purchases account",
+        "was debited to the equipment account",
+        "was debited to the correct account but with the wrong amount"
+      ],
+      "correctIndex": 1,
+      "explanation": "An error of principle occurs when a transaction is posted to the wrong class of account (e.g., capital expenditure on plant and machinery debited to revenue expenditure/purchases)."
+    },
+    {
+      "id": 8,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "Which of the following is time span into which the total life of a business is divided for the purpose of preparing financial statements?",
+      "options": [
+        "Fiscal year",
+        "Calendar year",
+        "Accounting period",
+        "Accrual period"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under the accounting period (periodicity) concept, the indefinite life of a business is divided into equal time intervals called accounting periods for reporting financial performance and position."
+    },
+    {
+      "id": 9,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "Mr. Y is a VAT registered trader whose sales and purchases carry VAT at the standard rate of 15%. He sold goods to a customer on credit for BDT 4,700 inclusive of VAT. The double entry to record this transaction is:",
+      "options": [
+        "Debit Sales BDT 4,700, Debit VAT BDT 705, Credit Receivables BDT 5,405",
+        "Debit Sales BDT 4,000, Debit VAT BDT 600, Credit Receivables BDT 4,600",
+        "Debit Receivables BDT 5,405, Credit Sales BDT 4,700, Credit VAT BDT 705",
+        "Debit Receivables BDT 4,700, Credit Sales BDT 4,087, Credit VAT BDT 613"
+      ],
+      "correctIndex": 3,
+      "explanation": "Gross receivable = BDT 4,700 (Dr. Receivables). Net sales = 4,700 / 1.15 = BDT 4,087 (Cr. Sales). Output VAT = 4,700 - 4,087 = BDT 613 (Cr. VAT)."
+    },
+    {
+      "id": 10,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "multiple-response",
+      "marks": 2.5,
+      "question": "Which THREE of the following users of financial statements are likely to be interested in the financial statements of a small private company?",
+      "options": [
+        "Stock market analysts",
+        "Company employees",
+        "The company’s bank",
+        "Institutional shareholders",
+        "Suppliers"
+      ],
+      "correctIndices": [1, 2, 4],
+      "explanation": "A small private company is not listed (so stock market analysts and institutional shareholders are unlikely users); employees, its bank, and suppliers are directly interested in its stability, profitability, and liquidity."
+    },
+    {
+      "id": 11,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "Mr. Matin runs a sole trader business selling computers. On 12th January 2021, he employed his daughter as an administrator for the business and took a computer from the store room for her to use in the office.\nWhat would be the double entry for this transaction?",
+      "options": [
+        "Dr. Drawings Cr . Cost of sales",
+        "Dr. Non-current assets Cr. Inventory",
+        "Dr. Cost of sales Cr. Drawings",
+        "Dr. Cost of sales Cr. Non-current assets"
+      ],
+      "correctIndex": 1,
+      "explanation": "Taking a computer held for resale (inventory) for internal office use transfers the item from Inventory to Non-current assets (Dr. Non-current assets, Cr. Inventory)."
+    },
+    {
+      "id": 12,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "ABC Limited has prepared a draft statement of profit or loss for the year to 30 June 2020 which shows a gross profit of Taka 99,500. ABC Limited has now discovered that at both the beginning and at the end of the period, one line of inventory, the Redex, has been included at selling price: Taka 1,240 at 30 June 2020 and Taka 3,720 at 1 July 2019. The Redex is always sold at a mark-up of 25% by ABC. After correcting this error, ABC Limited’s gross profit for the year ended 30 June 2020 is:",
+      "options": [
+        "Taka 99,996",
+        "Taka 99,004",
+        "Taka 98,880",
+        "Taka 100,120"
+      ],
+      "correctIndex": 0,
+      "explanation": "With a 25% mark-up on cost, Cost = Selling Price / 1.25. Opening inventory overstatement = 3,720 - (3,720 / 1.25) = 744 (reducing opening inventory increases profit by +744). Closing inventory overstatement = 1,240 - (1,240 / 1.25) = 248 (reducing closing inventory decreases profit by -248). Corrected gross profit = 99,500 + 744 - 248 = Taka 99,996."
+    },
+    {
+      "id": 13,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "The following bank reconciliation has been partially completed:\n\nWhat should the cash book balance be?",
+      "tables": [
+        {
+          "id": "tbl-q12-bank-rec",
+          "columns": ["Particulars", "BDT"],
+          "numericColumns": [1],
+          "rows": [
+            { "label": "Balance per bank statement (overdrawn)", "values": ["73,680"], "kind": "line" },
+            { "label": "Uncredited lodgements", "values": ["102,480"], "kind": "line" },
+            { "label": "Unpresented cheques", "values": ["87,240"], "kind": "line" }
+          ]
+        }
+      ],
+      "options": [
+        "BDT 88,920 credit",
+        "BDT 88,920 debit",
+        "BDT 58,440 debit",
+        "BDT 58,440 credit"
+      ],
+      "correctIndex": 3,
+      "explanation": "Cash book balance = -73,680 (overdrawn) + 102,480 (uncredited lodgements) - 87,240 (unpresented cheques) = -58,440, which is BDT 58,440 overdrawn (credit balance in the cash book)."
+    },
+    {
+      "id": 14,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "The cash book shows a bank balance of BDT 5,675 overdrawn at 31 August 20X5. It is subsequently discovered that a standing order payment for BDT 125 has been entered twice, and that a dishonored cheque for BDT 450 has been debited in the cash book instead of credited.\nThe correct bank balance should be:",
+      "options": [
+        "BDT 5,100 overdrawn",
+        "BDT 6,000 overdrawn",
+        "BDT 6,250 overdrawn",
+        "BDT 6,450 overdrawn"
+      ],
+      "correctIndex": 3,
+      "explanation": "Starting from -5,675: reversing the duplicate standing order payment adds +125 (to -5,550); correcting the dishonored cheque from a debit (+450) to a credit (-450) requires -900, giving -6,450 (BDT 6,450 overdrawn)."
+    },
+    {
+      "id": 15,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "Which of the following is not a factor that is considered for recognition of a fixed asset?",
+      "options": [
+        "Ownership",
+        "Future economic benefits",
+        "Control",
+        "None of the above"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under IAS 16 and the Conceptual Framework, an asset is recognized based on control and expected future economic benefits, rather than strict legal ownership (e.g., leased right-of-use assets)."
+    },
+    {
+      "id": 16,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "single-choice",
+      "marks": 2.5,
+      "question": "XYZ Limited sells three products- Basics, Super and Luxury. The following information was available at the year end.\n\nWhat is the value of inventory at the year end?",
+      "tables": [
+        {
+          "id": "tbl-q15-inventory",
+          "columns": ["Particulars", "Basic / Per Unit Tk.", "Super / Per Unit Tk.", "Luxury / Per Unit Tk."],
+          "numericColumns": [1, 2, 3],
+          "rows": [
+            { "label": "Original cost", "values": ["6", "9", "18"], "kind": "line" },
+            { "label": "Estimated selling price", "values": ["9", "12", "15"], "kind": "line" },
+            {
+              "label": "Selling and distribution costs to be incurred",
+              "values": ["1", "4", "5"],
+              "kind": "line"
+            },
+            { "label": "Units of Inventory", "values": ["200", "250", "150"], "kind": "line" }
+          ]
+        }
+      ],
+      "options": [
+        "Taka 3,600",
+        "Taka 4,700",
+        "Taka 5,100",
+        "Taka 6,150"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under IAS 2, inventory is valued at the lower of cost and NRV item by item: Basic = min(6, 9-1=8) × 200 = 1,200; Super = min(9, 12-4=8) × 250 = 2,000; Luxury = min(18, 15-5=10) × 150 = 1,500. Total = 1,200 + 2,000 + 1,500 = Taka 4,700."
+    },
+    {
+      "id": 17,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "multi-part",
+      "marks": 2.5,
+      "question": "Indicate whether the following statements are true or false.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "a",
+          "kind": "single-choice",
+          "prompt": "Prudence concept of accounting suggests applying conservatism at time of making accounting estimates.",
+          "options": ["True", "False"],
+          "correctIndex": 0,
+          "explanation": "Prudence requires exercising caution when making judgements under conditions of uncertainty so that assets/income are not overstated and liabilities/expenses are not understated."
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "kind": "single-choice",
+          "prompt": "Analysis of transaction should be made before giving journal entry for that particular transaction.",
+          "options": ["True", "False"],
+          "correctIndex": 0,
+          "explanation": "In the accounting cycle, each transaction must first be analyzed (identifying affected accounts and debit/credit rules) before recording the journal entry."
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "multi-part",
+      "marks": 2.5,
+      "question": "Indicate whether the following statements are true or false.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "a",
+          "kind": "single-choice",
+          "prompt": "When the prices of raw material inventory fluctuate frequently, FIFO method should be used for valuing inventories.",
+          "options": ["True", "False"],
+          "correctIndex": 1,
+          "explanation": "When raw material prices fluctuate frequently, the weighted average cost (AVCO) method is normally preferred to smooth out price fluctuations rather than FIFO."
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "kind": "single-choice",
+          "prompt": "A business organization might need to use different methods of depreciation for calculating depreciation of a particular class of asset.",
+          "options": ["True", "False"],
+          "correctIndex": 0,
+          "explanation": "Under IAS 16, the depreciation method should reflect the pattern in which an asset's future economic benefits are consumed; assets within a class that have different consumption patterns may require different depreciation methods."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "multi-part",
+      "marks": 2.5,
+      "question": "Indicate whether the following statements are true or false.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "a",
+          "kind": "single-choice",
+          "prompt": "A company can give cash dividend from share premium account.",
+          "options": ["True", "False"],
+          "correctIndex": 1,
+          "explanation": "Under the Companies Act 1994, the share premium account is a capital reserve whose uses are strictly restricted (e.g., issuing bonus shares) and cannot be distributed as cash dividends."
+        },
+        {
+          "id": "b1",
+          "label": "b (i)",
+          "kind": "single-choice",
+          "prompt": "TM Limited has reduced its allowance for receivables by Taka 600. This will increase gross profit by Taka 600.",
+          "options": ["True", "False"],
+          "correctIndex": 1,
+          "explanation": "Changes in the allowance for receivables affect administrative/selling expenses below gross profit, so gross profit is unchanged."
+        },
+        {
+          "id": "b2",
+          "label": "b (ii)",
+          "kind": "single-choice",
+          "prompt": "TM Limited has reduced its allowance for receivables by Taka 600. This will increase net profit by Taka 600.",
+          "options": ["True", "False"],
+          "correctIndex": 0,
+          "explanation": "Reducing the allowance for receivables reduces bad/doubtful debt expense by Taka 600, which increases net profit by Taka 600."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "multi-part",
+      "marks": 2.5,
+      "question": "Put the missing word in the blank space.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "a",
+          "kind": "select-blank",
+          "template": "All fixed assets, except {{b1}} are subject to depreciation.",
+          "blanks": [
+            {
+              "id": "b1",
+              "options": ["Land", "Buildings", "Machinery", "Equipment"],
+              "correctIndex": 0
+            }
+          ],
+          "explanation": "Freehold land generally has an unlimited useful life and is not depreciated under IAS 16 (unlike buildings, machinery, and equipment)."
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "kind": "select-blank",
+          "template": "Customers normally use accounting information before making {{b1}} buy decisions.",
+          "blanks": [
+            {
+              "id": "b1",
+              "options": ["major", "daily", "petty", "impulsive"],
+              "correctIndex": 0
+            }
+          ],
+          "explanation": "Customers review a supplier's financial stability before making major or long-term purchasing commitments."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "multi-part",
+      "marks": 2.5,
+      "question": "Put the missing word in the blank space.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "a",
+          "kind": "select-blank",
+          "template": "At the time of calculating Net Realizable Value (NRV) of an inventory, we use {{b1}} Selling price.",
+          "blanks": [
+            {
+              "id": "b1",
+              "options": ["Estimated", "Historical", "Original", "Invoice"],
+              "correctIndex": 0
+            }
+          ],
+          "explanation": "IAS 2 defines Net Realizable Value as the estimated selling price in the ordinary course of business less estimated costs of completion and estimated costs necessary to make the sale."
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "kind": "select-blank",
+          "template": "{{b1}} is the interest of the owner in a business.",
+          "blanks": [
+            {
+              "id": "b1",
+              "options": ["Capital", "Liability", "Revenue", "Expense"],
+              "correctIndex": 0
+            }
+          ],
+          "explanation": "Capital (owner's equity) represents the residual interest of the owner in the assets of the business after deducting liabilities."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "numeric",
+      "marks": 2.5,
+      "question": "ABC & Co. has installed a new machine at its factory. It has incurred following costs:\na) Cost of the machine Tk. 250,000.\nb) Initial delivery and handling cost Tk. 20,000.\nc) Training cost Tk. 50,000.\nd) Packaging cost Tk. 10,000.\ne) VAT paid Tk. 15,000.\nf) Cost of site preparation Tk. 60,000.\nFind out the costs to be capitalized as per IAS-16?",
+      "correctValue": 330000,
+      "tolerance": 0,
+      "unitPrefix": "Tk.",
+      "explanation": "Per IAS 16, capitalized cost = Machine cost (250,000) + Initial delivery and handling (20,000) + Site preparation (60,000) = Tk. 330,000. Staff training (50,000) is expensed under IAS 16.19(c), packaging (10,000) is expensed unless required for initial delivery, and VAT (15,000) is assumed recoverable input VAT."
+    },
+    {
+      "id": 23,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "numeric",
+      "marks": 2.5,
+      "question": "Mr. Anam is the owner of a stationery business. From the following information relating to his business calculate the net profit.",
+      "tables": [
+        {
+          "id": "tbl-q22-profit",
+          "columns": ["Particulars", "Amount (Tk.)"],
+          "numericColumns": [1],
+          "rows": [
+            { "label": "COGS", "values": ["182,000"], "kind": "line" },
+            { "label": "Salaries paid", "values": ["17,000"], "kind": "line" },
+            { "label": "Rent paid", "values": ["17,500"], "kind": "line" },
+            { "label": "Cash sales", "values": ["2,20,000"], "kind": "line" },
+            { "label": "Credit sales", "values": ["3,00,000"], "kind": "line" },
+            { "label": "Outstanding Expenses:", "kind": "heading" },
+            { "label": "Salaries", "values": ["5,000"], "kind": "line", "indent": 1 },
+            { "label": "Rent", "values": ["2,500"], "kind": "line", "indent": 1 }
+          ]
+        }
+      ],
+      "correctValue": 296000,
+      "tolerance": 0,
+      "unitPrefix": "Tk.",
+      "explanation": "Total sales = 220,000 + 300,000 = 520,000. Gross profit = 520,000 - 182,000 = 338,000. Total salaries = 17,000 + 5,000 = 22,000; total rent = 17,500 + 2,500 = 20,000. Net profit = 338,000 - 22,000 - 20,000 = Tk. 296,000."
+    },
+    {
+      "id": 24,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "numeric",
+      "marks": 2.5,
+      "question": "X Ltd. was established as an automobile manufacturing company on 1st January 2019. Primarily it issued 1000 ordinary shares of Tk. 170 each. The nominal value of each share is Tk. 100. The company also issued 1000 redeemable preference shares of Tk. 10 each. The company declared and paid an interim dividend @ 15% for both ordinary share and preference share on 01 July 2019. The company also declared a final dividend @ 10% for ordinary share on 01 March 2020 for the year 2019. Calculate the amount of interim dividend.",
+      "correctValue": 16500,
+      "tolerance": 0,
+      "unitPrefix": "Tk.",
+      "explanation": "Dividends are calculated on nominal share capital: Ordinary interim dividend = 15% × (1,000 × 100) = 15,000; Redeemable preference interim dividend = 15% × (1,000 × 10) = 1,500. Total interim dividend = Tk. 16,500. (Note: under IAS 32, dividends on redeemable preference shares are classified as finance cost in financial statements, though the total interim dividend paid is Tk. 16,500.)"
+    },
+    {
+      "id": 25,
+      "subject": "Accounting",
+      "section": "Section B: Short Questions",
+      "kind": "numeric",
+      "marks": 2.5,
+      "question": "Mr. Akhas, a sole-proprietor has the following assets and liabilities:\nLand Tk. 55,000, Cash at Bank Tk. 6,500, Inventory Tk. 12,500, Creditors Tk. 5,000 and loan to Mr. Akash Tk. 10,000.\nWhat is the amount of capital?",
+      "correctValue": 79000,
+      "tolerance": 0,
+      "unitPrefix": "Tk.",
+      "explanation": "Assets = Land (55,000) + Cash at Bank (6,500) + Inventory (12,500) + Loan to Mr. Akash (receivable asset, 10,000) = 84,000. Liabilities = Creditors (5,000). Capital = 84,000 - 5,000 = Tk. 79,000. (Note: if 'loan to Mr. Akash' were a typo for 'loan from Mr. Akash' as a liability, capital would be Tk. 59,000.)"
+    }
+  ]
+}
