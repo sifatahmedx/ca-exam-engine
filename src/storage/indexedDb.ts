@@ -1,5 +1,5 @@
-export const APP_DB_NAME = 'exam-engine-db';
-export const APP_DB_VERSION = 2;
+export const APP_DB_NAME = 'ca-exam-engine-db';
+export const APP_DB_VERSION = 1;
 export const HISTORY_STORE_NAME = 'history';
 export const CUSTOM_EXAMS_STORE_NAME = 'custom_exams';
 
