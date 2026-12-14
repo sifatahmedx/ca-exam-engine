@@ -4,7 +4,7 @@ Return ONLY a single valid JSON object (no commentary, no markdown code fences b
 {
   "examTitle": "ICAB Accounting Sample Paper",
   "subject": "Accounting",
-  "durationMinutes": 60,
+  "durationMinutes": 90,
   "passPercentage": 50,
   "keyStatus": "__KEY_STATUS_PLACEHOLDER__",
   "exhibits": [
@@ -133,7 +133,7 @@ Return ONLY a single valid JSON object (no commentary, no markdown code fences b
 ICAB CERTIFICATE LEVEL PATTERNS & MARKS
 1. Canonical subjects: "Accounting", "Assurance", "Business, Technology & Finance", "Information Technology", "Law", "Management Information", "Principles of Taxation".
 2. Timing & Pass Mark:
-   - "durationMinutes": use 60 by default (or the paper's printed duration if explicitly specified).
+   - "durationMinutes": use 90 by default (or the paper's printed duration if explicitly specified).
    - "passPercentage": 50.
 3. Marks Allocation (preserve exact printed marks whenever shown; otherwise apply ICAB Certificate Level structure):
    - Accounting: typically 1 long situational question ("Section A: Scenario", usually 20–40 marks) followed by 24–40+ short questions ("Section B: Short Questions"), totaling 100 marks. Divide remaining marks evenly across the short questions (e.g., 40 short Qs sharing 80 marks = 2 marks each; 40 sharing 60 = 1.5 each; 24 sharing 60 = 2.5 each).
@@ -165,7 +165,7 @@ SCHEMA & STRICT RULES
 1. TOP-LEVEL EXAM FIELDS:
    - "examTitle": non-empty string.
    - "subject": optional canonical CA subject from the list above.
-   - "durationMinutes": positive number (default 60).
+   - "durationMinutes": positive number (default 90).
    - "passPercentage": number 0–100 (default 50).
    - "keyStatus": __KEY_STATUS_RULE__
    - "exhibits": optional array of Exhibit objects { id, title?, text?, tables?, notes? }.

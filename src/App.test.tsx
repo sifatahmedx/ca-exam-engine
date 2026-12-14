@@ -83,7 +83,7 @@ describe('CA Exam Engine UI integration', () => {
     expect(within(library).getAllByText(/100 marks/i)).toHaveLength(5);
     expect(within(library).getAllByText(/94 marks/i)).toHaveLength(1);
     expect(within(library).getAllByText(/50 marks/i)).toHaveLength(1);
-    expect(within(library).getAllByText(/60 min/i)).toHaveLength(7);
+    expect(within(library).getAllByText(/90 min/i)).toHaveLength(7);
     expect(within(library).getByText(/4 Exhibits/i)).toBeInTheDocument();
     expect(within(library).getByText(/1 Exhibit$/i)).toBeInTheDocument();
 
@@ -140,7 +140,7 @@ describe('CA Exam Engine UI integration', () => {
     ).toBeInTheDocument();
     expect(within(startModal).queryByText(/Unofficial AI Key/i)).toBeNull();
     expect(within(startModal).getByText(/Total Marks/i)).toBeInTheDocument();
-    expect(within(startModal).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(60);
+    expect(within(startModal).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(90);
   });
 
   it('imports a Custom Exam via Add Exam modal, persists in IndexedDB across reloads, and supports Delete', async () => {

@@ -123,13 +123,13 @@ describe('CA Exam Registry & Sample Papers', () => {
       const expectedTotalMarks = expectedMarksBySlug[meta.slug];
       const totalMarks = exam.questions.reduce((sum, q) => sum + q.marks, 0);
       expect(totalMarks).toBe(expectedTotalMarks);
-      expect(exam.durationMinutes).toBe(60);
+      expect(exam.durationMinutes).toBe(90);
       expect(exam.keyStatus).toBe('unofficial-ai');
       expect(exam.passPercentage).toBe(50);
 
       expect(meta.questionCount).toBe(exam.questions.length);
       expect(meta.totalMarks).toBe(expectedTotalMarks);
-      expect(meta.durationMinutes).toBe(60);
+      expect(meta.durationMinutes).toBe(90);
       expect(meta.keyStatus).toBe(exam.keyStatus);
 
       const emptyScore = scoreAttempt(exam, {});
@@ -305,7 +305,7 @@ describe('CA Exam Registry & Sample Papers', () => {
       subjects: ['Accounting'],
       questionCount: 25,
       totalMarks: 100,
-      durationMinutes: 60,
+      durationMinutes: 90,
       exhibitCount: 4,
       keyStatus: 'unofficial-ai',
     });
