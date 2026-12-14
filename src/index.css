@@ -349,6 +349,11 @@
 }
 
 .icab-glass-toggle-track {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   background: linear-gradient(
     180deg,
     rgba(0, 32, 58, 0.34) 0%,
@@ -361,6 +366,14 @@
     inset 0 1px 2px rgba(0, 18, 36, 0.28),
     inset 0 -1px 0 rgba(255, 255, 255, 0.14),
     0 4px 12px rgba(0, 24, 46, 0.16);
+}
+
+.icab-glass-toggle-track button {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .icab-glass-toggle-thumb {

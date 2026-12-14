@@ -102,6 +102,74 @@ describe('SegmentedToggle', () => {
     expect(spy).toHaveBeenLastCalledWith('exams');
   });
 
+  it('supports touch tap and touch slide on iPad/Android even when pointer starts on a child button with synthetic click', () => {
+    const spy = vi.fn();
+    render(<Harness onChangeSpy={spy} />);
+
+    const tablist = screen.getByRole('tablist', { name: /Workspace sections/i });
+    const examsTab = screen.getByRole('tab', { name: /Exams/i });
+    const historyTab = screen.getByRole('tab', { name: /History/i });
+    mockTrackRect(tablist);
+
+    // 1. Touch tap on History with 5px finger jitter (< 8px drag threshold) + delayed synthetic click
+    fireEvent.pointerDown(historyTab, {
+      pointerId: 10,
+      pointerType: 'touch',
+      clientX: 150,
+      clientY: 18,
+    });
+    fireEvent.pointerMove(window, {
+      pointerId: 10,
+      pointerType: 'touch',
+      clientX: 154,
+      clientY: 19,
+    });
+    fireEvent.pointerUp(window, {
+      pointerId: 10,
+      pointerType: 'touch',
+      clientX: 154,
+      clientY: 19,
+    });
+    // Mobile browser fires synthetic click after pointerup
+    fireEvent.click(historyTab);
+
+    expect(historyTab).toHaveAttribute('aria-selected', 'true');
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenLastCalledWith('history');
+
+    // 2. Touch slide from History back to Exams starting on the child button + trailing synthetic click
+    fireEvent.pointerDown(historyTab, {
+      pointerId: 11,
+      pointerType: 'touch',
+      clientX: 160,
+      clientY: 18,
+    });
+    fireEvent.pointerMove(window, {
+      pointerId: 11,
+      pointerType: 'touch',
+      clientX: 100,
+      clientY: 18,
+    });
+    fireEvent.pointerMove(window, {
+      pointerId: 11,
+      pointerType: 'touch',
+      clientX: 35,
+      clientY: 18,
+    });
+    fireEvent.pointerUp(window, {
+      pointerId: 11,
+      pointerType: 'touch',
+      clientX: 35,
+      clientY: 18,
+    });
+    // Trailing synthetic click on the original child button must NOT revert to History
+    fireEvent.click(historyTab);
+
+    expect(examsTab).toHaveAttribute('aria-selected', 'true');
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy).toHaveBeenLastCalledWith('exams');
+  });
+
   it('supports ArrowRight and ArrowLeft keyboard navigation', () => {
     render(<Harness />);
     const tablist = screen.getByRole('tablist', { name: /Workspace sections/i });
