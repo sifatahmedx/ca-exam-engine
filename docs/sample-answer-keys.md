@@ -1,17 +1,21 @@
 # ICAB Sample Papers — Answer Keys & Verification Guide
 
 > [!NOTE]
-> **`keyStatus: "unofficial-ai"` Notice:** All three built-in ICAB Certificate Level sample papers in `src/data/exams/` currently carry `"keyStatus": "unofficial-ai"` (pass threshold `passPercentage: 50`, default duration `60` minutes; Accounting & Business & Finance = `100` marks, Information Technology = `50` marks). The sample PDFs did not include official printed marking keys, so every answer key and rationale below was solved and verified programmatically/by AI for review.
+> **`keyStatus: "unofficial-ai"` Notice:** All seven built-in ICAB Certificate Level sample papers in `src/data/exams/` currently carry `"keyStatus": "unofficial-ai"` (pass threshold `passPercentage: 50`, default duration `60` minutes; Accounting, Assurance, Business & Finance, Management Information, and Principles of Taxation = `100` marks, Business Law = `94` marks, Information Technology = `50` marks). The sample PDFs did not include official printed marking keys, so every answer key and rationale below was solved and verified programmatically/by AI for review.
 >
-> Please review the items in **Needs Your Verification** and any paper tables below. Once you have verified or edited any answer keys in `src/data/exams/*.json`, you may change `"keyStatus": "unofficial-ai"` to `"keyStatus": "official"` in the corresponding JSON file (and in `KNOWN_CA_CATALOG` inside `src/data/caExams.ts`).
+> AI-generated key warnings are suppressed during active Attempts and shown post-submission on the Result & Solution page (`unofficial-ai` displays an amber verification warning; `official` displays a blue Official Answer Key note). Once you have verified or edited any answer keys in `src/data/exams/*.json`, you may change `"keyStatus": "unofficial-ai"` to `"keyStatus": "official"` in the corresponding JSON file (and in `KNOWN_CA_CATALOG` inside `src/data/caExams.ts`).
 
 ## Built-in Sample Papers Overview
 
 | Slug | File | Exam Title | Questions | Total Marks | Duration | Pass % | `keyStatus` |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `icab-accounting-sample` | `src/data/exams/icab-accounting-sample.json` | ICAB Certificate Level Accounting Sample Paper | 25 (1 scenario + 24 Sec B) | 100 | 60 min | 50% | `unofficial-ai` |
+| `icab-assurance-sample` | `src/data/exams/icab-assurance-sample.json` | ICAB Assurance Sample Paper | 50 | 100 | 60 min | 50% | `unofficial-ai` |
 | `icab-business-and-finance-sample` | `src/data/exams/icab-business-and-finance-sample.json` | ICAB Business & Finance Sample Paper | 50 | 100 | 60 min | 50% | `unofficial-ai` |
+| `icab-business-law-sample` | `src/data/exams/icab-business-law-sample.json` | ICAB Business Law Sample Paper | 47 | 94 | 60 min | 50% | `unofficial-ai` |
 | `icab-information-technology-sample` | `src/data/exams/icab-information-technology-sample.json` | ICAB Information Technology Sample Paper | 50 (1 mark each) | 50 | 60 min | 50% | `unofficial-ai` |
+| `icab-management-information-sample` | `src/data/exams/icab-management-information-sample.json` | ICAB Management Information Sample Paper | 33 (1 scenario + 32 Sec B) | 100 | 60 min | 50% | `unofficial-ai` |
+| `icab-principles-of-taxation-sample` | `src/data/exams/icab-principles-of-taxation-sample.json` | ICAB Principles of Taxation Sample Paper | 42 (2 multi-part + 40 Sec B) | 100 | 60 min | 50% | `unofficial-ai` |
 
 ## Needs Your Verification
 
@@ -194,57 +198,79 @@
 
 ## 3. ICAB Information Technology Sample Paper (`icab-information-technology-sample.json`)
 
-**50 Questions × 2 Marks = 100 Marks** (48 `single-choice`, 2 `multiple-response`)
+**50 Questions × 1 Mark = 50 Marks** (48 `single-choice`, 2 `multiple-response`)
 
 | ID | Type | Marks | Answer Key | Rationale / Explanation |
 | ---: | --- | ---: | --- | --- |
-| 1 | `single-choice` | 2 | **a)** `[0]` ENIVAC | ENIAC (printed as ENIVAC in the sample paper) was the first general-purpose electronic digital computer (1945); UNIVAC was the first commercially produced computer. |
-| 2 | `single-choice` | 2 | **a)** `[0]` Microcomputer | A personal computer (PC) is classified as a microcomputer built around a microprocessor for individual use. |
-| 3 | `single-choice` | 2 | **b)** `[1]` 1980s – 1990s | In O'Brien & Marakas's evolution of IS roles, Strategic Information Systems (SIS) and end-user support emerged during the 1980s–1990s. |
-| 4 | `single-choice` | 2 | **d)** `[3]` Support of reporting to different management level | The three fundamental roles of IS in business are supporting business processes/operations, decision making, and strategies for competitive advantage; reporting to management levels is a specific MIS function rather than one of the three fundamental roles. |
-| 5 | `single-choice` | 2 | **a)** `[0]` True | Transaction Processing Systems (TPS) process transactions either in accumulated batches (batch processing) or immediately as they occur (real-time/online processing). |
-| 6 | `single-choice` | 2 | **c)** `[2]` Critical information from wide verity of sources | An Executive Information System (EIS) delivers critical strategic information drawn from a wide variety of internal and external sources in easy-to-use formats for top executives. |
-| 7 | `single-choice` | 2 | **d)** `[3]` Internet | Core components of an Information System are people, hardware, software, data resources, networks, and procedures/policies. The Internet is a specific global network rather than a generic IS component. |
-| 8 | `single-choice` | 2 | **a)** `[0]` Consultants | Expert systems encode domain knowledge to provide expert advice and act as expert consultants to end users. |
-| 9 | `multiple-response` | 2 | **b)** `[1]` Process Control System; **c)** `[2]` Enterprise Collaboration System | Management Support Systems comprise MIS, DSS, and EIS. Process Control Systems and Enterprise Collaboration Systems belong to Operations Support Systems. |
-| 10 | `single-choice` | 2 | **a)** `[0]` management needs to be presented with a comprehensive picture of the company as a whole | Cross-functional integration connects functional silos so management receives a comprehensive, enterprise-wide view of company operations. |
-| 11 | `single-choice` | 2 | **c)** `[2]` Meaningful, useful | Information is defined as data that has been converted into a meaningful and useful context for specific end users. |
-| 12 | `single-choice` | 2 | **b)** `[1]` Create, use and distribute information | Knowledge workers spend most of their time collaborating in teams and creating, using, and distributing information. |
-| 13 | `single-choice` | 2 | **c)** `[2]` Software | Software resources encompass all sets of information processing instructions (comprising both computer programs and human operating procedures). Note: verify whether the setter intended 'Procedures' specifically for people-facing information processing instructions. |
-| 14 | `single-choice` | 2 | **b)** `[1]` False | False. Read-Only Memory (ROM) is non-volatile and retains its contents without power; RAM is volatile memory. |
-| 15 | `single-choice` | 2 | **c)** `[2]` RAID | RAID (Redundant Array of Independent Disks) provides fault tolerance and automatic recovery across redundant drives when a disk fails. |
-| 16 | `single-choice` | 2 | **b)** `[1]` System software | System software (such as operating systems and network management programs) manages and supports the operations of computer systems and networks. |
-| 17 | `single-choice` | 2 | **b)** `[1]` False | False. Groupware helps workgroups and teams collaborate to accomplish group assignments broadly, not only a single assignment. |
-| 18 | `single-choice` | 2 | **c)** `[2]` Open Source | Open-source licenses grant access to source code and allow users to modify and create derived works. |
-| 19 | `single-choice` | 2 | **c)** `[2]` One has to pay to own the software | Open-source software does not require paying a license fee to own or use it; its source code is freely accessible under open-source terms. |
-| 20 | `single-choice` | 2 | **c)** `[2]` High level languages | COBOL (Common Business-Oriented Language) is a classic third-generation high-level programming language. |
-| 21 | `single-choice` | 2 | **c)** `[2]` Translate and execute statement in a program at a time | An interpreter translates and executes one program statement at a time, whereas an assembler handles symbolic assembly codes and a compiler translates the full high-level program beforehand. |
-| 22 | `single-choice` | 2 | **c)** `[2]` Relational Structure | The relational database structure (storing data in related two-dimensional tables) is the most widely used database model. |
-| 23 | `single-choice` | 2 | **b)** `[1]` False | False. The relationship is reversed: a central data warehouse is subdivided into smaller, subject-specific data marts. |
-| 24 | `single-choice` | 2 | **d)** `[3]` All of them | Enterprise Collaboration Systems (ECS) support team communication, coordination, and collaboration. |
-| 25 | `single-choice` | 2 | **a)** `[0]` Electronic communication tool | In Enterprise Collaboration System classifications, e-mail is an electronic communication tool. |
-| 26 | `single-choice` | 2 | **b)** `[1]` Electronic Conferencing tool | In O'Brien's ECS tools taxonomy, chat systems are categorized under electronic conferencing tools alongside discussion forums and video conferencing. |
-| 27 | `single-choice` | 2 | **a)** `[0]` EAI | Enterprise Application Integration (EAI) software integrates front-office (customer-facing) and back-office (internal operations) business applications. |
-| 28 | `single-choice` | 2 | **d)** `[3]` All of them | Marketing Information Systems cover sales force automation, customer relationship management, interactive marketing, sales management, and market research. |
-| 29 | `single-choice` | 2 | **b)** `[1]` Cookies | Browser cookies store small pieces of user/session data used by websites to track online customer browsing and purchasing behavior. |
-| 30 | `single-choice` | 2 | **a)** `[0]` Accounting System | Accounting Information Systems are the oldest and most widely used information systems in business. |
-| 31 | `single-choice` | 2 | **c)** `[2]` Payroll | Payroll is an operational accounting/HR system, whereas investment management, capital budgeting, cash management, and financial planning belong to financial management information systems. |
-| 32 | `single-choice` | 2 | **a)** `[0]` B2C | Business-to-Consumer (B2C) e-commerce sites build attractive online storefronts and catalogs to market and sell directly to retail consumers. |
-| 33 | `single-choice` | 2 | **c)** `[2]` Human Resource Management System (HRMS) | HRMS is a functional business system supporting the HR department, whereas ERP, CRM, and SCM are cross-functional enterprise systems spanning multiple functions. |
-| 34 | `single-choice` | 2 | **b)** `[1]` SEO (Search engine optimization) | Search Engine Optimization (SEO) improves a website's visibility and ranking in search engine results so customers can find it quickly. |
-| 35 | `multiple-response` | 2 | **b)** `[1]` Shopup.com; **c)** `[2]` Alibaba.com | ShopUp (Bangladesh's B2B commerce platform connecting retailers and suppliers) and Alibaba.com (global wholesale marketplace) are B2B e-commerce businesses, whereas Bikroy.com is primarily C2C and Amazon.com is primarily B2C. |
-| 36 | `single-choice` | 2 | **e)** `[4]` All | All five items (selection and value, performance and service, look and feel, advertising and incentives, and personal attention) are core e-commerce success factors. |
-| 37 | `single-choice` | 2 | **b)** `[1]` False | False. Blockchain is the underlying distributed ledger technology, while cryptocurrency is only one application built on top of blockchain. |
-| 38 | `single-choice` | 2 | **c)** `[2]` Process Reengineering | Business process reengineering typically accounts for the largest single share (over 40%) of total ERP implementation costs. |
-| 39 | `single-choice` | 2 | **e)** `[4]` None of the above | All four listed factors (business process standardization, understanding local needs, technical issues, and data quality issues) are real challenges in ERP implementation in Bangladesh, so 'None of the above' is correct. |
-| 40 | `single-choice` | 2 | **b)** `[1]` B2B | Business-to-Business (B2B) e-commerce encompasses the wholesale and supply-chain side where businesses transact with other businesses. |
-| 41 | `single-choice` | 2 | **a)** `[0]` EFT | Electronic Funds Transfer (EFT) systems are a major form of electronic payment system in banking and retailing industries. |
-| 42 | `single-choice` | 2 | **d)** `[3]` Retention and Loyalty Program | The three core operational CRM pillars are Sales, Marketing & Fulfillment, and Customer Service & Support; Retention and Loyalty Program is often treated as an outcome/phase rather than a core pillar (note: verify against course notes, as O'Brien's 5-component diagram also lists Retention and Loyalty Programs). |
-| 43 | `single-choice` | 2 | **a)** `[0]` Lack of senior management sponsorship | Lack of senior management sponsorship (alongside weak preparation and change management) is widely cited as the primary driver of CRM project failure. Note: verify against your ICAB lecture slides whether 'Improper change management' or 'Poor integration' is keyed. |
-| 44 | `single-choice` | 2 | **b)** `[1]` Analytical CRM | Analytical CRM extracts and analyzes customer data to identify trends, predict behavior, and derive customer lifetime value. |
-| 45 | `single-choice` | 2 | **b)** `[1]` ERP | Enterprise Resource Planning (ERP) is a cross-functional enterprise system integrating core internal business processes such as finance, manufacturing, HR, and logistics. |
-| 46 | `single-choice` | 2 | **a)** `[0]` EDI | Electronic Data Interchange (EDI) is the standardized electronic exchange of business documents (such as purchase orders and invoices) between supply chain trading partners. |
-| 47 | `single-choice` | 2 | **a)** `[0]` 66 | By Metcalfe's law, the number of unique pairwise connections among n nodes is n(n − 1) / 2 = 12 × 11 / 2 = 66. |
-| 48 | `single-choice` | 2 | **b)** `[1]` False | False. Software that glues together or mediates between two separate programs is called middleware, not an open system. |
-| 49 | `single-choice` | 2 | **c)** `[2]` Intranet | An intranet is a private internal network within an organization that uses Internet protocols and web technologies. |
-| 50 | `single-choice` | 2 | **a)** `[0]` VPN | A Virtual Private Network (VPN) uses encryption and tunneling over public networks to establish secure intranets and extranets. |
+| 1 | `single-choice` | 1 | **a)** `[0]` ENIVAC | ENIAC (printed as ENIVAC in the sample paper) was the first general-purpose electronic digital computer (1945); UNIVAC was the first commercially produced computer. |
+| 2 | `single-choice` | 1 | **a)** `[0]` Microcomputer | A personal computer (PC) is classified as a microcomputer built around a microprocessor for individual use. |
+| 3 | `single-choice` | 1 | **b)** `[1]` 1980s – 1990s | In O'Brien & Marakas's evolution of IS roles, Strategic Information Systems (SIS) and end-user support emerged during the 1980s–1990s. |
+| 4 | `single-choice` | 1 | **d)** `[3]` Support of reporting to different management level | The three fundamental roles of IS in business are supporting business processes/operations, decision making, and strategies for competitive advantage; reporting to management levels is a specific MIS function rather than one of the three fundamental roles. |
+| 5 | `single-choice` | 1 | **a)** `[0]` True | Transaction Processing Systems (TPS) process transactions either in accumulated batches (batch processing) or immediately as they occur (real-time/online processing). |
+| 6 | `single-choice` | 1 | **c)** `[2]` Critical information from wide verity of sources | An Executive Information System (EIS) delivers critical strategic information drawn from a wide variety of internal and external sources in easy-to-use formats for top executives. |
+| 7 | `single-choice` | 1 | **d)** `[3]` Internet | Core components of an Information System are people, hardware, software, data resources, networks, and procedures/policies. The Internet is a specific global network rather than a generic IS component. |
+| 8 | `single-choice` | 1 | **a)** `[0]` Consultants | Expert systems encode domain knowledge to provide expert advice and act as expert consultants to end users. |
+| 9 | `multiple-response` | 1 | **b)** `[1]` Process Control System; **c)** `[2]` Enterprise Collaboration System | Management Support Systems comprise MIS, DSS, and EIS. Process Control Systems and Enterprise Collaboration Systems belong to Operations Support Systems. |
+| 10 | `single-choice` | 1 | **a)** `[0]` management needs to be presented with a comprehensive picture of the company as a whole | Cross-functional integration connects functional silos so management receives a comprehensive, enterprise-wide view of company operations. |
+| 11 | `single-choice` | 1 | **c)** `[2]` Meaningful, useful | Information is defined as data that has been converted into a meaningful and useful context for specific end users. |
+| 12 | `single-choice` | 1 | **b)** `[1]` Create, use and distribute information | Knowledge workers spend most of their time collaborating in teams and creating, using, and distributing information. |
+| 13 | `single-choice` | 1 | **c)** `[2]` Software | Software resources encompass all sets of information processing instructions (comprising both computer programs and human operating procedures). Note: verify whether the setter intended 'Procedures' specifically for people-facing information processing instructions. |
+| 14 | `single-choice` | 1 | **b)** `[1]` False | False. Read-Only Memory (ROM) is non-volatile and retains its contents without power; RAM is volatile memory. |
+| 15 | `single-choice` | 1 | **c)** `[2]` RAID | RAID (Redundant Array of Independent Disks) provides fault tolerance and automatic recovery across redundant drives when a disk fails. |
+| 16 | `single-choice` | 1 | **b)** `[1]` System software | System software (such as operating systems and network management programs) manages and supports the operations of computer systems and networks. |
+| 17 | `single-choice` | 1 | **b)** `[1]` False | False. Groupware helps workgroups and teams collaborate to accomplish group assignments broadly, not only a single assignment. |
+| 18 | `single-choice` | 1 | **c)** `[2]` Open Source | Open-source licenses grant access to source code and allow users to modify and create derived works. |
+| 19 | `single-choice` | 1 | **c)** `[2]` One has to pay to own the software | Open-source software does not require paying a license fee to own or use it; its source code is freely accessible under open-source terms. |
+| 20 | `single-choice` | 1 | **c)** `[2]` High level languages | COBOL (Common Business-Oriented Language) is a classic third-generation high-level programming language. |
+| 21 | `single-choice` | 1 | **c)** `[2]` Translate and execute statement in a program at a time | An interpreter translates and executes one program statement at a time, whereas an assembler handles symbolic assembly codes and a compiler translates the full high-level program beforehand. |
+| 22 | `single-choice` | 1 | **c)** `[2]` Relational Structure | The relational database structure (storing data in related two-dimensional tables) is the most widely used database model. |
+| 23 | `single-choice` | 1 | **b)** `[1]` False | False. The relationship is reversed: a central data warehouse is subdivided into smaller, subject-specific data marts. |
+| 24 | `single-choice` | 1 | **d)** `[3]` All of them | Enterprise Collaboration Systems (ECS) support team communication, coordination, and collaboration. |
+| 25 | `single-choice` | 1 | **a)** `[0]` Electronic communication tool | In Enterprise Collaboration System classifications, e-mail is an electronic communication tool. |
+| 26 | `single-choice` | 1 | **b)** `[1]` Electronic Conferencing tool | In O'Brien's ECS tools taxonomy, chat systems are categorized under electronic conferencing tools alongside discussion forums and video conferencing. |
+| 27 | `single-choice` | 1 | **a)** `[0]` EAI | Enterprise Application Integration (EAI) software integrates front-office (customer-facing) and back-office (internal operations) business applications. |
+| 28 | `single-choice` | 1 | **d)** `[3]` All of them | Marketing Information Systems cover sales force automation, customer relationship management, interactive marketing, sales management, and market research. |
+| 29 | `single-choice` | 1 | **b)** `[1]` Cookies | Browser cookies store small pieces of user/session data used by websites to track online customer browsing and purchasing behavior. |
+| 30 | `single-choice` | 1 | **a)** `[0]` Accounting System | Accounting Information Systems are the oldest and most widely used information systems in business. |
+| 31 | `single-choice` | 1 | **c)** `[2]` Payroll | Payroll is an operational accounting/HR system, whereas investment management, capital budgeting, cash management, and financial planning belong to financial management information systems. |
+| 32 | `single-choice` | 1 | **a)** `[0]` B2C | Business-to-Consumer (B2C) e-commerce sites build attractive online storefronts and catalogs to market and sell directly to retail consumers. |
+| 33 | `single-choice` | 1 | **c)** `[2]` Human Resource Management System (HRMS) | HRMS is a functional business system supporting the HR department, whereas ERP, CRM, and SCM are cross-functional enterprise systems spanning multiple functions. |
+| 34 | `single-choice` | 1 | **b)** `[1]` SEO (Search engine optimization) | Search Engine Optimization (SEO) improves a website's visibility and ranking in search engine results so customers can find it quickly. |
+| 35 | `multiple-response` | 1 | **b)** `[1]` Shopup.com; **c)** `[2]` Alibaba.com | ShopUp (Bangladesh's B2B commerce platform connecting retailers and suppliers) and Alibaba.com (global wholesale marketplace) are B2B e-commerce businesses, whereas Bikroy.com is primarily C2C and Amazon.com is primarily B2C. |
+| 36 | `single-choice` | 1 | **e)** `[4]` All | All five items (selection and value, performance and service, look and feel, advertising and incentives, and personal attention) are core e-commerce success factors. |
+| 37 | `single-choice` | 1 | **b)** `[1]` False | False. Blockchain is the underlying distributed ledger technology, while cryptocurrency is only one application built on top of blockchain. |
+| 38 | `single-choice` | 1 | **c)** `[2]` Process Reengineering | Business process reengineering typically accounts for the largest single share (over 40%) of total ERP implementation costs. |
+| 39 | `single-choice` | 1 | **e)** `[4]` None of the above | All four listed factors (business process standardization, understanding local needs, technical issues, and data quality issues) are real challenges in ERP implementation in Bangladesh, so 'None of the above' is correct. |
+| 40 | `single-choice` | 1 | **b)** `[1]` B2B | Business-to-Business (B2B) e-commerce encompasses the wholesale and supply-chain side where businesses transact with other businesses. |
+| 41 | `single-choice` | 1 | **a)** `[0]` EFT | Electronic Funds Transfer (EFT) systems are a major form of electronic payment system in banking and retailing industries. |
+| 42 | `single-choice` | 1 | **d)** `[3]` Retention and Loyalty Program | The three core operational CRM pillars are Sales, Marketing & Fulfillment, and Customer Service & Support; Retention and Loyalty Program is often treated as an outcome/phase rather than a core pillar (note: verify against course notes, as O'Brien's 5-component diagram also lists Retention and Loyalty Programs). |
+| 43 | `single-choice` | 1 | **a)** `[0]` Lack of senior management sponsorship | Lack of senior management sponsorship (alongside weak preparation and change management) is widely cited as the primary driver of CRM project failure. Note: verify against your ICAB lecture slides whether 'Improper change management' or 'Poor integration' is keyed. |
+| 44 | `single-choice` | 1 | **b)** `[1]` Analytical CRM | Analytical CRM extracts and analyzes customer data to identify trends, predict behavior, and derive customer lifetime value. |
+| 45 | `single-choice` | 1 | **b)** `[1]` ERP | Enterprise Resource Planning (ERP) is a cross-functional enterprise system integrating core internal business processes such as finance, manufacturing, HR, and logistics. |
+| 46 | `single-choice` | 1 | **a)** `[0]` EDI | Electronic Data Interchange (EDI) is the standardized electronic exchange of business documents (such as purchase orders and invoices) between supply chain trading partners. |
+| 47 | `single-choice` | 1 | **a)** `[0]` 66 | By Metcalfe's law, the number of unique pairwise connections among n nodes is n(n − 1) / 2 = 12 × 11 / 2 = 66. |
+| 48 | `single-choice` | 1 | **b)** `[1]` False | False. Software that glues together or mediates between two separate programs is called middleware, not an open system. |
+| 49 | `single-choice` | 1 | **c)** `[2]` Intranet | An intranet is a private internal network within an organization that uses Internet protocols and web technologies. |
+| 50 | `single-choice` | 1 | **a)** `[0]` VPN | A Virtual Private Network (VPN) uses encryption and tunneling over public networks to establish secure intranets and extranets. |
+
+---
+
+## 4. ICAB Assurance Sample Paper (`icab-assurance-sample.json`)
+
+**50 Questions × 2 Marks = 100 Marks** (`46` `single-choice`, `4` `multiple-response`).  
+Covers assurance engagements, ISA 200/315/330/500 audit risk & evidence, internal control evaluations, materiality, and auditor independence/ethics. Inspect question-by-question answers and rationales in `src/data/exams/icab-assurance-sample.json`.
+
+## 5. ICAB Business Law Sample Paper (`icab-business-law-sample.json`)
+
+**47 Questions × 2 Marks = 94 Marks** (`47` `single-choice`).  
+Covers Bangladesh Contract Act 1872, Sale of Goods, Partnership, Negotiable Instruments, and Companies Act 1994 corporate governance & winding-up provisions. Inspect question-by-question answers and rationales in `src/data/exams/icab-business-law-sample.json`.
+
+## 6. ICAB Management Information Sample Paper (`icab-management-information-sample.json`)
+
+**33 Questions = 100 Marks** (`Section A: Scenario` — 20 marks across 15 interactive pro-forma rows covering Budgeted Income Statement & Budgeted Statement of Financial Position, paired with 1 structured Exhibit; `Section B: Short Questions` — 32 × 2.5 marks = 80 marks: `29` `single-choice`, `3` `multiple-response`).  
+Inspect pro-forma row keys and Section B rationales in `src/data/exams/icab-management-information-sample.json`.
+
+## 7. ICAB Principles of Taxation Sample Paper (`icab-principles-of-taxation-sample.json`)
+
+**42 Questions = 100 Marks** (`2` `multi-part` structured tax computation cases at 10 marks each = 20 marks; `40` `single-choice` questions at 2 marks each = 80 marks).  
+Covers Income Tax Act 2023 (heads of income, TDS, minimum tax, perquisites, allowable deductions) and VAT & Supplementary Duty Act 2012. Inspect sub-part keys and rationales in `src/data/exams/icab-principles-of-taxation-sample.json`.

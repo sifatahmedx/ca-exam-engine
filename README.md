@@ -1,39 +1,83 @@
 # CA Exam Engine
 
-Zero-backend, client-side timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across **Accounting**, **Business, Technology & Finance**, **Information Technology**, and related subjects.
+Zero-backend, client-side timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across all seven subjects: **Accounting**, **Assurance**, **Business, Technology & Finance**, **Business Law**, **Information Technology**, **Management Information**, and **Principles of Taxation**.
 
 **Live site:** https://sifatahmedx.github.io/ca-exam-engine/
 
 ## Features
 
 - **Bundled ICAB Certificate Level Sample Papers**: Preloaded papers across all 7 Certificate Level subjects — **Accounting** (100 marks: 40-mark IAS 7 Cash Flow Scenario + 24 × 2.5-mark short questions), **Assurance** (100 marks: 50 × 2-mark questions), **Business, Technology & Finance** (100 marks: 50 × 2-mark questions), **Information Technology** (50 marks: 50 × 1-mark questions), **Business Law** (94 marks: 47 × 2-mark questions), **Management Information** (100 marks: 20-mark Budgeted Income Statement & Balance Sheet Scenario + 32 × 2.5-mark short questions), and **Principles of Taxation** (100 marks: two 10-mark multi-part tax cases + 40 × 2-mark questions) — all with a 60-minute default timer, lazy-loaded for every visitor.
-- **Adaptive ICAB CBT Exam Window**: Responsive computer-based testing interface with a pinned `Time left` countdown pill, **One by one / All** slide toggle, section filter pills, collapsible/sticky Quiz navigation, floating calculator, and frosted glass controls across desktop and mobile viewports.
-- **Six CA Question Formats**: Supports Single-Choice, selection-capped Multiple-Response ("Select N"), Multi-Part (including True/False & sub-calculations), Select-Blank dropdowns, strict Numeric Entry, and full Scenario Pro-forma Statements.
-- **Scenario Split-Pane & Built-in Calculator**: Long-form Scenarios display sticky tabbed Exhibits (Statements of Financial Position, Profit or Loss, Additional Information tables, and Notes) alongside an interactive Pro-forma Statement and a floating scratchpad calculator.
-- **Add Custom Exams**: Click **+ Add Exam** in the menu bar to paste or upload JSON exams locally (saved in your browser's IndexedDB), or use **Copy Extraction Prompt** to convert CA / ICAB / ICAEW PDFs with an LLM.
-- **Exam Discipline**: Wall-clock countdown timer (`endsAt`), automatic submission on expiration, strict Answer Isolation until submission, reversible Question Flags, and refresh-safe progress recovery.
-- **Detailed Review & Retry**: Marks & Score percentage against configurable Pass Threshold, pro-rata Partial Credit breakdowns by Subject and Section, filterable explanations, local Attempt History (last 15), and **Practice Wrong & Unanswered**.
+- **Adaptive ICAB CBT Exam Window**: Responsive computer-based testing interface with ICAB blue/red frosted-glass headers, Apple UI chrome typography paired with `Inter` + `Noto Sans Bengali` reading fonts for questions, a pinned `Time left` countdown pill, touch-ready **Exams / History** and **One by one / All** slide toggles, section filter pills, collapsible/sticky Quiz navigation, floating calculator, and always-visible clickable **Flagged** question quick-jump pills on iPad, tablet, mobile, and desktop.
+- **Six CA Question Formats**: Supports Single-Choice, selection-capped Multiple-Response ("Select N"), Multi-Part (including True/False & sub-calculations), Select-Blank dropdowns, strict Numeric Entry, and full Scenario Pro-forma Statements (numeric and dropdown Add/Less rows).
+- **Scenario Split-Pane & Built-in Calculator**: Long-form Scenarios display Exhibits (Statements of Financial Position, Profit or Loss, Additional Information tables, and Notes) alongside an interactive Pro-forma Statement (split side-by-side on desktop, tabbed on tablet/mobile) and a floating scratchpad calculator.
+- **Add Custom Exams (Google Gemini Workflow)**: Click **+ Add Exam** in the header bar to open the unified modal:
+  - Choose between two built-in Google Gemini prompts — **Question Paper Only** (`AI Answers`, Gemini solves and keys `"keyStatus": "unofficial-ai"`) or **Question Paper + Answer Sheet** (`Official Answers`, Gemini transcribes `"keyStatus": "official"`).
+  - Copy directly with **Copy Prompt** or inspect/expand via the **Show prompt** dropdown, then paste Gemini's reply or upload a `.json` file (saved locally in IndexedDB).
+- **Exam Discipline & Deferred AI Key Notice**: Wall-clock countdown timer (`endsAt`), automatic submission on expiration, strict Answer Isolation until submission, reversible Question Flags, and refresh-safe progress recovery. AI-generated key warnings stay hidden during the Attempt and appear prominently on the **Result & Solution** page.
+- **Detailed Review & Retry**: Marks & Score percentage against configurable Pass Threshold, Section and Subject Breakdowns, marks-weighted Accuracy, filterable explanations (`All`, `Correct`, `Partial`, `Wrong`, `Unanswered`, `Flagged`), local Attempt History (last 15), and **Practice Wrong, Partial & Unanswered**.
+
+## Project Structure
+
+```text
+├── index.html                           # App entry, transparent ICAB crest PNG favicon & title
+├── public/
+│   ├── favicon.png                      # 64×64 transparent ICAB crest tab icon
+│   └── apple-touch-icon.png             # 180×180 transparent ICAB crest home-screen icon
+├── docs/
+│   ├── adr/                             # Architecture Decision Records (0001–0005)
+│   ├── agents/                          # Repository workflow conventions
+│   └── sample-answer-keys.md            # Answer keys & verification notes for bundled papers
+├── GLOSSARY.md                          # Canonical domain vocabulary
+└── src/
+    ├── App.tsx                          # Top-level state machine, Answer Isolation & IndexedDB sync
+    ├── index.css                        # Tailwind v4 tokens, Apple UI vs reading fonts, frosted glass
+    ├── components/
+    │   ├── AddExamModal.tsx             # 2-step Custom Exam import modal (Gemini prompt + paste/upload)
+    │   ├── GeminiPromptPicker.tsx       # 2-mode Google Gemini prompt selector, copy & dropdown preview
+    │   ├── AppFooter.tsx                # ICAB blue footer bar with repository credits
+    │   ├── CalculatorPopover.tsx        # Floating keyboard-accessible basic calculator
+    │   ├── FinancialTable.tsx           # Accounting schedule renderer (indentation, subtotals, totals)
+    │   ├── IcabBrandMark.tsx            # Transparent dark-header ICAB logo mark
+    │   ├── ModalDialog.tsx              # Accessible native <dialog> wrapper
+    │   ├── MoodleQuestionMeta.tsx       # Question status, section pill, marks & Flag button
+    │   ├── QuestionCard.tsx             # Single-Choice, Multiple-Response, Multi-Part, Select-Blank & Numeric
+    │   ├── RichText.tsx                 # Safe inline markup parser (__underline__, **bold**, *italic*)
+    │   ├── ScenarioWorkspace.tsx        # Split-pane Scenario Exhibits & interactive Pro-forma Statement
+    │   ├── SegmentedToggle.tsx          # Touch & pointer frosted-glass sliding 2-option toggle
+    │   └── StartExamModal.tsx           # Pre-attempt summary, duration/pass overrides & section overview
+    ├── data/
+    │   ├── caExams.ts                   # Static catalog + lazy loader (import.meta.glob)
+    │   ├── extractionPrompt.ts          # Gemini prompts for Question-Only (AI) & Official Answer Sheet JSON
+    │   └── exams/                       # 7 bundled ICAB Certificate Level sample paper JSONs
+    ├── domain/                          # Pure validation/parsing, strict numeric parsing, scoring & timer logic
+    ├── storage/                         # IndexedDB (History + Custom Exams) & localStorage (active Attempt/Result)
+    ├── utils/                           # Formatting helpers & CA subject badge styles
+    └── views/
+        ├── SetupView.tsx                # Homepage Exams library, subject filters, History tab & Add Exam trigger
+        ├── ExamView.tsx                 # Live CBT exam window, Quiz navigation, mobile/iPad bar & Summary
+        └── ResultView.tsx               # Post-submission Score, Breakdowns, AI key notices & Question review
+```
 
 ## Local Development
 
 ```bash
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
 Useful checks:
 
 ```bash
-pnpm typecheck
-pnpm test:run
-pnpm build
+npm run typecheck
+npm run test:run
+npm run build
 ```
 
 ## Adding New Built-in Exams for All Users
 
 1. Place any valid `.json` exam file under `src/data/exams/` (discovered automatically via `import.meta.glob`).
 2. Add its static card metadata (label, subject group, question count, total marks, duration, exhibit count, key status) in `src/data/caExams.ts` and update `src/data/data.test.ts` if needed.
-3. Run `pnpm typecheck && pnpm test:run`, commit, and push — `.github/workflows/deploy-pages.yml` automatically tests, builds, and deploys GitHub Pages.
+3. Run `npm run typecheck && npm run test:run`, commit, and push — `.github/workflows/deploy-pages.yml` automatically tests, builds, and deploys GitHub Pages.
 
 ## Credits
 

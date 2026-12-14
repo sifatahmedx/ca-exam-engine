@@ -5,6 +5,7 @@ export type MoodleQuestionStatus = 'answered' | 'partial' | 'unanswered';
 export interface MoodleQuestionMetaProps {
   questionId: number;
   displayIndex: number;
+  section?: string;
   marks: number;
   status: MoodleQuestionStatus;
   isFlagged: boolean;
@@ -27,12 +28,14 @@ export function getMoodleQuestionStatusLabel(status: MoodleQuestionStatus): stri
 export function MoodleQuestionMeta({
   questionId,
   displayIndex,
+  section,
   marks,
   status,
   isFlagged,
   onToggleFlag,
   layout = 'sidebar',
 }: MoodleQuestionMetaProps) {
+  const sectionLabel = section?.trim();
   const statusLabel = getMoodleQuestionStatusLabel(status);
 
   const flagButton = (
@@ -68,6 +71,11 @@ export function MoodleQuestionMeta({
               </span>
             )}
           </span>
+          {sectionLabel && (
+            <span className="inline-flex items-center rounded-full border border-[#b8d4e0] bg-[#edf6fc] px-2 py-0.5 text-[11px] font-medium text-[#004F81]">
+              {sectionLabel}
+            </span>
+          )}
           <span aria-hidden="true" className="text-[#adb5bd]">
             ·
           </span>
@@ -103,6 +111,11 @@ export function MoodleQuestionMeta({
         {questionId !== displayIndex && (
           <div className="text-[11px] text-[#6c757d] tabular-nums">
             (Orig. #{questionId})
+          </div>
+        )}
+        {sectionLabel && (
+          <div className="mt-1 inline-flex items-center rounded-full border border-[#b8d4e0] bg-[#edf6fc] px-2 py-0.5 text-[10px] font-medium leading-tight text-[#004F81] md:block md:w-fit">
+            {sectionLabel}
           </div>
         )}
       </div>

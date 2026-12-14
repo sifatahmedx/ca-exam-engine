@@ -476,6 +476,7 @@ export function QuestionCard({
       <MoodleQuestionMeta
         questionId={question.id}
         displayIndex={displayIndex}
+        section={question.section}
         marks={question.marks}
         status={status}
         isFlagged={isFlagged}

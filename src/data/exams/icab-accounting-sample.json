@@ -739,7 +739,7 @@
       "marks": 2.5,
       "question": "Mr. Matin runs a sole trader business selling computers. On 12th January 2021, he employed his daughter as an administrator for the business and took a computer from the store room for her to use in the office.\nWhat would be the double entry for this transaction?",
       "options": [
-        "Dr. Drawings Cr . Cost of sales",
+        "Dr. Drawings Cr. Cost of sales",
         "Dr. Non-current assets Cr. Inventory",
         "Dr. Cost of sales Cr. Drawings",
         "Dr. Cost of sales Cr. Non-current assets"
@@ -1053,8 +1053,8 @@
             { "label": "COGS", "values": ["182,000"], "kind": "line" },
             { "label": "Salaries paid", "values": ["17,000"], "kind": "line" },
             { "label": "Rent paid", "values": ["17,500"], "kind": "line" },
-            { "label": "Cash sales", "values": ["2,20,000"], "kind": "line" },
-            { "label": "Credit sales", "values": ["3,00,000"], "kind": "line" },
+            { "label": "Cash sales", "values": ["220,000"], "kind": "line" },
+            { "label": "Credit sales", "values": ["300,000"], "kind": "line" },
             { "label": "Outstanding Expenses:", "kind": "heading" },
             { "label": "Salaries", "values": ["5,000"], "kind": "line", "indent": 1 },
             { "label": "Rent", "values": ["2,500"], "kind": "line", "indent": 1 }
@@ -1084,7 +1084,7 @@
       "section": "Section B: Short Questions",
       "kind": "numeric",
       "marks": 2.5,
-      "question": "Mr. Akhas, a sole-proprietor has the following assets and liabilities:\nLand Tk. 55,000, Cash at Bank Tk. 6,500, Inventory Tk. 12,500, Creditors Tk. 5,000 and loan to Mr. Akash Tk. 10,000.\nWhat is the amount of capital?",
+      "question": "Mr. Akash, a sole-proprietor has the following assets and liabilities:\nLand Tk. 55,000, Cash at Bank Tk. 6,500, Inventory Tk. 12,500, Creditors Tk. 5,000 and loan to Mr. Akash Tk. 10,000.\nWhat is the amount of capital?",
       "correctValue": 79000,
       "tolerance": 0,
       "unitPrefix": "Tk.",

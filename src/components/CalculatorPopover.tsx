@@ -309,7 +309,7 @@ export function CalculatorPopover({
       aria-modal="false"
       tabIndex={-1}
       onKeyDown={handlePanelKeyDown}
-      className={`fixed bottom-4 right-4 z-40 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-300 bg-white p-3 shadow-2xl focus:outline-none ${className}`.trim()}
+      className={`fixed bottom-16 right-4 z-40 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-300 bg-white p-3 shadow-2xl focus:outline-none lg:bottom-4 ${className}`.trim()}
     >
       {/* Header */}
       <div className="mb-2 flex items-center justify-between gap-2">

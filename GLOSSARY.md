@@ -1,6 +1,6 @@
 # CA Exam Engine
 
-A client-side timed practice environment tailored for Chartered Accountancy (ICAB Certificate Level) examinations across Accounting, Business, Technology & Finance, Information Technology, and related subjects.
+A client-side timed practice environment tailored for Chartered Accountancy (ICAB Certificate Level) examinations across Accounting, Assurance, Business, Technology & Finance, Business Law, Information Technology, Management Information, and Principles of Taxation.
 
 ## Content & Structure
 
@@ -125,5 +125,5 @@ A completed Attempt preserved locally alongside its full Exam snapshot so the ca
 _Avoid_: Past result, log, archive record
 
 **Extraction Prompt**:
-The built-in instruction template a candidate copies into a language model to convert CA or ICAB Certificate Level PDFs into a valid Custom Exam.
+The built-in instruction template inside **Add Exam**—offered in two modes (**Question Paper Only** with AI-generated answers, and **Question Paper + Answer Sheet** for official keys)—that a candidate copies into Google Gemini to convert CA or ICAB Certificate Level PDFs into a valid Custom Exam.
 _Avoid_: Converter prompt, PDF prompt

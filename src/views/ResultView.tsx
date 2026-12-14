@@ -939,11 +939,11 @@ export function ResultView({
 
   const filterTabs: Array<{ id: ReviewFilter; label: string; count: number }> = [
     { id: 'all', label: 'All', count: filterCounts.all },
-    { id: 'wrong', label: 'Wrong', count: filterCounts.wrong },
+    { id: 'correct', label: 'Correct', count: filterCounts.correct },
     { id: 'partial', label: 'Partial', count: filterCounts.partial },
+    { id: 'wrong', label: 'Wrong', count: filterCounts.wrong },
     { id: 'unanswered', label: 'Unanswered', count: filterCounts.unanswered },
     { id: 'flagged', label: 'Flagged', count: filterCounts.flagged },
-    { id: 'correct', label: 'Correct', count: filterCounts.correct },
   ];
 
   return (
@@ -1167,7 +1167,7 @@ export function ResultView({
             </div>
           </div>
 
-          <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:col-span-1">
+          <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:col-span-2 lg:col-span-1">
             <div className="flex items-center justify-between gap-1 text-xs font-medium text-slate-600">
               <span className="inline-flex items-center gap-1">
                 <Target className="h-3.5 w-3.5 text-[#0f6cbf]" aria-hidden="true" />
@@ -1182,7 +1182,7 @@ export function ResultView({
               {formatAccuracy(result.accuracy)}
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
-              {result.attempted} attempted
+              {result.attempted} attempted · by marks
             </p>
           </div>
         </section>

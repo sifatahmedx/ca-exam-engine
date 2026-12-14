@@ -365,6 +365,7 @@ export function ScenarioWorkspace({
       <MoodleQuestionMeta
         questionId={question.id}
         displayIndex={displayIndex}
+        section={question.section}
         marks={question.marks}
         status={status}
         isFlagged={isFlagged}
