@@ -1,0 +1,740 @@
+{
+  "examTitle": "ICAB Certificate Level Assurance Sample Paper",
+  "subject": "Assurance",
+  "durationMinutes": 60,
+  "passPercentage": 50,
+  "keyStatus": "unofficial-ai",
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following best describes the concept of assurance?\n\nAssurance refers to",
+      "options": [
+        "An assurance firm’s high level of satisfaction as to the reliability of an assertion being made by one party for the use of another party",
+        "An assurance firm’s satisfaction as to the reliability of an assertion being made by one party for the use of another party",
+        "A user’s satisfaction as to the reliability of an assertion being made by another party",
+        "An assurance firm’s limited level of satisfaction as to the reliability of an assertion being made by one party for the use of another party."
+      ],
+      "correctIndex": 1,
+      "explanation": "In general terms, an assurance engagement involves an assurance firm obtaining satisfaction (which may be reasonable or limited depending on the engagement) as to the reliability of an assertion made by one party for use by another party."
+    },
+    {
+      "id": 2,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is the subject matter of an audit engagement?",
+      "options": [
+        "Business projections",
+        "Financial statements",
+        "IFRS and IAS",
+        "Internal control system"
+      ],
+      "correctIndex": 1,
+      "explanation": "In a statutory audit engagement, the financial statements prepared by management constitute the subject matter being examined against the applicable financial reporting framework."
+    },
+    {
+      "id": 3,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following are the relevant criteria for preparation of subject matter of an audit engagement?",
+      "options": ["ISA", "IAS", "IFRS", "(b) + (c)"],
+      "correctIndex": 3,
+      "explanation": "Financial statements (the subject matter) are prepared in accordance with applicable accounting standards—both IAS and IFRS—whereas ISAs govern the conduct of the audit."
+    },
+    {
+      "id": 4,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Professional skepticism means",
+      "options": [
+        "Believing everything",
+        "Critical assessment of audit evidence",
+        "Consider the management is unquestioned honest",
+        "All of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under ISA 200, professional skepticism is an attitude that includes a questioning mind, alertness to conditions indicating possible misstatement, and a critical assessment of audit evidence."
+    },
+    {
+      "id": 5,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is the objective of an audit engagement?",
+      "options": [
+        "To certify the financial statements as correct",
+        "To check all transactions",
+        "To provide an audit opinion on financial statements",
+        "All of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "The objective of an audit is to enable the auditor to express an opinion on whether the financial statements are prepared, in all material respects, in accordance with an applicable financial reporting framework—not to certify absolute correctness or test 100% of transactions."
+    },
+    {
+      "id": 6,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Who needs to close the expectation gap?",
+      "options": [
+        "Management",
+        "Auditor",
+        "Board of Directors",
+        "All of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Auditors play the primary role in closing the audit expectation gap by clearly communicating the scope and limitations of an audit in the engagement letter and auditor's report and upholding quality standards."
+    },
+    {
+      "id": 7,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which three of the following are purposes of a letter of engagement?",
+      "options": [
+        "Setting out the form of any report to be issued",
+        "Providing constructive suggestions to management concerning improvements in internal control",
+        "Documenting and confirming acceptance of the appointment",
+        "Narrowing the expectation gap"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "Under ISA 210, an engagement letter documents and confirms acceptance, sets out the form of reports, and clarifies responsibilities to narrow the expectation gap. Constructive internal control suggestions belong in the management letter (report to management)."
+    },
+    {
+      "id": 8,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which of the followings will normally be contained within a letter of engagement?",
+      "options": [
+        "Responsibilities of the auditors",
+        "Responsibilities of the directors",
+        "The staff assigned to the engagement",
+        "The scope of the audit"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "ISA 210 requires the engagement letter to include the scope of the audit and the respective responsibilities of the auditor and of management/directors. Specific audit staff assignments are not normally specified in the engagement letter."
+    },
+    {
+      "id": 9,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which of the following procedures might an auditor use in gaining an understanding of the entity?",
+      "options": [
+        "Inquiry",
+        "Recalculation",
+        "Analytical procedures",
+        "Reperformance of a control",
+        "Observation and inspection"
+      ],
+      "correctIndices": [0, 2, 4],
+      "explanation": "Under ISA 315, risk assessment procedures to obtain an understanding of the entity include inquiries of management and others, analytical procedures, and observation and inspection. Recalculation and reperformance are substantive/control testing procedures."
+    },
+    {
+      "id": 10,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is the limitation of internal control?",
+      "options": [
+        "Internal controls are expensive",
+        "Human being can make mistake",
+        "Internal controls are generally designed to deal with routine transactions",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Inherent limitations of internal control include cost-benefit constraints, human error/collusion/override, and controls being tailored primarily for routine transactions."
+    },
+    {
+      "id": 11,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which one of the following is a reason that organisations have effective system of control?",
+      "options": [
+        "Maximising the profitability",
+        "Maximising operating efficiency",
+        "Reducing time required for the statutory audit",
+        "Minimising audit risk"
+      ],
+      "correctIndex": 1,
+      "explanation": "Management establishes internal controls to ensure effectiveness and efficiency of operations, reliability of financial reporting, safeguarding of assets, and compliance with laws—not merely to cut audit time or audit risk."
+    },
+    {
+      "id": 12,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "ISA 500 states that evidence must be sufficient and appropriate.\n\nWhich of the following statements is correct?",
+      "options": [
+        "Sufficiency is the measure of the quality or reliability of the audit evidence",
+        "Appropriateness is the measure of the quantity of audit evidence",
+        "Occurrence is the assertion of classes of Transactions & Presentation",
+        "Cut off is an assertion of account balance"
+      ],
+      "correctIndex": 2,
+      "explanation": "Sufficiency measures quantity and appropriateness measures quality. Under ISA 315, Occurrence is an assertion for classes of transactions and events (and presentation), whereas Cut-off also applies to transactions and events rather than year-end account balances."
+    },
+    {
+      "id": 13,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is the assertion about classes of transactions and events?",
+      "options": [
+        "Occurrence",
+        "Completeness",
+        "Cut-off",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Occurrence, Completeness, Accuracy, Cut-off, and Classification are all assertions relating to classes of transactions and events."
+    },
+    {
+      "id": 14,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is normally designed to detect possible material monetary errors in the figures in the financial statements?",
+      "options": [
+        "Test of control",
+        "Walk-through test",
+        "Analytical procedure",
+        "Observation of a procedure"
+      ],
+      "correctIndex": 2,
+      "explanation": "Substantive analytical procedures are designed to detect material misstatements (monetary errors) in account balances and transaction totals, whereas tests of control, walk-throughs, and observation evaluate internal controls."
+    },
+    {
+      "id": 15,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A physical examination of an asset falls under the category of –",
+      "options": [
+        "Observation",
+        "Inspection",
+        "External confirmation",
+        "Recalculation"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under ISA 500, inspection involves examining records or documents or physically examining tangible assets."
+    },
+    {
+      "id": 16,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Looking at a process or procedure being performed by others falls under the category of –",
+      "options": [
+        "Re-performance",
+        "Inspection",
+        "Observation",
+        "Inquiry"
+      ],
+      "correctIndex": 2,
+      "explanation": "Observation consists of looking at a process or procedure being performed by others (such as watching client staff perform an inventory count)."
+    },
+    {
+      "id": 17,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Analytical procedures include:",
+      "options": [
+        "Ratio analysis",
+        "Comparison of budget with actual",
+        "Comparison of financial information and relevant non-financial Information",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "ISA 520 analytical procedures cover comparisons with prior periods, budgets/forecasts, industry averages, ratio analysis, and relationships between financial and non-financial data."
+    },
+    {
+      "id": 18,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The individual items constituting a population means:",
+      "options": [
+        "Sampling units",
+        "Sample",
+        "Population",
+        "None of the above"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under ISA 530, sampling units are the individual items (such as invoices, cheques, or customer balances) that constitute a population."
+    },
+    {
+      "id": 19,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The auditor might use inappropriate procedures, or the auditor might misinterpret evidence and fail to recognize an error are reasons for",
+      "options": [
+        "Sampling Risk",
+        "Non-sampling risk",
+        "(a) + (b)",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Non-sampling risk arises from human factors unrelated to sample size—such as applying inappropriate audit procedures or misinterpreting audit evidence."
+    },
+    {
+      "id": 20,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which sample selection involves selecting items using a constant interval between selections, the first interval having a random start?",
+      "options": [
+        "Sequence or Block Selection",
+        "Haphazard Selection",
+        "Systematic Selection",
+        "Random Selection"
+      ],
+      "correctIndex": 2,
+      "explanation": "Systematic selection divides the population by the sample size to obtain a constant sampling interval (e.g., every 50th item) after choosing a random starting point."
+    },
+    {
+      "id": 21,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Under which method of sample selection, the auditor should be very careful not to be biased?",
+      "options": [
+        "Monetary Unit Sampling (MUS)",
+        "Sequence or Block Selection",
+        "Haphazard Selection",
+        "Systematic Selection"
+      ],
+      "correctIndex": 2,
+      "explanation": "In haphazard selection, the auditor selects items without following a structured technique and must consciously avoid conscious bias or predictability."
+    },
+    {
+      "id": 22,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "“The auditor may decide to send a new audit engagement letter or other written agreement each period to the audit client.” Select the right option.",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. While ISA 210 does not strictly require re-issuing a letter on every recurring audit unless circumstances change, the auditor may decide to send a new engagement letter each period."
+    },
+    {
+      "id": 23,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "“Prospective auditors should seek the prospective client’s permission to contact the previous auditors.” Select the right option.",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. Professional ethics require prospective auditors to obtain the client's permission before contacting the outgoing auditor to make professional enquiry."
+    },
+    {
+      "id": 24,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The general categories of business risk are of",
+      "options": [
+        "Two types",
+        "Three types",
+        "Four types",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Business risk is generally grouped into three broad categories: financial risk, operational risk, and compliance risk."
+    },
+    {
+      "id": 25,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following component of audit risk the auditor can control over?",
+      "options": [
+        "Inherent risk",
+        "Control risk",
+        "Detection risk",
+        "All of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "Inherent risk and control risk exist independently of the audit (they belong to the entity). Only detection risk is controlled directly by the auditor via the nature, timing, and extent of substantive procedures."
+    },
+    {
+      "id": 26,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which one of the following procedures would give the most persuasive evidence that a control operated as assurance providers had been advised?",
+      "options": [
+        "Inspection of the controls handbook",
+        "Inquiry of the staff operating the control",
+        "Observation of the staff operating the control",
+        "Reperformance of the control by audit staff"
+      ],
+      "correctIndex": 3,
+      "explanation": "Evidence generated directly by the auditor through independent reperformance of a control is more reliable and persuasive than handbooks, client inquiries, or observation alone."
+    },
+    {
+      "id": 27,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is an example of sampling unit?",
+      "options": [
+        "Cheques listed on the deposit slip",
+        "Sales invoices",
+        "Receivables’ balances",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under ISA 530, sampling units can be physical items (cheques, sales invoices), customer balances, credit entries, or monetary units."
+    },
+    {
+      "id": 28,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Who normally writes management representation letter to whom?",
+      "options": [
+        "Auditor to the management",
+        "Management to the auditor",
+        "Auditor to the Board of Directors",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under ISA 580, written representations are provided by management to the auditor to confirm matters relating to management's responsibilities and financial statement assertions."
+    },
+    {
+      "id": 29,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which two of the following are purposes of a management representation letter?",
+      "options": [
+        "Acknowledgement by management of its responsibility for the preparation of the financial statements.",
+        "Provision of evidence in respect of material items where other evidence is available",
+        "Acknowledgement by management of its belief that the aggregate of uncorrected misstatements are immaterial to the financial statements",
+        "To provide details of proposed modifications to the audit report."
+      ],
+      "correctIndices": [0, 2],
+      "explanation": "ISA 580 requires management to confirm its responsibility for the financial statements and confirm its belief that uncorrected misstatements are immaterial. Written representations support other evidence and cannot substitute for sufficient appropriate audit evidence when other evidence is available."
+    },
+    {
+      "id": 30,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is an example of intangible non-current assets?",
+      "options": ["Land", "Building", "Development costs", "Equipment"],
+      "correctIndex": 2,
+      "explanation": "Capitalized development costs under IAS 38 are intangible non-current assets lacking physical substance, unlike land, buildings, and equipment."
+    },
+    {
+      "id": 31,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "When net realizable value is likely to be less than cost?",
+      "options": [
+        "Fall in selling price",
+        "Physical deterioration",
+        "Obsolescence of products",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under IAS 2, NRV may fall below cost when selling prices decline, inventories are damaged or physically deteriorated, or products become obsolete."
+    },
+    {
+      "id": 32,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Under which method the customer is requested to give the balance or to confirm the accuracy of the balance shown or state in what respect he is in disagreement?",
+      "options": [
+        "Positive method",
+        "Negative method",
+        "(a) + (b)",
+        "None of the above"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under a positive confirmation request (ISA 505), the confirming party is asked to respond directly in all cases—either agreeing with the stated balance, providing the balance, or detailing any disagreement."
+    },
+    {
+      "id": 33,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "To whom customers are required to provide the confirmation of receivable balances?",
+      "options": [
+        "Management of the company",
+        "Auditor",
+        "Both a & b",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "To preserve independence and reliability under ISA 505, external confirmation replies must be returned directly to the auditor rather than through client management."
+    },
+    {
+      "id": 34,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which sources of information the auditor may use to test the misstatements in respect of inventory?",
+      "options": [
+        "Confirmations with third parties",
+        "Attendance at the annual inventory count",
+        "Purchase invoices for inventories",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "The auditor combines physical count attendance (existence/condition), third-party confirmations for inventory held elsewhere, and purchase invoices (valuation/rights) to verify inventory."
+    },
+    {
+      "id": 35,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Why does management perform bank Reconciliation?",
+      "options": [
+        "To confirm cash balance",
+        "To confirm bank balance",
+        "To confirm receivable balance",
+        "To confirm payable balance"
+      ],
+      "correctIndex": 1,
+      "explanation": "A bank reconciliation compares the cash book bank column against the bank statement to confirm the accuracy of the bank balance and identify timing differences or errors."
+    },
+    {
+      "id": 36,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "To confirm the suppliers’ balance, which method can be used by auditor?",
+      "options": [
+        "Positive method",
+        "Negative method",
+        "Both a & b",
+        "None of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "External confirmations for payables (as with receivables under ISA 505) can use positive requests, negative requests (when criteria are met), or a combination of both."
+    },
+    {
+      "id": 37,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following source is used by auditor for examination of long-term loan?",
+      "options": [
+        "Board minutes",
+        "Confirmation from supplier",
+        "Purchase invoice",
+        "Assets register"
+      ],
+      "correctIndex": 0,
+      "explanation": "Board minutes provide authorization evidence and terms approved for new or amended long-term borrowings, alongside loan agreements and lender confirmations."
+    },
+    {
+      "id": 38,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Why does customer disagree with receivable balance?",
+      "options": [
+        "Cut-off problems",
+        "Net off balances",
+        "Both a & b",
+        "None of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "Receivable confirmation discrepancies commonly arise from cut-off timing differences (cash/goods in transit) and contra/netting off balances against payables owed to the customer."
+    },
+    {
+      "id": 39,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Analytical procedures are often carried out on payroll costs as there are strong relationships among",
+      "options": [
+        "Numbers of staff",
+        "Pay rates",
+        "Tax rates",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Total payroll expense and deductions are closely predictable from headcount, approved pay rates, and statutory tax/social security rates."
+    },
+    {
+      "id": 40,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following factor indicates that a risk might be a significant risk?",
+      "options": [
+        "Risk of fraud",
+        "Unusual transaction",
+        "Transactions with related parties",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under ISA 315, significant risks often involve risk of fraud, significant non-routine/unusual transactions, and significant related-party transactions."
+    },
+    {
+      "id": 41,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "ABC Ltd. has an organizational structure which includes accounting, human resources, internal audit, and audit committee. Which department should not be involved in determining pay rises?",
+      "options": [
+        "Accounting",
+        "Human resources",
+        "Internal audit",
+        "Audit committee"
+      ],
+      "correctIndex": 2,
+      "explanation": "Internal audit must remain independent of operational management decisions such as setting pay rises so it can objectively review payroll controls."
+    },
+    {
+      "id": 42,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which one is not part of fundamental principles of Code of Conduct?",
+      "options": [
+        "Confidentiality",
+        "Independence",
+        "True and fair view",
+        "Due care"
+      ],
+      "correctIndex": 2,
+      "explanation": "True and fair view is a financial reporting/audit opinion concept, whereas Confidentiality, Professional Competence and Due Care, Objectivity/Independence, Integrity, and Professional Behaviour belong to the ethical Code."
+    },
+    {
+      "id": 43,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "An audit team member having family at the client. What kind of threat it is?",
+      "options": [
+        "Familiarity",
+        "Self-interest",
+        "Advocacy",
+        "Intimidation"
+      ],
+      "correctIndex": 0,
+      "explanation": "A close or immediate family relationship with client personnel creates a familiarity threat (as well as potential self-interest) because of undue sympathy or trust."
+    },
+    {
+      "id": 44,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The financial statements of ABC Ltd have been prepared by XYZ firm, their audit firm. What kind of threat it is?",
+      "options": [
+        "Advocacy",
+        "Self-review",
+        "Self-interest",
+        "Management"
+      ],
+      "correctIndex": 1,
+      "explanation": "When the audit firm prepares the client's financial statements and then audits those same statements, it evaluates its own work, creating a self-review threat."
+    },
+    {
+      "id": 45,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "ZYZ Ltd told to the audit firm that if they do not receive unqualified audit opinion for the year 2020, they may put the audit out to tender. What kind of threat it is?",
+      "options": [
+        "Self-review",
+        "Self-interest",
+        "Intimidation",
+        "Advocacy"
+      ],
+      "correctIndex": 2,
+      "explanation": "Threatening to replace the auditor unless an unmodified (unqualified) opinion is issued puts direct pressure on the auditor—a classic intimidation threat."
+    },
+    {
+      "id": 46,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following service would it be least appropriate for an audit firm to carry out for an audit?",
+      "options": [
+        "Preparation of tax computation",
+        "Provision of internal audit services",
+        "Preparation of a financial statements of a listed company",
+        "Provision for tax advice"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under ethical standards for public interest / listed entities, preparing accounting records or financial statements for a listed audit client is strictly prohibited due to extreme self-review risk."
+    },
+    {
+      "id": 47,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What kind of threat will be raised from “Lowballing”?",
+      "options": [
+        "Self-review",
+        "Self-interest",
+        "Familiarity",
+        "Advocacy"
+      ],
+      "correctIndex": 1,
+      "explanation": "Lowballing (quoting an artificially low fee to win an audit) creates a self-interest threat that audit quality or scope could be compromised to avoid losing money."
+    },
+    {
+      "id": 48,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What kind of threat will be raised from “Contingent fees”?",
+      "options": [
+        "Self-review",
+        "Self-interest",
+        "Familiarity",
+        "Advocacy"
+      ],
+      "correctIndex": 1,
+      "explanation": "Contingent fees tie the firm's remuneration directly to a predetermined outcome, creating an unacceptable self-interest threat (and are prohibited for assurance engagements)."
+    },
+    {
+      "id": 49,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which one of the following actions would not be recommended with regard to securing professional confidentiality?",
+      "options": [
+        "Keeping assurance file locked up",
+        "Carrying out audit work at client premises",
+        "Discussion client affairs on the telephone at a different client",
+        "Discussion client affairs in firm office"
+      ],
+      "correctIndex": 2,
+      "explanation": "Discussing one client's confidential affairs over the telephone while physically on another client's premises creates a clear risk of unauthorized disclosure."
+    },
+    {
+      "id": 50,
+      "subject": "Assurance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Rahman, who is audit senior on the in-progress audit of ABC Ltd., has recently placed his CV with a recruiting agent. He has had no feedback from the agent, with whom he has a meeting on coming Friday. The agency is currently carrying an advertisement for financial controller at ABC Ltd., but the advertisement does not give the company’s name. This represents:",
+      "options": [
+        "Intimidation threat",
+        "Self-interest",
+        "Management threat",
+        "No threat"
+      ],
+      "correctIndex": 3,
+      "explanation": "Because the advertisement is anonymous and Rahman has had no feedback or offer regarding ABC Ltd., he is unaware of any potential employment with the audit client; therefore, no threat currently arises."
+    }
+  ]
+}

@@ -64,19 +64,29 @@ describe('CA Exam Engine UI integration', () => {
 
     const library = screen.getByRole('region', { name: /Exams Library/i });
     expect(within(library).getByText('ICAB Accounting Sample Paper')).toBeInTheDocument();
+    expect(within(library).getByText('ICAB Assurance Sample Paper')).toBeInTheDocument();
     expect(
       within(library).getByText('ICAB Business & Finance Sample Paper'),
     ).toBeInTheDocument();
     expect(
       within(library).getByText('ICAB Information Technology Sample Paper'),
     ).toBeInTheDocument();
+    expect(within(library).getByText('ICAB Business Law Sample Paper')).toBeInTheDocument();
+    expect(
+      within(library).getByText('ICAB Management Information Sample Paper'),
+    ).toBeInTheDocument();
+    expect(
+      within(library).getByText('ICAB Principles of Taxation Sample Paper'),
+    ).toBeInTheDocument();
 
     // Metadata & Unofficial AI Key badges
-    expect(within(library).getAllByText('Unofficial AI Key')).toHaveLength(3);
-    expect(within(library).getAllByText(/100 marks/i)).toHaveLength(2);
+    expect(within(library).getAllByText('Unofficial AI Key')).toHaveLength(7);
+    expect(within(library).getAllByText(/100 marks/i)).toHaveLength(5);
+    expect(within(library).getAllByText(/94 marks/i)).toHaveLength(1);
     expect(within(library).getAllByText(/50 marks/i)).toHaveLength(1);
-    expect(within(library).getAllByText(/60 min/i)).toHaveLength(3);
+    expect(within(library).getAllByText(/60 min/i)).toHaveLength(7);
     expect(within(library).getByText(/4 Exhibits/i)).toBeInTheDocument();
+    expect(within(library).getByText(/1 Exhibit$/i)).toBeInTheDocument();
 
     // Footer credits for Siyam Ahmed and Sifat Ahmed
     const footer = screen.getByRole('contentinfo');
@@ -97,16 +107,23 @@ describe('CA Exam Engine UI integration', () => {
       within(library).queryByText('ICAB Information Technology Sample Paper'),
     ).not.toBeInTheDocument();
 
+    await user.click(within(filters).getByRole('button', { name: /^Assurance/i }));
+    expect(within(library).getByText('ICAB Assurance Sample Paper')).toBeInTheDocument();
+    expect(within(library).queryByText('ICAB Accounting Sample Paper')).not.toBeInTheDocument();
+
     await user.click(
       within(filters).getByRole('button', { name: /^Information Technology/i }),
     );
     expect(
       within(library).getByText('ICAB Information Technology Sample Paper'),
     ).toBeInTheDocument();
-    expect(within(library).queryByText('ICAB Accounting Sample Paper')).not.toBeInTheDocument();
+    expect(within(library).queryByText('ICAB Assurance Sample Paper')).not.toBeInTheDocument();
 
     await user.click(within(filters).getByRole('button', { name: /^All/i }));
     expect(within(library).getByText('ICAB Accounting Sample Paper')).toBeInTheDocument();
+    expect(
+      within(library).getByText('ICAB Principles of Taxation Sample Paper'),
+    ).toBeInTheDocument();
   });
 
   it('lazy-loads a CA sample paper card into Start Exam modal with Total Marks and Unofficial AI Key notice', async () => {

@@ -1,0 +1,698 @@
+{
+  "examTitle": "ICAB Certificate Level Management Information Sample Paper",
+  "subject": "Management Information",
+  "durationMinutes": 60,
+  "passPercentage": 50,
+  "keyStatus": "unofficial-ai",
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Management Information",
+      "section": "Section A: Scenario",
+      "kind": "scenario",
+      "marks": 20,
+      "question": "Using the budgeted transaction details, prepare a Budgeted Income Statement for the six months period ended 30 June and a Budgeted Balance Sheet as at 30 June. Enter all amounts as positive whole numbers in BDT without commas.",
+      "exhibits": [
+        {
+          "id": "ex-mi-budget",
+          "title": "Budgeted Transactions",
+          "text": "A new business is to be started and details of the budgeted transactions are as follows:",
+          "notes": [
+            "Non-current assets will be purchased for BDT 12,000. Depreciation will be charged on straight line basis, assuming that the assets will have useful life of five years after which they will have no residual value.",
+            "Month-end inventories will be maintained at a level sufficient to meet the forecast sales for the following month.",
+            "Forecast monthly sales: BDT 4,000 for January to March, BDT 5,000 for April to June and BDT 6,000 per month for July onwards.",
+            "The gross profit margin is budgeted to be 20% of sales value.",
+            "Two months’ credit will be allowed to customers and one month’s credit will be received from suppliers of inventory.",
+            "Operating expenses (excluding depreciation) are budgeted to be BDT 350 per month.",
+            "The budgeted closing cash balance as at 30 June is BDT 16,700."
+          ]
+        }
+      ],
+      "proForma": {
+        "title": "Budgeted Income Statement & Balance Sheet",
+        "subtitle": "For the six months ended / as at 30 June",
+        "valueColumnHeader": "Amount (BDT)",
+        "rows": [
+          {
+            "id": "hdr-income",
+            "kind": "section-header",
+            "label": "Budgeted Income Statement (6 months ended 30 June)"
+          },
+          {
+            "id": "revenue",
+            "kind": "numeric",
+            "label": "Revenue",
+            "indent": 0,
+            "correctValue": 27000,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "Jan–Mar (3 × 4,000 = 12,000) + Apr–Jun (3 × 5,000 = 15,000) = BDT 27,000."
+          },
+          {
+            "id": "cost-of-sales",
+            "kind": "numeric",
+            "label": "Cost of sales",
+            "indent": 0,
+            "correctValue": 21600,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "With a 20% gross profit margin, cost of sales is 80% × 27,000 = BDT 21,600."
+          },
+          {
+            "id": "gross-profit",
+            "kind": "subtotal",
+            "label": "Gross profit",
+            "indent": 0,
+            "correctValue": 5400,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "20% × 27,000 = BDT 5,400."
+          },
+          {
+            "id": "operating-expenses",
+            "kind": "numeric",
+            "label": "Operating expenses",
+            "indent": 1,
+            "correctValue": 2100,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "BDT 350 per month × 6 months = BDT 2,100."
+          },
+          {
+            "id": "depreciation",
+            "kind": "numeric",
+            "label": "Depreciation",
+            "indent": 1,
+            "correctValue": 1200,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "Annual depreciation = 12,000 / 5 = 2,400; for 6 months = 2,400 × 6/12 = BDT 1,200."
+          },
+          {
+            "id": "total-expenses",
+            "kind": "subtotal",
+            "label": "Total expenses",
+            "indent": 0,
+            "correctValue": 3300,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Operating expenses (2,100) + Depreciation (1,200) = BDT 3,300."
+          },
+          {
+            "id": "budgeted-profit",
+            "kind": "total",
+            "label": "Budgeted profit",
+            "indent": 0,
+            "correctValue": 2100,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "Gross profit (5,400) - Total expenses (3,300) = BDT 2,100."
+          },
+          {
+            "id": "hdr-sofp",
+            "kind": "section-header",
+            "label": "Budgeted Balance Sheet (As at 30 June)"
+          },
+          {
+            "id": "non-current-assets",
+            "kind": "numeric",
+            "label": "Non-current assets",
+            "indent": 0,
+            "correctValue": 10800,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "Cost (12,000) - 6 months' accumulated depreciation (1,200) = BDT 10,800."
+          },
+          {
+            "id": "inventories",
+            "kind": "numeric",
+            "label": "Inventories",
+            "indent": 1,
+            "correctValue": 4800,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "30 June inventory covers July sales (6,000) at cost: 80% × 6,000 = BDT 4,800."
+          },
+          {
+            "id": "receivables",
+            "kind": "numeric",
+            "label": "Receivables",
+            "indent": 1,
+            "correctValue": 10000,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "Two months' credit means May (5,000) and June (5,000) sales remain unpaid = BDT 10,000."
+          },
+          {
+            "id": "cash",
+            "kind": "numeric",
+            "label": "Cash",
+            "indent": 1,
+            "correctValue": 16700,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Given closing cash balance at 30 June = BDT 16,700."
+          },
+          {
+            "id": "total-current-assets",
+            "kind": "subtotal",
+            "label": "Total current assets",
+            "indent": 0,
+            "correctValue": 31500,
+            "tolerance": 0,
+            "marks": 1,
+            "explanation": "Inventories (4,800) + Receivables (10,000) + Cash (16,700) = BDT 31,500."
+          },
+          {
+            "id": "trade-payables",
+            "kind": "numeric",
+            "label": "Trade payables",
+            "indent": 1,
+            "correctValue": 4800,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "One month's credit means June purchases are unpaid: June COS (80% × 5,000 = 4,000) + Closing inventory (4,800) - Opening inventory (4,000) = BDT 4,800."
+          },
+          {
+            "id": "net-current-assets",
+            "kind": "subtotal",
+            "label": "Net current assets",
+            "indent": 0,
+            "correctValue": 26700,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "Total current assets (31,500) - Trade payables (4,800) = BDT 26,700."
+          },
+          {
+            "id": "owners-capital",
+            "kind": "total",
+            "label": "Owners’ capital",
+            "indent": 0,
+            "correctValue": 37500,
+            "tolerance": 0,
+            "marks": 1.5,
+            "explanation": "Net assets = Non-current assets (10,800) + Net current assets (26,700) = BDT 37,500 (representing initial capital introduced plus BDT 2,100 budgeted profit)."
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Which one of the following items might be a cost unit within the management accounting system of a university or college of further education?",
+      "options": [
+        "Business studies department",
+        "A student",
+        "A college building",
+        "The university itself"
+      ],
+      "correctIndex": 1,
+      "explanation": "A cost unit is a single unit of product or service in relation to which costs are ascertained. For a university, an individual student (or course/exam) is a cost unit, whereas departments, buildings, and the whole university are cost centres."
+    },
+    {
+      "id": 3,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "The XYZ Hospital has total costs of BDT 1,000,000 for 2021. During 2021, 200,000 patients were treated, and doctors were paid Tk. 500,000. What is the most appropriate cost per unit for the hospital to use?",
+      "options": ["BDT 0.20", "BDT 2.50", "BDT 5.00", "BDT 7.50"],
+      "correctIndex": 2,
+      "explanation": "Cost per patient treated = Total costs / Total patients = 1,000,000 / 200,000 = BDT 5.00 (doctors' pay of Tk. 500,000 is already included in total costs)."
+    },
+    {
+      "id": 4,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A cost which contains both fixed and variable components, and so is partly affected by changes in the level of activity is known as:",
+      "options": [
+        "A direct cost.",
+        "A variable cost.",
+        "An indirect cost.",
+        "A semi-variable cost."
+      ],
+      "correctIndex": 3,
+      "explanation": "A semi-variable (mixed) cost consists of a fixed standing charge plus a variable component that changes with activity volume."
+    },
+    {
+      "id": 5,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "multiple-response",
+      "question": "Which TWO of the following statements are correct?",
+      "options": [
+        "When target costing is used, the selling price of a product or service determines its target cost.",
+        "An activity based costing (ABC) system makes some use of volume-related cost drivers.",
+        "A JIT system tends to cause increased storage costs because high inventories are held to ensure that materials are available just as they are needed in production.",
+        "Life cycle costing does not track costs that are incurred once production has ceased, since there are no revenues against which to match the costs.",
+        "A product's target cost takes no account of the external market conditions."
+      ],
+      "correctIndices": [0, 1],
+      "explanation": "In target costing, market selling price minus desired profit equals target cost (so market conditions drive it). ABC uses both transaction/duration drivers and volume-related drivers. JIT reduces storage costs, and life cycle costing tracks post-production/decommissioning costs."
+    },
+    {
+      "id": 6,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Which ONE of the following would not normally result from the adoption of a JIT purchasing system?",
+      "options": [
+        "Closer relationship with the suppliers.",
+        "Lower levels of inventory.",
+        "Lower levels of receivables.",
+        "Better quality supplies obtained."
+      ],
+      "correctIndex": 2,
+      "explanation": "JIT purchasing impacts raw material inventories, supplier partnerships, and incoming quality, but has no direct effect on customer credit/receivables."
+    },
+    {
+      "id": 7,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Which of the following statements are true?\n\ni. The main role of the management accountant is to produce financial accounts\nii. Management accountants always work within the finance function\niii. Management accountants always work in partnership with business managers",
+      "options": [
+        "i and ii only",
+        "ii and iii only",
+        "i and iii only",
+        "None of the above."
+      ],
+      "correctIndex": 3,
+      "explanation": "None of the statements are strictly true: management accountants focus on internal decision-support reports rather than financial accounts, and they do not exclusively or always work solely inside the finance function or always in partnership."
+    },
+    {
+      "id": 8,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Coed Novelties manufactures key chains for college bookstores. During 2003, the company had the following costs:\n\n- Direct materials used: BDT 31,000\n- Direct labor: BDT 18,000\n- Factory rent: BDT 12,000\n- Equipment depreciation – factory: BDT 2,000\n- Equipment depreciation – office: BDT 750\n- Marketing expense: BDT 2,500\n- Administrative expenses: BDT 40,000\n\n35,000 units produced were in 2003. What is the product cost per unit?",
+      "options": ["BDT 1.24", "BDT 1.80", "BDT 3.04", "BDT 1.82"],
+      "correctIndex": 1,
+      "explanation": "Product (manufacturing) costs = 31,000 + 18,000 + 12,000 + 2,000 = BDT 63,000. Product cost per unit = 63,000 / 35,000 = BDT 1.80. Office depreciation, marketing, and admin expenses are period costs."
+    },
+    {
+      "id": 9,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "The Dairy Candy Company had the following information available regarding last year's operations:\n\n- Sales (100,000 units): BDT 200,000\n- Variable Cost: BDT 100,000\n- Contribution Margin: BDT 100,000\n- Fixed Cost: BDT 50,000\n- Net Income: BDT 50,000\n\nIf sales were to increase by 200 units, what would be the effect on net income?",
+      "options": [
+        "BDT 400 increase",
+        "BDT 200 increase",
+        "BDT 150 increase",
+        "BDT 100 increase"
+      ],
+      "correctIndex": 1,
+      "explanation": "Contribution per unit = 100,000 / 100,000 = BDT 1.00. Fixed costs remain unchanged, so 200 extra units increase net income by 200 × BDT 1.00 = BDT 200."
+    },
+    {
+      "id": 10,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "ABC absorbs fixed production overheads in one of its departments on the basis of machine hours. There were 100,000 budgeted machine hours for the forthcoming period. The fixed production overhead absorption rate was Tk. 2.50 per machine hour.\n\nDuring the period, the following actual results were recorded:\n- Standard machine hours: 110,000\n- Fixed production overheads: Tk. 300,000\n\nWhich of the following statement is correct?",
+      "options": [
+        "Overhead was Tk. 25,000 over-absorbed",
+        "Overhead was Tk. 25,000 under-absorbed",
+        "Overhead was Tk. 50,000 over-absorbed",
+        "No under- or over-absorption occurred"
+      ],
+      "correctIndex": 1,
+      "explanation": "Absorbed overhead = 110,000 × 2.50 = Tk. 275,000. Actual overhead = Tk. 300,000. Since absorbed < actual, overhead is under-absorbed by Tk. 25,000."
+    },
+    {
+      "id": 11,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "W Ltd makes leather purses. It has drawn up the following budget for its next financial period:\n\n- Selling price per unit: Tk. 11.60\n- Variable production cost per unit: Tk. 3.40\n- Sales commission: 5% of selling price\n- Fixed production costs: Tk. 430,500\n- Fixed selling and administration costs: Tk. 198,150\n- Sales: 90,000 units\n\nThe margin of safety represents –",
+      "options": [
+        "5.6% of budgeted sales",
+        "8.3% of budgeted sales",
+        "11.6% of budgeted sales",
+        "14.8% of budgeted sales"
+      ],
+      "correctIndex": 1,
+      "explanation": "Variable cost/unit = 3.40 + 5%(11.60) = 3.40 + 0.58 = Tk. 3.98. Contribution/unit = 11.60 - 3.98 = Tk. 7.62. Total fixed costs = 430,500 + 198,150 = Tk. 628,650. Breakeven = 628,650 / 7.62 = 82,500 units. Margin of safety = (90,000 - 82,500) / 90,000 = 8.33%."
+    },
+    {
+      "id": 12,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A company has recorded the following variances for a period:\n\n- Sales volume variance: Tk. 10,000 adverse\n- Sales price variance: Tk. 5,000 favourable\n- Total cost variance: Tk. 12,000 adverse\n- Standard profit on actual sales for the period was Tk. 120,000.\n\nWhat was the fixed budget profit for the period?",
+      "options": [
+        "Tk. 137,000",
+        "Tk. 103,000",
+        "Tk. 110,000",
+        "Tk. 130,000"
+      ],
+      "correctIndex": 3,
+      "explanation": "Standard profit on actual sales = Flexed budget profit = Tk. 120,000. Fixed budget profit + Sales volume variance (adverse -10,000) = 120,000, so Fixed budget profit = 120,000 + 10,000 = Tk. 130,000."
+    },
+    {
+      "id": 13,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Using an interest rate of 10% per year the net present value (NPV) of a project has been correctly calculated as Tk. 50.\n\nIf the interest rate is increased by 1% the NPV of the project falls by Tk. 20. What is the internal rate of return (IRR) of the project?",
+      "options": ["7.5%", "11.7%", "12.5%", "20.0%"],
+      "correctIndex": 2,
+      "explanation": "By linear interpolation, each 1% rise reduces NPV by Tk. 20, so to reduce NPV from Tk. 50 to 0 takes 50 / 20 = 2.5 percentage points. IRR = 10% + 2.5% = 12.5%."
+    },
+    {
+      "id": 14,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "In an integrated bookkeeping system, when the actual production overheads exceed the absorbed production overheads, the accounting entries to close off the production overhead account at the end of the period would be:",
+      "options": [
+        "Debit the production overhead account and credit the work-in-progress account.",
+        "Debit the work-in-progress account and credit the production overhead account.",
+        "Debit the production overhead account and credit the profit and loss account.",
+        "Debit the profit and loss account and credit the production overhead account."
+      ],
+      "correctIndex": 3,
+      "explanation": "When actual overhead exceeds absorbed overhead (under-absorption), the production overhead control account has a debit balance, which is closed off by debiting Profit and Loss (expense) and crediting the Production Overhead account."
+    },
+    {
+      "id": 15,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "X operates a standard marginal costing system. The following budgeted and standard cost information is available:\n\n- Budgeted production and sales: 10,000 units\n- Direct material cost (3 kg × Tk. 10): Tk. 30 per unit\n\nActual results for the period were as follows:\n- Production and sales: 11,500 units\n- Direct material – 36,000 kg: Tk. 342,000\n\nThe direct material price variance is",
+      "options": [
+        "Tk. 18,000 adverse",
+        "Tk. 3,000 adverse",
+        "Tk. 3,000 favourable",
+        "Tk. 18,000 favourable"
+      ],
+      "correctIndex": 3,
+      "explanation": "36,000 kg should cost 36,000 × Tk. 10 = Tk. 360,000, compared with actual cost Tk. 342,000 = Tk. 18,000 favourable."
+    },
+    {
+      "id": 16,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Which of the following would NOT be included in a cash budget?\n\n(i) Depreciation\n(ii) Provisions for doubtful debts\n(iii) Wages and salaries",
+      "options": [
+        "(i) and (ii) only",
+        "(ii) and (iii) only",
+        "(iii) only",
+        "(i) only"
+      ],
+      "correctIndex": 0,
+      "explanation": "Depreciation and provisions for doubtful debts are non-cash book entries and are excluded from a cash budget; wages and salaries involve cash outflows."
+    },
+    {
+      "id": 17,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "The term “budget slack” refers to the",
+      "options": [
+        "Extended lead time between the preparation of the functional budgets and the master budget.",
+        "Difference between the budgeted output and the breakeven output.",
+        "Additional capacity available which can be budgeted for.",
+        "Deliberate over-estimation of costs and under-estimation of revenues in a budget."
+      ],
+      "correctIndex": 3,
+      "explanation": "Budget slack (or padding) occurs when managers intentionally overstate budgeted costs or understate budgeted revenues to make targets easier to beat."
+    },
+    {
+      "id": 18,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "The following details have been extracted from the receivables records of X:\n\n- Invoices paid in the month after sale: 60%\n- Invoices paid in the second month after sale: 20%\n- Invoices paid in the third month after sale: 15%\n- Bad debts: 5%\n\nCredit sales for June to August 2019 are budgeted as follows:\n- June: BDT 100,000\n- July: BDT 150,000\n- August: BDT 130,000\n\nCustomers paying in the month after sale are entitled to deduct a 2% settlement discount. Invoices are issued on the last day of the month. The amount budgeted to be received in September 2019 from credit sales is:",
+      "options": [
+        "BDT 115,190",
+        "BDT 116,750",
+        "BDT 121,440",
+        "BDT 123,000"
+      ],
+      "correctIndex": 2,
+      "explanation": "September receipts: From June sales (3rd month after) = 15% × 100,000 = 15,000; From July sales (2nd month after) = 20% × 150,000 = 30,000; From August sales (month after, net of 2% discount) = 60% × 130,000 × 0.98 = 76,440. Total = 15,000 + 30,000 + 76,440 = BDT 121,440."
+    },
+    {
+      "id": 19,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A wholesaler buys and resells a range of items, one of which is the Kay. Each Kay is resold for Tk. 3 per unit and opening inventory for June was 400 units valued at Tk. 1.80 per unit. The wholesaler purchased a further 600 units on 10 June for Tk. 2.10 per unit and sold 800 units on 25 June. What gross profit would be recorded for the sale of Kays during June, using the FIFO method of inventory valuation?",
+      "options": ["BDT 780", "BDT 960", "BDT 840", "BDT 1,560"],
+      "correctIndex": 2,
+      "explanation": "Sales = 800 × 3 = 2,400. Under FIFO, cost of 800 units sold = (400 × 1.80) + (400 × 2.10) = 720 + 840 = 1,560. Gross profit = 2,400 - 1,560 = BDT 840."
+    },
+    {
+      "id": 20,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "If the number of units of finished goods inventory at the end of a period is greater than that at the beginning, marginal costing inventory will result in (assuming unit variable and fixed costs are constant):",
+      "options": [
+        "Less operating profit than the absorption costing method.",
+        "The same operating profit as the absorption costing method.",
+        "More operating profit than the absorption costing method.",
+        "More or less operating profit than the absorption costing method depending on the ratio of fixed to variable costs."
+      ],
+      "correctIndex": 0,
+      "explanation": "When inventory increases (production > sales), absorption costing defers fixed production overhead into closing inventory, yielding higher profit than marginal costing (so marginal costing gives less operating profit)."
+    },
+    {
+      "id": 21,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Adams Ltd’s budget for its first month of trading, during which 1,000 units are expected to be produced and 800 units sold, is as follows:\n\n- Variable production costs: BDT 95,500\n- Fixed production costs: BDT 25,800\n- Selling price is: BDT 250 per unit\n\nThe profit calculated on the absorption cost basis compared with the profit calculated on the marginal cost basis is:",
+      "options": [
+        "BDT 24,260 lower",
+        "Tk. 5,160 higher",
+        "Tk. 5,160 lower",
+        "Tk. 24,260 higher"
+      ],
+      "correctIndex": 1,
+      "explanation": "Inventory increases by 200 units (1,000 - 800). Fixed OAR = 25,800 / 1,000 = Tk. 25.80/unit. Absorption profit is higher by 200 × 25.80 = Tk. 5,160."
+    },
+    {
+      "id": 22,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A company had opening inventory of 48,500 units and closing inventory of 45,500 units. Profits based on marginal costing were BDT 315,250 and on absorption costing were BDT 288,250. What is the fixed overhead absorption rate per unit?",
+      "options": ["Tk. 5.94", "Tk. 6.34", "Tk. 6.50", "Tk. 9.00"],
+      "correctIndex": 3,
+      "explanation": "Profit difference = 315,250 - 288,250 = BDT 27,000. Change in inventory = 48,500 - 45,500 = 3,000 units. Fixed OAR = 27,000 / 3,000 = Tk. 9.00 per unit."
+    },
+    {
+      "id": 23,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A company currently sets its selling price at Tk. 10, which achieves a 25% mark-up on variable cost. Annual production and sales volume is 100,000 units and annual fixed costs are Tk. 80,000.\n\nBy how much would the selling price need to be increased in order to double profit if costs, production and sales volume remain unchanged?",
+      "options": ["12%", "17%", "20%", "25%"],
+      "correctIndex": 0,
+      "explanation": "Variable cost/unit = 10 / 1.25 = Tk. 8.00. Contribution = 100,000 × (10 - 8) = 200,000; current profit = 200,000 - 80,000 = Tk. 120,000. To double profit (add 120,000 over 100,000 units), price must rise by Tk. 1.20/unit = 1.20 / 10 = 12%."
+    },
+    {
+      "id": 24,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A division has a residual income of Tk. 480,000 and a net profit before imputed interest of Tk. 1,280,000.\n\nIf it uses a rate of 10% for computing imputed interest on its invested capital, what is its return on investment?",
+      "options": ["10%", "22%", "6%", "16%"],
+      "correctIndex": 3,
+      "explanation": "Imputed interest = 1,280,000 - 480,000 = Tk. 800,000. Invested capital = 800,000 / 10% = Tk. 8,000,000. ROI = 1,280,000 / 8,000,000 = 16%."
+    },
+    {
+      "id": 25,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Which of the following sentences best describes what is necessary for a responsibility accounting system to be successful?",
+      "options": [
+        "Each manager should know the criteria used for evaluating his or her own performance.",
+        "The details on the performance reports for individual managers should add up to the totals on the report of their superior.",
+        "Each employee should receive a separate performance report.",
+        "Service department costs should be apportioned to the operating departments that use the service."
+      ],
+      "correctIndex": 0,
+      "explanation": "Responsibility accounting relies on holding managers accountable only for items they control; each manager must clearly know the performance criteria on which they are evaluated."
+    },
+    {
+      "id": 26,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Within decentralised organisations there may be cost centres, investment centres and profit centres. Which of the following statements is true?",
+      "options": [
+        "Cost centres have a higher degree of autonomy than profit centres",
+        "Investment centres have the highest degree of autonomy and cost centres the lowest",
+        "Investment centres have the lowest degree of autonomy",
+        "Profit centres have the highest degree of autonomy and cost centres the lowest"
+      ],
+      "correctIndex": 1,
+      "explanation": "Investment centre managers control costs, revenues, and capital investment decisions (highest autonomy), whereas cost centre managers control only costs (lowest autonomy)."
+    },
+    {
+      "id": 27,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "The following information is available for the latest period.\n\n- Fixed costs: Tk. 160,000\n- Variable cost per unit: Tk. 4\n- Profit: Tk. 10,000\n\nA 2% increase in selling price would not alter the number of units sold each period but the profit would increase by Tk. 5,000.\n\nThe current selling price per unit is:",
+      "options": [
+        "Tk. 0.08",
+        "Tk. 10.00",
+        "Tk. 12.50",
+        "Tk. 12.75"
+      ],
+      "correctIndex": 2,
+      "explanation": "2% of total revenue = Tk. 5,000 -> Total revenue = 250,000. Total contribution = 160,000 + 10,000 = 170,000, so total variable cost = 250,000 - 170,000 = 80,000. Units = 80,000 / 4 = 20,000. Selling price = 250,000 / 20,000 = Tk. 12.50."
+    },
+    {
+      "id": 28,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "Red DAC is considering using Material C and Material D to produce a new product. Material C is no longer used by the company in its production activities, while Material D is in regular use. The following details are available for Materials C and D:\n\nProduction of the new product requires 6,000 kg of Material C and 2,000 kg of Material D. The relevant cost of Material C to be included in the new product cost is:",
+      "tables": [
+        {
+          "id": "tbl-mi-mat",
+          "columns": [
+            "Material",
+            "Quantity available",
+            "Original Cost per kg",
+            "Current cost per kg",
+            "Scrap value per kg"
+          ],
+          "numericColumns": [1, 2, 3, 4],
+          "rows": [
+            {
+              "label": "C",
+              "values": ["4,200 kg", "Tk. 3.50", "Tk. 3.25", "Tk. 0.90"],
+              "kind": "line"
+            },
+            {
+              "label": "D",
+              "values": ["3,000 kg", "Tk. 2.10", "Tk. 2.40", "Tk. 0.50"],
+              "kind": "line"
+            }
+          ]
+        }
+      ],
+      "options": [
+        "Tk. 20,550",
+        "Tk. 9,630",
+        "Tk. 10,080",
+        "Tk. 19,500"
+      ],
+      "correctIndex": 1,
+      "explanation": "Material C is no longer in use: the 4,200 kg in stock has an opportunity (scrap) value of 4,200 × 0.90 = Tk. 3,780, and the remaining 1,800 kg must be bought at current cost (1,800 × 3.25 = Tk. 5,850). Total = 3,780 + 5,850 = Tk. 9,630."
+    },
+    {
+      "id": 29,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "multiple-response",
+      "question": "When using limiting factor analysis in order to calculate maximum profit, which THREE of the following assumptions should be made?",
+      "options": [
+        "Fixed costs per unit are not changed by increases or decreases in production volume.",
+        "Fixed costs in total are not changed by increases or decreases in production volume.",
+        "Variable costs per unit are not changed by increases or decreases in production volume.",
+        "Estimates of sales demand, prices and resources required for each product are known with certainty"
+      ],
+      "correctIndices": [1, 2, 3],
+      "explanation": "Short-term limiting factor analysis assumes total fixed costs remain constant (fixed cost per unit changes with volume), variable cost per unit and contribution per unit are constant, and demand/price/resource parameters are known with certainty."
+    },
+    {
+      "id": 30,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A company produces a single product for which standard cost details are as follows.\n\n- Material (Tk. 2 per kg): Tk. 8 per unit\n- Labour (Tk. 6 per hour): Tk. 18 per unit\n- Production overhead: Tk. 9 per unit\n- Total production cost: Tk. 35 per unit\n\nThe item is perishable and no inventories are held.\n\nDemand for next period will be 6,000 units but only 19,000 hours of labour and 22,000 kg of material will be available.\n\nWhat will be the limiting factor next period?",
+      "options": [
+        "Material only",
+        "Labour only",
+        "Material and labour",
+        "Sales demand"
+      ],
+      "correctIndex": 0,
+      "explanation": "Material required for 6,000 units = 6,000 × (8/2) = 24,000 kg (shortage: only 22,000 kg available). Labour required = 6,000 × (18/6) = 18,000 hours (sufficient: 19,000 hours available). Thus material only is limiting."
+    },
+    {
+      "id": 31,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "multiple-response",
+      "question": "A company’s cash budget highlights a short-term surplus in the near future.\n\nWhich TWO of the following actions would not be appropriate to make use of the surplus?",
+      "options": [
+        "Increase inventories and receivables to improve customer service.",
+        "Buy back the company’s shares.",
+        "Increase payables by delaying payments to suppliers.",
+        "Invest in a short term deposit account."
+      ],
+      "correctIndices": [1, 2],
+      "explanation": "Share buybacks use up permanent equity for a temporary surplus, and delaying supplier payments increases cash even further (while risking goodwill/discounts) rather than using a surplus. Investing in a short-term deposit or supporting working capital (inventories/receivables) are appropriate uses."
+    },
+    {
+      "id": 32,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "The following information relates to a business:\n\n- Debt collection period: 11 weeks\n- Raw material inventory holding period: 3 weeks\n- Suppliers’ credit period: 6 weeks\n- Production period: 2 weeks\n- Finished goods inventory holding period: 7 weeks\n\nWhat is the working capital (operating) cycle of the business?",
+      "options": ["6 weeks", "7 weeks", "17 weeks", "29 weeks"],
+      "correctIndex": 2,
+      "explanation": "Operating cycle = Raw material (3) + Production (2) + Finished goods (7) + Receivables collection (11) - Payables period (6) = 17 weeks."
+    },
+    {
+      "id": 33,
+      "subject": "Management Information",
+      "section": "Section B: Short Questions",
+      "marks": 2.5,
+      "kind": "single-choice",
+      "question": "A project has an initial investment cost of BDT 200,000. It is expected to generate a net cash flow of BDT 20,000 at the end of its first year. This will rise to BDT 25,000 at the end of the second year and remain at BDT 25,000 per annum in perpetuity. The relevant cost of capital is expected to be 8% in the first year and 10% in the second and subsequent years.\n\nWhat would be the net present value (NPV) of the project (to the nearest BDT 100)?",
+      "options": [
+        "BDT 29,000",
+        "BDT 45,800",
+        "BDT 50,000",
+        "BDT 68,500"
+      ],
+      "correctIndex": 2,
+      "explanation": "At the end of Year 1, the Year 2-onward perpetuity of 25,000 at 10% has a value of 25,000 / 0.10 = BDT 250,000. Total Year 1 cash value = 20,000 + 250,000 = 270,000. Discounted 1 year at 8% = 270,000 / 1.08 = BDT 250,000. NPV = 250,000 - 200,000 = BDT 50,000."
+    }
+  ]
+}

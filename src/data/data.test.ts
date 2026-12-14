@@ -64,19 +64,33 @@ describe('EXTRACTION_PROMPT', () => {
 });
 
 describe('CA Exam Registry & Sample Papers', () => {
-  it('exposes all 3 ICAB Certificate Level sample papers via CA_EXAMS and getCAExams()', () => {
+  it('exposes all 7 ICAB Certificate Level sample papers via CA_EXAMS and getCAExams()', () => {
     const exams = getCAExams();
     expect(exams).toBe(CA_EXAMS);
     expect(exams.map((e) => e.slug)).toEqual([
       'icab-accounting-sample',
+      'icab-assurance-sample',
       'icab-business-and-finance-sample',
       'icab-information-technology-sample',
+      'icab-business-law-sample',
+      'icab-management-information-sample',
+      'icab-principles-of-taxation-sample',
     ]);
   });
 
   it('loads, validates, allocates official paper marks, and isolates secrets for every ICAB sample paper', async () => {
     const exams = getCAExams();
-    expect(exams).toHaveLength(3);
+    expect(exams).toHaveLength(7);
+
+    const expectedMarksBySlug: Record<string, number> = {
+      'icab-accounting-sample': 100,
+      'icab-assurance-sample': 100,
+      'icab-business-and-finance-sample': 100,
+      'icab-information-technology-sample': 50,
+      'icab-business-law-sample': 94,
+      'icab-management-information-sample': 100,
+      'icab-principles-of-taxation-sample': 100,
+    };
 
     for (const meta of exams) {
       const loaded = await loadCAExam(meta.slug);
@@ -90,8 +104,7 @@ describe('CA Exam Registry & Sample Papers', () => {
       expect(reparsed.ok).toBe(true);
 
       const { exam } = loaded;
-      const expectedTotalMarks =
-        meta.slug === 'icab-information-technology-sample' ? 50 : 100;
+      const expectedTotalMarks = expectedMarksBySlug[meta.slug];
       const totalMarks = exam.questions.reduce((sum, q) => sum + q.marks, 0);
       expect(totalMarks).toBe(expectedTotalMarks);
       expect(exam.durationMinutes).toBe(60);
@@ -171,6 +184,80 @@ describe('CA Exam Registry & Sample Papers', () => {
       expect(q.marks).toBe(1);
     }
     expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(50);
+  });
+
+  it('verifies ICAB Assurance Sample Paper has 50 questions × 2 marks = 100', async () => {
+    const loaded = await loadCAExam('icab-assurance-sample');
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const { exam } = loaded;
+    expect(exam.questions).toHaveLength(50);
+    for (const q of exam.questions) {
+      expect(q.marks).toBe(2);
+    }
+    expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(100);
+  });
+
+  it('verifies ICAB Management Information Sample Paper structure (20m scenario Q1 + 32 × 2.5m Section B = 100)', async () => {
+    const loaded = await loadCAExam('icab-management-information-sample');
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const { exam } = loaded;
+    expect(exam.questions).toHaveLength(33);
+
+    const q1 = exam.questions[0];
+    expect(q1.id).toBe(1);
+    expect(q1.kind).toBe('scenario');
+    expect(q1.marks).toBe(20);
+    if (q1.kind === 'scenario') {
+      expect(q1.exhibits).toHaveLength(1);
+      const interactiveRows = q1.proForma.rows.filter(isInteractiveProFormaRow);
+      expect(interactiveRows).toHaveLength(15);
+      const rowMarksSum = interactiveRows.reduce((sum, row) => sum + (row.marks ?? 0), 0);
+      expect(rowMarksSum).toBe(20);
+    }
+
+    const sectionB = exam.questions.slice(1);
+    expect(sectionB).toHaveLength(32);
+    for (const q of sectionB) {
+      expect(q.marks).toBe(2.5);
+    }
+    expect(sectionB.reduce((sum, q) => sum + q.marks, 0)).toBe(80);
+  });
+
+  it('verifies ICAB Principles of Taxation Sample Paper structure (Q1 10m + Q2 10m multi-part + 40 × 2m = 100)', async () => {
+    const loaded = await loadCAExam('icab-principles-of-taxation-sample');
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const { exam } = loaded;
+    expect(exam.questions).toHaveLength(42);
+    expect(exam.questions[0].kind).toBe('multi-part');
+    expect(exam.questions[0].marks).toBe(10);
+    expect(exam.questions[1].kind).toBe('multi-part');
+    expect(exam.questions[1].marks).toBe(10);
+
+    const objective = exam.questions.slice(2);
+    expect(objective).toHaveLength(40);
+    for (const q of objective) {
+      expect(q.marks).toBe(2);
+    }
+    expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(100);
+  });
+
+  it('verifies ICAB Business Law Sample Paper has 47 questions × 2 marks = 94', async () => {
+    const loaded = await loadCAExam('icab-business-law-sample');
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const { exam } = loaded;
+    expect(exam.questions).toHaveLength(47);
+    for (const q of exam.questions) {
+      expect(q.marks).toBe(2);
+    }
+    expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(94);
   });
 
   it('sorts by CA subject order, falls back cleanly for unknown slugs, and handles errors', async () => {
