@@ -6,7 +6,7 @@ Return ONLY a single valid JSON object (no commentary, no markdown code fences b
 {
   "examTitle": "ICAB Accounting Sample Paper",
   "subject": "Accounting",
-  "durationMinutes": 90,
+  "durationMinutes": 60,
   "passPercentage": 50,
   "keyStatus": "official",
   "exhibits": [
@@ -135,7 +135,7 @@ SCHEMA & STRICT RULES
 1. TOP-LEVEL EXAM FIELDS:
    - "examTitle": non-empty string.
    - "subject": optional canonical CA subject (e.g., "Accounting", "Business, Technology & Finance", "Information Technology", "Assurance", "Law", "Management Information", "Principles of Taxation").
-   - "durationMinutes": positive number (e.g., 90 for ICAB Certificate Level papers).
+   - "durationMinutes": positive number (default 60; adjust if the paper specifies another duration).
    - "passPercentage": number 0–100 (default 50).
    - "keyStatus": "official" if answers come directly from an official marking key in the PDF, or "unofficial-ai" if answers were solved/verified by you.
    - "exhibits": optional array of Exhibit objects { id, title?, text?, tables?, notes? }.

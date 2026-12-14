@@ -24,8 +24,11 @@ import type {
   ValidationIssue,
 } from '../domain/types';
 import { AddExamModal } from '../components/AddExamModal';
+import { AppFooter } from '../components/AppFooter';
 import { ExtractionPromptModal } from '../components/ExtractionPromptModal';
+import { IcabBrandMark } from '../components/IcabBrandMark';
 import { ModalDialog } from '../components/ModalDialog';
+import { SegmentedToggle } from '../components/SegmentedToggle';
 import { StartExamModal, type StagedExamState } from '../components/StartExamModal';
 import {
   formatAccuracy,
@@ -248,58 +251,55 @@ export function SetupView({
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#0f172a]">
-      {/* Sticky Top Menu Bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-                Exam Engine
-              </h1>
-              <p className="text-xs text-slate-500">ICAB Certificate Level Practice</p>
+    <div className="icab-page-canvas flex min-h-screen flex-col text-[#212529]">
+      {/* Top ICAB Red Utility Ribbon */}
+      <div className="icab-red-banner hidden border-b border-black/15 text-white sm:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5 text-[11px] font-medium tracking-wide sm:px-6">
+          <span className="text-white/95">
+            ICAB Certificate Level · Computer-Based Practice
+          </span>
+          <span className="text-white/90 tabular-nums">
+            {allExamCards.length} {allExamCards.length === 1 ? 'Paper' : 'Papers'} ·{' '}
+            {historyEntries.length}{' '}
+            {historyEntries.length === 1 ? 'Attempt' : 'Attempts'} Completed
+          </span>
+        </div>
+      </div>
+
+      {/* Sticky Main Heading Bar (ICAB Blue) */}
+      <header className="icab-blue-ribbon sticky top-0 z-20 border-b-2 border-[#00416B] text-white shadow-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <div className="flex items-center gap-3.5">
+              <IcabBrandMark size="md" />
+              <span aria-hidden="true" className="h-7 w-px bg-white/25" />
+              <div>
+                <h1 className="text-lg font-bold tracking-tight text-white sm:text-xl">
+                  Exam Engine
+                </h1>
+                <p className="text-xs text-white/85">ICAB Certificate Level Practice</p>
+              </div>
             </div>
 
             <nav aria-label="Main sections">
-              <div
-                role="tablist"
-                aria-label="Workspace sections"
-                className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'exams'}
-                  onClick={() => setActiveTab('exams')}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                    activeTab === 'exams'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  Exams
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'history'}
-                  onClick={() => setActiveTab('history')}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors tabular-nums ${
-                    activeTab === 'history'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <History className="h-3.5 w-3.5" aria-hidden="true" />
-                  History
-                  {historyEntries.length > 0 && (
-                    <span className="rounded-full bg-slate-200/80 px-1.5 py-0.2 text-[11px] font-semibold text-slate-700">
-                      {historyEntries.length}
-                    </span>
-                  )}
-                </button>
-              </div>
+              <SegmentedToggle<HomeTab>
+                ariaLabel="Workspace sections"
+                value={activeTab}
+                onChange={setActiveTab}
+                options={[
+                  {
+                    value: 'exams',
+                    label: 'Exams',
+                    icon: <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />,
+                  },
+                  {
+                    value: 'history',
+                    label: 'History',
+                    icon: <History className="h-3.5 w-3.5" aria-hidden="true" />,
+                    badge: historyEntries.length > 0 ? historyEntries.length : undefined,
+                  },
+                ]}
+              />
             </nav>
           </div>
 
@@ -307,15 +307,15 @@ export function SetupView({
             <button
               type="button"
               onClick={() => setPromptModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="icab-btn-dynamic icab-glass-dark inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <FileText className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <FileText className="h-4 w-4 text-white/90" aria-hidden="true" />
               Copy Extraction Prompt
             </button>
             <button
               type="button"
               onClick={() => setAddExamModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-800 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="icab-btn-dynamic icab-glass-red inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Exam
@@ -324,7 +324,7 @@ export function SetupView({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         {/* Validation Error Alert (e.g., if lazy-loading a CA Sample Paper fails) */}
         {validationIssues.length > 0 && (
           <section
@@ -370,18 +370,29 @@ export function SetupView({
 
         {activeTab === 'exams' ? (
           <section aria-label="Exams Library" className="space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            <div className="overflow-hidden rounded-[6px] border border-[#d7dfe7] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div className="icab-red-banner flex flex-wrap items-center justify-between gap-3 px-5 py-2.5 text-white">
+                <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">
                   Exams
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">
+                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                  <span className="rounded-[4px] border border-white/15 bg-black/20 px-2.5 py-1 font-medium text-white backdrop-blur-xs">
+                    {allExamCards.length} {allExamCards.length === 1 ? 'Paper' : 'Papers'}
+                  </span>
+                  <span className="rounded-[4px] border border-white/15 bg-black/20 px-2.5 py-1 text-white/95 backdrop-blur-xs">
+                    {historyEntries.length}{' '}
+                    {historyEntries.length === 1 ? 'Attempt' : 'Attempts'} completed
+                  </span>
+                  {customExamsLoading && (
+                    <span className="text-white/85">Syncing custom library…</span>
+                  )}
+                </div>
+              </div>
+              <div className="bg-white px-5 py-3">
+                <p className="text-sm text-[#495057]">
                   Choose an ICAB Certificate Level sample paper or one of your added Custom Exams to begin an Attempt.
                 </p>
               </div>
-              {customExamsLoading && (
-                <span className="text-xs text-slate-500">Syncing custom library…</span>
-              )}
             </div>
 
             {/* Subject & Custom Filter Pills */}
@@ -398,18 +409,18 @@ export function SetupView({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSubjectFilter(pill.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors tabular-nums sm:text-sm ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.98] tabular-nums sm:text-sm ${
                       isSelected
-                        ? 'border-indigo-700 bg-indigo-700 text-white'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'icab-btn-dynamic icab-glass-red text-white'
+                        : 'icab-glass-light text-[#212529]'
                     }`}
                   >
                     <span>{pill.label}</span>
                     <span
                       className={`rounded-full px-1.5 py-0.2 text-[11px] font-semibold ${
                         isSelected
-                          ? 'bg-indigo-600 text-indigo-50'
-                          : 'bg-slate-100 text-slate-600'
+                          ? 'bg-black/20 text-white'
+                          : 'bg-[#eef2f6] text-[#495057]'
                       }`}
                     >
                       {pill.count}
@@ -421,11 +432,11 @@ export function SetupView({
 
             {/* Full-Width Exams Grid */}
             {visibleExamCards.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-                <p className="text-sm font-medium text-slate-800">
+              <div className="rounded-[4px] border border-dashed border-[#ced4da] bg-white px-6 py-12 text-center">
+                <p className="text-sm font-medium text-[#212529]">
                   No Exams match this filter yet.
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#6c757d]">
                   Select All or click Add Exam in the menu bar to import a new Exam.
                 </p>
               </div>
@@ -436,7 +447,7 @@ export function SetupView({
                   return (
                     <div
                       key={card.key}
-                      className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white shadow-2xs transition-colors hover:border-indigo-300 hover:bg-indigo-50/20"
+                      className="icab-exam-card icab-card-enter group relative flex flex-col justify-between rounded-[6px]"
                     >
                       {card.kind === 'custom' && card.customEntry && (
                         <button
@@ -444,7 +455,7 @@ export function SetupView({
                           onClick={() => setPendingDeleteCustomExam(card.customEntry!)}
                           aria-label={`Delete Custom Exam ${card.title}`}
                           title="Delete Custom Exam"
-                          className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                          className="absolute right-3 top-3 z-10 rounded-[4px] p-1.5 text-[#6c757d] transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -454,7 +465,7 @@ export function SetupView({
                         type="button"
                         disabled={loadingSlug !== null}
                         onClick={() => void handleCardClick(card)}
-                        className="flex h-full w-full flex-col justify-between rounded-xl p-5 text-left disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        className="flex h-full w-full flex-col justify-between rounded-[6px] p-5 text-left disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9E0B0F]"
                       >
                         <div className="space-y-3">
                           <div
@@ -465,33 +476,33 @@ export function SetupView({
                             {card.subjects.map((subject) => (
                               <span
                                 key={subject}
-                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getSubjectBadgeClass(subject)}`}
+                                className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 text-xs font-semibold ${getSubjectBadgeClass(subject)}`}
                               >
                                 {subject}
                               </span>
                             ))}
                             {card.kind === 'custom' && (
-                              <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                              <span className="inline-flex items-center rounded-[4px] border border-[#ced4da] bg-[#f8f9fa] px-2.5 py-0.5 text-xs font-medium text-[#495057]">
                                 Custom
                               </span>
                             )}
                             {card.keyStatus === 'unofficial-ai' && (
-                              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                              <span className="inline-flex items-center rounded-[4px] border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
                                 Unofficial AI Key
                               </span>
                             )}
                           </div>
 
-                          <h3 className="text-base font-semibold leading-snug text-slate-900 group-hover:text-indigo-800">
+                          <h3 className="text-base font-semibold leading-snug text-[#212529] transition-colors duration-150 group-hover:text-[#73060A]">
                             {card.title}
                           </h3>
                         </div>
 
-                        <div className="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 tabular-nums">
+                        <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#e5eaf0] pt-3 text-xs text-[#495057] tabular-nums">
                           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                             {card.questionCount !== undefined && (
                               <span>
-                                <strong className="font-semibold text-slate-800">
+                                <strong className="font-semibold text-[#212529]">
                                   {card.questionCount}
                                 </strong>{' '}
                                 {card.questionCount === 1 ? 'Question' : 'Questions'}
@@ -511,11 +522,11 @@ export function SetupView({
                             )}
                           </div>
 
-                          <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-indigo-700 group-hover:text-indigo-800">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[#9E0B0F]/15 bg-[#9E0B0F]/[0.06] px-2 py-1 font-semibold text-[#9E0B0F] backdrop-blur-xs transition-all duration-150 group-hover:border-[#9E0B0F]/30 group-hover:bg-[#9E0B0F]/[0.12] group-hover:text-[#73060A]">
                             {isLoading ? 'Loading…' : 'Open'}
                             {!isLoading && (
                               <ArrowRight
-                                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
                                 aria-hidden="true"
                               />
                             )}
@@ -532,15 +543,15 @@ export function SetupView({
           /* Full-Width History Tab */
           <section
             aria-label="Recent History"
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6"
+            className="overflow-hidden rounded-[6px] border border-[#d7dfe7] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="icab-red-banner flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-white sm:px-6">
               <div>
-                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                  <History className="h-5 w-5 text-indigo-700" aria-hidden="true" />
+                <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+                  <History className="h-5 w-5 text-white" aria-hidden="true" />
                   Recent History
                 </h2>
-                <p className="mt-0.5 text-sm text-slate-600">
+                <p className="mt-0.5 text-sm text-white/85">
                   Your last 15 completed Attempts are saved locally for full review and retakes.
                 </p>
               </div>
@@ -548,12 +559,14 @@ export function SetupView({
                 <button
                   type="button"
                   onClick={() => setClearHistoryConfirmOpen(true)}
-                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                  className="icab-btn-dynamic icab-glass-dark rounded-full px-3.5 py-1.5 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   Clear All
                 </button>
               )}
             </div>
+
+            <div className="p-5 sm:p-6">
 
             {!historyAvailable && (
               <div
@@ -584,7 +597,7 @@ export function SetupView({
                 <button
                   type="button"
                   onClick={() => setActiveTab('exams')}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800"
+                  className="icab-btn-dynamic icab-glass-red mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white"
                 >
                   Browse Exams
                 </button>
@@ -637,9 +650,9 @@ export function SetupView({
                       <button
                         type="button"
                         onClick={() => onReviewHistory(entry)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                        className="icab-glass-light inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium text-[#212529] transition-all duration-150 hover:-translate-y-px active:translate-y-0"
                       >
-                        <Eye className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        <Eye className="h-3.5 w-3.5 text-[#495057]" aria-hidden="true" />
                         Review
                       </button>
                       <button
@@ -651,9 +664,9 @@ export function SetupView({
                             Boolean(entry.isRetryAttempt),
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                        className="icab-glass-light inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium text-[#212529] transition-all duration-150 hover:-translate-y-px active:translate-y-0"
                       >
-                        <RotateCcw className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        <RotateCcw className="h-3.5 w-3.5 text-[#495057]" aria-hidden="true" />
                         Retake
                       </button>
                       <button
@@ -670,9 +683,12 @@ export function SetupView({
                 ))}
               </ul>
             )}
+            </div>
           </section>
         )}
       </main>
+
+      <AppFooter maxWidthClass="max-w-6xl" />
 
       {/* Start Exam / Overrides Modal */}
       <StartExamModal

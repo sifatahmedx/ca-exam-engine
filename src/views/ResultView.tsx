@@ -18,6 +18,7 @@ import {
   Target,
   XCircle,
 } from 'lucide-react';
+import { AppFooter } from '../components/AppFooter';
 import { FinancialTable } from '../components/FinancialTable';
 import { RichText } from '../components/RichText';
 import { parseStrictNumeric } from '../domain/numeric';
@@ -140,9 +141,9 @@ function BreakdownTable({ title, groupColumnLabel, rows }: BreakdownTableProps) 
   const headingId = useId();
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-2xs">
-      <div className="border-b border-slate-200 px-5 py-3.5">
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
+    <section className="overflow-hidden rounded-xl border border-[#dee2e6] bg-white shadow-2xs">
+      <div className="icab-blue-ribbon px-5 py-2.5 text-white">
+        <h2 id={headingId} className="text-base font-semibold text-white">
           {title}
         </h2>
       </div>
@@ -151,7 +152,7 @@ function BreakdownTable({ title, groupColumnLabel, rows }: BreakdownTableProps) 
         tabIndex={0}
         role="region"
         aria-labelledby={headingId}
-        className="subject-table-wrapper overflow-x-auto focus-visible:outline-2 focus-visible:outline-indigo-600"
+        className="subject-table-wrapper overflow-x-auto focus-visible:outline-2 focus-visible:outline-[#0f6cbf]"
       >
         <table className="w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
@@ -228,9 +229,9 @@ function ExhibitBlockList({ exhibits }: ExhibitBlockListProps) {
       {exhibits.map((exhibit, idx) => (
         <div
           key={exhibit.id}
-          className="space-y-2.5 rounded-lg border border-slate-200 border-l-4 border-l-indigo-500 bg-slate-50/70 p-3.5"
+          className="space-y-2.5 rounded-lg border border-slate-200 border-l-4 border-l-[#0f6cbf] bg-slate-50/70 p-3.5"
         >
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-[#0a4a82]">
             {exhibit.title ? <RichText text={exhibit.title} /> : `Exhibit ${idx + 1}`}
           </h4>
           {exhibit.text && (
@@ -420,10 +421,10 @@ function ScenarioReviewBody({ question, detail, exhibits }: ScenarioReviewBodyPr
             type="button"
             aria-expanded={exhibitsExpanded}
             onClick={() => setExhibitsExpanded((prev) => !prev)}
-            className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-semibold text-indigo-900 hover:bg-slate-100/70 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-semibold text-[#0a4a82] hover:bg-slate-100/70 focus-visible:outline-2 focus-visible:outline-[#0f6cbf]"
           >
             <span className="inline-flex items-center gap-1.5">
-              <BookOpenText className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+              <BookOpenText className="h-4 w-4 text-[#0f6cbf]" aria-hidden="true" />
               <span>
                 {exhibitsExpanded ? 'Hide Exhibits' : 'Show Exhibits'} ({exhibits.length})
               </span>
@@ -816,9 +817,9 @@ function renderSubPartReview(
       )}
 
       {part.explanation && part.explanation.trim().length > 0 && (
-        <div className="rounded-lg border border-indigo-200/80 bg-indigo-50/50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-800 sm:text-sm">
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-indigo-900">
-            <Lightbulb className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+        <div className="rounded-lg border border-[#b8d4e0] bg-[#e7f3f5]/60 px-3.5 py-2.5 text-xs leading-relaxed text-slate-800 sm:text-sm">
+          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#0a4a82]">
+            <Lightbulb className="h-3.5 w-3.5 text-[#0f6cbf]" aria-hidden="true" />
             Part Explanation
           </div>
           <RichText text={part.explanation} />
@@ -946,34 +947,34 @@ export function ResultView({
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pb-14 text-[#0f172a]">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-[#f4f5f7] text-[#212529]">
+      {/* Header (ICAB Logo Red) */}
+      <header className="icab-red-banner border-b-2 border-[#640508] text-white shadow-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-4 px-4 py-5 sm:px-6">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+              <span className="inline-flex items-center rounded-full border border-white/25 bg-[#00629E] px-2.5 py-0.5 text-xs font-semibold text-white">
                 Attempt Result
               </span>
               {entry.isRetryAttempt && (
-                <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-950">
                   Retry Attempt
                 </span>
               )}
               {exam.keyStatus === 'unofficial-ai' && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                  <AlertTriangle className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-950">
+                  <AlertTriangle className="h-3 w-3 text-amber-700" aria-hidden="true" />
                   Unofficial AI Key
                 </span>
               )}
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-white/85">
                 Submitted {formatTimestamp(entry.submittedAt)}
               </span>
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
               {exam.examTitle}
             </h1>
-            <p className="text-xs text-slate-600 tabular-nums">
+            <p className="text-xs text-white/85 tabular-nums">
               Duration limit: {overrides.durationMinutes} min · Pass mark:{' '}
               {formatScore(result.passPercentage)}%
             </p>
@@ -984,7 +985,7 @@ export function ResultView({
             <button
               type="button"
               onClick={() => onRetakeExam(entry)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-3.5 py-2 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/20 bg-[#00629E] px-3.5 py-2 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-[#004F81] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Retake Exam
@@ -994,7 +995,7 @@ export function ResultView({
               <button
                 type="button"
                 onClick={() => onPracticeWrongUnanswered(entry)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-100 px-3.5 py-2 text-sm font-semibold text-amber-950 transition-colors hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 Practice Wrong, Partial &amp; Unanswered ({retryableCount})
@@ -1004,16 +1005,16 @@ export function ResultView({
             <button
               type="button"
               onClick={onLoadNewExam}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/35 bg-white/10 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <FolderOpen className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <FolderOpen className="h-4 w-4 text-white/90" aria-hidden="true" />
               Back to Exams
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-6 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pb-12 pt-6 sm:px-6">
         {/* Auto-submit Banner */}
         {entry.autoSubmittedReason && (
           <div
@@ -1046,7 +1047,7 @@ export function ResultView({
           aria-label="Score Summary"
           className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7"
         >
-          <div className="col-span-2 rounded-xl border border-indigo-200 bg-white p-4 shadow-2xs sm:col-span-3 lg:col-span-2">
+          <div className="col-span-2 rounded-xl border border-[#b8d4e0] bg-white p-4 shadow-2xs sm:col-span-3 lg:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-medium text-slate-600">Score</span>
               <span
@@ -1062,7 +1063,7 @@ export function ResultView({
               </span>
             </div>
             <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
-              <span className="text-3xl font-bold tracking-tight text-indigo-800">
+              <span className="text-3xl font-bold tracking-tight text-[#0a4a82]">
                 {formatScore(result.earnedMarks)}
               </span>
               <span className="text-base font-medium text-slate-500">
@@ -1117,7 +1118,7 @@ export function ResultView({
           <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:col-span-1">
             <div className="flex items-center justify-between gap-1 text-xs font-medium text-slate-600">
               <span className="inline-flex items-center gap-1">
-                <Target className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                <Target className="h-3.5 w-3.5 text-[#0f6cbf]" aria-hidden="true" />
                 Accuracy
               </span>
               <span className="inline-flex items-center gap-1 text-slate-500 tabular-nums">
@@ -1171,9 +1172,9 @@ export function ResultView({
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setFilter(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf] ${
                       isActive
-                        ? 'border-indigo-700 bg-indigo-700 text-white'
+                        ? 'border-[#0f6cbf] bg-[#0f6cbf] text-white'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -1181,7 +1182,7 @@ export function ResultView({
                     <span
                       className={`rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
                         isActive
-                          ? 'bg-indigo-600 text-indigo-100'
+                          ? 'bg-[#0c589c] text-white'
                           : 'bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -1441,9 +1442,9 @@ export function ResultView({
 
                     {/* Question-level Explanation Box */}
                     {question.explanation && question.explanation.trim().length > 0 && (
-                      <div className="mt-4 rounded-lg border border-indigo-200/80 bg-indigo-50/50 px-4 py-3 text-sm leading-relaxed text-slate-800">
-                        <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-indigo-900">
-                          <Lightbulb className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                      <div className="mt-4 rounded-lg border border-[#b8d4e0] bg-[#e7f3f5]/60 px-4 py-3 text-sm leading-relaxed text-slate-800">
+                        <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#0a4a82]">
+                          <Lightbulb className="h-3.5 w-3.5 text-[#0f6cbf]" aria-hidden="true" />
                           Explanation
                         </div>
                         <RichText text={question.explanation} />
@@ -1456,6 +1457,8 @@ export function ResultView({
           )}
         </section>
       </main>
+
+      <AppFooter maxWidthClass="max-w-6xl" />
     </div>
   );
 }

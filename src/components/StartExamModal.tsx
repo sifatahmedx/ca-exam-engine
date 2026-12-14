@@ -99,7 +99,7 @@ export function StartExamModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
           >
             Cancel
           </button>
@@ -107,7 +107,7 @@ export function StartExamModal({
             type="submit"
             form={formId}
             disabled={!isDurationValid}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-700 px-5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f6cbf] px-5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0c589c] disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
           >
             <Play className="h-4 w-4 fill-current" aria-hidden="true" />
             Start Exam
@@ -224,7 +224,7 @@ export function StartExamModal({
                 step={1}
                 value={durationInput}
                 onChange={(e) => setDurationInput(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
               />
               {!isDurationValid ? (
                 <p className="mt-1 text-xs text-rose-600">

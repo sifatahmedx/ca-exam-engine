@@ -74,7 +74,7 @@ describe('CA Exam Registry & Sample Papers', () => {
     ]);
   });
 
-  it('loads, validates, sums to 100 marks, and isolates secrets for every ICAB sample paper', async () => {
+  it('loads, validates, allocates official paper marks, and isolates secrets for every ICAB sample paper', async () => {
     const exams = getCAExams();
     expect(exams).toHaveLength(3);
 
@@ -90,18 +90,21 @@ describe('CA Exam Registry & Sample Papers', () => {
       expect(reparsed.ok).toBe(true);
 
       const { exam } = loaded;
+      const expectedTotalMarks =
+        meta.slug === 'icab-information-technology-sample' ? 50 : 100;
       const totalMarks = exam.questions.reduce((sum, q) => sum + q.marks, 0);
-      expect(totalMarks).toBe(100);
+      expect(totalMarks).toBe(expectedTotalMarks);
+      expect(exam.durationMinutes).toBe(60);
       expect(exam.keyStatus).toBe('unofficial-ai');
       expect(exam.passPercentage).toBe(50);
 
       expect(meta.questionCount).toBe(exam.questions.length);
-      expect(meta.totalMarks).toBe(100);
-      expect(meta.durationMinutes).toBe(exam.durationMinutes);
+      expect(meta.totalMarks).toBe(expectedTotalMarks);
+      expect(meta.durationMinutes).toBe(60);
       expect(meta.keyStatus).toBe(exam.keyStatus);
 
       const emptyScore = scoreAttempt(exam, {});
-      expect(emptyScore.totalMarks).toBe(100);
+      expect(emptyScore.totalMarks).toBe(expectedTotalMarks);
 
       const attemptExam = stripAnswerSecrets(exam);
       expect(findLeakedSecretPaths(attemptExam)).toEqual([]);
@@ -157,7 +160,7 @@ describe('CA Exam Registry & Sample Papers', () => {
     expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(100);
   });
 
-  it('verifies ICAB Information Technology Sample Paper has 50 questions × 2 marks = 100', async () => {
+  it('verifies ICAB Information Technology Sample Paper has 50 questions × 1 mark = 50', async () => {
     const loaded = await loadCAExam('icab-information-technology-sample');
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
@@ -165,9 +168,9 @@ describe('CA Exam Registry & Sample Papers', () => {
     const { exam } = loaded;
     expect(exam.questions).toHaveLength(50);
     for (const q of exam.questions) {
-      expect(q.marks).toBe(2);
+      expect(q.marks).toBe(1);
     }
-    expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(100);
+    expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(50);
   });
 
   it('sorts by CA subject order, falls back cleanly for unknown slugs, and handles errors', async () => {
@@ -199,7 +202,7 @@ describe('CA Exam Registry & Sample Papers', () => {
       subjects: ['Accounting'],
       questionCount: 25,
       totalMarks: 100,
-      durationMinutes: 90,
+      durationMinutes: 60,
       exhibitCount: 4,
       keyStatus: 'unofficial-ai',
     });

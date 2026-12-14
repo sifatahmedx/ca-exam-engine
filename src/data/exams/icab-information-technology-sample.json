@@ -1,14 +1,14 @@
 {
   "examTitle": "ICAB Information Technology Sample Paper",
   "subject": "Information Technology",
-  "durationMinutes": 90,
+  "durationMinutes": 60,
   "passPercentage": 50,
   "keyStatus": "unofficial-ai",
   "questions": [
     {
       "id": 1,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the following was the first electric digital computer?",
       "options": ["ENIVAC", "UNIVAC", "ALTAIR", "IBM PC"],
@@ -18,7 +18,7 @@
     {
       "id": 2,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the following is personal computer?",
       "options": ["Microcomputer", "Mainframe Computer", "Super computers", "None of them"],
@@ -28,7 +28,7 @@
     {
       "id": 3,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "The Information Systems evolved over a period in recent decades. In which decade, the concept of Strategic Information System (SIS) evolved?",
       "options": ["1970s – 1980s", "1980s – 1990s", "1990s – 2000s", "2000s – date"],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the following is/are not a fundamental role of Information Systems in business?",
       "options": [
@@ -53,7 +53,7 @@
     {
       "id": 5,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "In transaction process system, transactions are processed in two ways: Batch processing & Real time processing.",
       "options": ["True", "False"],
@@ -63,7 +63,7 @@
     {
       "id": 6,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Executive Information System (EIS) provides:",
       "options": [
@@ -78,7 +78,7 @@
     {
       "id": 7,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which is not a component of Information System (IS)?",
       "options": [
@@ -94,7 +94,7 @@
     {
       "id": 8,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Expert systems are knowledge-based systems that provide expert advice and act as expert _____ to users.",
       "options": ["Consultants", "Manager", "Employee", "Decision maker"],
@@ -104,7 +104,7 @@
     {
       "id": 9,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "multiple-response",
       "question": "Which is/are not part of Management Support Systems?",
       "options": [
@@ -120,7 +120,7 @@
     {
       "id": 10,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the options below completes the sentence correctly?\n\nCross-functional integration is needed in today's business environment because ______",
       "options": [
@@ -135,7 +135,7 @@
     {
       "id": 11,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Information is the data which _____ and _____ context for end users.",
       "options": [
@@ -150,7 +150,7 @@
     {
       "id": 12,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Knowledge workers are people who",
       "options": [
@@ -165,7 +165,7 @@
     {
       "id": 13,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Information processing instructions are called_________.",
       "options": ["Programs", "Procedures", "Software", "Logics"],
@@ -175,7 +175,7 @@
     {
       "id": 14,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "ROM is volatile memory.",
       "options": ["True", "False"],
@@ -185,7 +185,7 @@
     {
       "id": 15,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "If one disk is failed, data can be recovered from backups automatically stored on another disk. Which disk has this feature?",
       "options": ["Floppy disk", "Hard disk drive", "RAID", "RFID"],
@@ -195,7 +195,7 @@
     {
       "id": 16,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which software manages and supports operations of computers systems and network?",
       "options": [
@@ -210,7 +210,7 @@
     {
       "id": 17,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Groupware is software that helps work groups and teams collaborate to accomplish single assignment.",
       "options": ["True", "False"],
@@ -220,7 +220,7 @@
     {
       "id": 18,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "A software license that allows modifications and derived work is the following:",
       "options": ["Shareware", "Freeware", "Open Source", "Commercial"],
@@ -230,7 +230,7 @@
     {
       "id": 19,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which statement is wrong for open source software?",
       "options": [
@@ -245,7 +245,7 @@
     {
       "id": 20,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "What is COBOL?",
       "options": [
@@ -260,7 +260,7 @@
     {
       "id": 21,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "What is interpreter?",
       "options": [
@@ -275,7 +275,7 @@
     {
       "id": 22,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "What is the mostly used database structure?",
       "options": [
@@ -290,7 +290,7 @@
     {
       "id": 23,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Data marts are subdivided into data warehouse",
       "options": ["True", "False"],
@@ -300,7 +300,7 @@
     {
       "id": 24,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Enterprise Collaboration System consists of ______.",
       "options": ["Communication", "Coordination", "Collaborate", "All of them"],
@@ -310,7 +310,7 @@
     {
       "id": 25,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "What is E-mail?",
       "options": [
@@ -325,7 +325,7 @@
     {
       "id": 26,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "What is Chat Systems?",
       "options": [
@@ -340,7 +340,7 @@
     {
       "id": 27,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which can integrate front end office and back end office of a business?",
       "options": ["EAI", "ERP", "Database", "Program"],
@@ -350,7 +350,7 @@
     {
       "id": 28,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "What does cover Marketing Information System?",
       "options": [
@@ -365,7 +365,7 @@
     {
       "id": 29,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which tool can be used to track customer online behavior?",
       "options": [
@@ -380,7 +380,7 @@
     {
       "id": 30,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which one is the oldest and widely used system?",
       "options": [
@@ -395,7 +395,7 @@
     {
       "id": 31,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which one is not financial information system?",
       "options": [
@@ -410,7 +410,7 @@
     {
       "id": 32,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which type of ecommerce sites offer customers an attractive web storefront?",
       "options": ["B2C", "B2B", "C2C", "All of them"],
@@ -420,7 +420,7 @@
     {
       "id": 33,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the following is/are example(s) of functional e-business system?",
       "options": [
@@ -435,7 +435,7 @@
     {
       "id": 34,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which tool will help customers to find e-commerce site quickly?",
       "options": [
@@ -450,7 +450,7 @@
     {
       "id": 35,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "multiple-response",
       "question": "Which of the following is/are examples of B2B ecommerce businesses?",
       "options": ["Bikroy.com", "Shopup.com", "Alibaba.com", "Amazon.com"],
@@ -460,7 +460,7 @@
     {
       "id": 36,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the following shall be considered as key success factors for e-commerce business?\n\ni. Selection and value\nii. Performance and service\niii. Look and feel\niv. Advertising and incentives\nv. Personal attention",
       "options": [
@@ -476,7 +476,7 @@
     {
       "id": 37,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "“Cryptocurrency and blockchain are the same thing”?",
       "options": ["True", "False"],
@@ -486,7 +486,7 @@
     {
       "id": 38,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the following typically is the largest cost in implementing an ERP software?",
       "options": [
@@ -501,7 +501,7 @@
     {
       "id": 39,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which of the following is/are not considered as the challenges for implementing ERP in Bangladesh?",
       "options": [
@@ -517,7 +517,7 @@
     {
       "id": 40,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which e-commerce is the wholesale and supply side of commercial process where business buy, sell or trade with other business?",
       "options": ["B2C", "B2B", "C2C", "All of them"],
@@ -527,7 +527,7 @@
     {
       "id": 41,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "______ systems are major form of electric payment system in banking and retailing industries.",
       "options": ["EFT", "ATMS", "Check payment", "Cash payment"],
@@ -537,7 +537,7 @@
     {
       "id": 42,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which is/are not a major component of a CRM application?",
       "options": [
@@ -552,7 +552,7 @@
     {
       "id": 43,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Why does CRM mostly fail?",
       "options": [
@@ -567,7 +567,7 @@
     {
       "id": 44,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which CRM allows to analyse, predict and derive customer value?",
       "options": [
@@ -582,7 +582,7 @@
     {
       "id": 45,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which is a cross functional enterprise system that supports the basic internal business process of a company?",
       "options": ["CRM", "ERP", "SCM", "E-commerce"],
@@ -592,7 +592,7 @@
     {
       "id": 46,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "______ involves the electronic exchange of business transaction documents over internet and other networks between supply chain trading partner?",
       "options": ["EDI", "SCM", "ERP", "CRM"],
@@ -602,7 +602,7 @@
     {
       "id": 47,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "According to Metcalfe’s law, how many connections will be made between 12 nodes?",
       "options": ["66", "120", "60", "96"],
@@ -612,7 +612,7 @@
     {
       "id": 48,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Open system is programming that serves to glue together or mediate between two separate programs.",
       "options": ["True", "False"],
@@ -622,7 +622,7 @@
     {
       "id": 49,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which one is a network inside an organization that use internet technologies to provide internet like environment within enterprise?",
       "options": ["Internet", "Extranet", "Intranet", "All of them"],
@@ -632,7 +632,7 @@
     {
       "id": 50,
       "subject": "Information Technology",
-      "marks": 2,
+      "marks": 1,
       "kind": "single-choice",
       "question": "Which will establish secure intranets and extranets?",
       "options": ["VPN", "Terminal", "Network server", "Routing"],

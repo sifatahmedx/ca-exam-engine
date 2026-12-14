@@ -106,14 +106,14 @@ describe('ScenarioWorkspace', () => {
     await user.selectOptions(screen.getByLabelText('Financing movement selection'), '1');
     await user.type(screen.getByLabelText('Financing movement amount'), '-300000');
 
-    // Flag and Clear Scenario Answers work
-    await user.click(screen.getByRole('button', { name: 'Flag' }));
-    expect(screen.getByRole('button', { name: 'Flagged' })).toHaveAttribute(
+    // Flag and Clear my choice work
+    await user.click(screen.getByRole('button', { name: 'Flag question' }));
+    expect(screen.getByRole('button', { name: 'Remove flag' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
 
-    await user.click(screen.getByRole('button', { name: 'Clear Scenario Answers' }));
+    await user.click(screen.getByRole('button', { name: 'Clear my choice' }));
     expect(depInput.value).toBe('');
     expect((screen.getByLabelText('Financing movement amount') as HTMLInputElement).value).toBe(
       '',
@@ -138,7 +138,7 @@ describe('ScenarioWorkspace', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Flag' }));
+    await user.click(screen.getByRole('button', { name: 'Flag question' }));
     expect(onToggleFlag).toHaveBeenCalledWith(q.id);
   });
 });

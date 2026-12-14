@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SegmentedToggle } from './SegmentedToggle';
+
+type Section = 'exams' | 'history';
+
+function Harness({
+  initial = 'exams',
+  onChangeSpy,
+}: {
+  initial?: Section;
+  onChangeSpy?: (next: Section) => void;
+}) {
+  const [value, setValue] = useState<Section>(initial);
+
+  return (
+    <SegmentedToggle<Section>
+      ariaLabel="Workspace sections"
+      value={value}
+      onChange={(next) => {
+        setValue(next);
+        onChangeSpy?.(next);
+      }}
+      options={[
+        { value: 'exams', label: 'Exams' },
+        { value: 'history', label: 'History', badge: 2 },
+      ]}
+    />
+  );
+}
+
+function mockTrackRect(el: HTMLElement) {
+  el.getBoundingClientRect = () =>
+    ({
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 36,
+      width: 200,
+      height: 36,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    }) as DOMRect;
+}
+
+describe('SegmentedToggle', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('toggles cleanly via regular clicks and updates aria-selected', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    const examsTab = screen.getByRole('tab', { name: /Exams/i });
+    const historyTab = screen.getByRole('tab', { name: /History/i });
+
+    expect(examsTab).toHaveAttribute('aria-selected', 'true');
+    expect(historyTab).toHaveAttribute('aria-selected', 'false');
+
+    await user.click(historyTab);
+    expect(examsTab).toHaveAttribute('aria-selected', 'false');
+    expect(historyTab).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(examsTab);
+    expect(examsTab).toHaveAttribute('aria-selected', 'true');
+    expect(historyTab).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('supports click-hold-and-drag toggling past midpoint and snapping back under midpoint', () => {
+    const spy = vi.fn();
+    render(<Harness onChangeSpy={spy} />);
+
+    const tablist = screen.getByRole('tablist', { name: /Workspace sections/i });
+    mockTrackRect(tablist);
+
+    // Drag less than halfway from Exams (40 -> 70): snaps back to Exams
+    fireEvent.pointerDown(tablist, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 40 });
+    fireEvent.pointerMove(tablist, { pointerId: 1, pointerType: 'mouse', clientX: 70 });
+    fireEvent.pointerUp(tablist, { pointerId: 1, pointerType: 'mouse', clientX: 70 });
+
+    expect(screen.getByRole('tab', { name: /Exams/i })).toHaveAttribute('aria-selected', 'true');
+    expect(spy).not.toHaveBeenCalled();
+
+    // Drag past midpoint from Exams (40 -> 150): toggles to History
+    fireEvent.pointerDown(tablist, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 40 });
+    fireEvent.pointerMove(tablist, { pointerId: 2, pointerType: 'mouse', clientX: 150 });
+    fireEvent.pointerUp(tablist, { pointerId: 2, pointerType: 'mouse', clientX: 150 });
+
+    expect(screen.getByRole('tab', { name: /History/i })).toHaveAttribute('aria-selected', 'true');
+    expect(spy).toHaveBeenLastCalledWith('history');
+
+    // Drag left past midpoint from History (160 -> 40): toggles back to Exams
+    fireEvent.pointerDown(tablist, { pointerId: 3, pointerType: 'mouse', button: 0, clientX: 160 });
+    fireEvent.pointerMove(tablist, { pointerId: 3, pointerType: 'mouse', clientX: 40 });
+    fireEvent.pointerUp(tablist, { pointerId: 3, pointerType: 'mouse', clientX: 40 });
+
+    expect(screen.getByRole('tab', { name: /Exams/i })).toHaveAttribute('aria-selected', 'true');
+    expect(spy).toHaveBeenLastCalledWith('exams');
+  });
+
+  it('supports ArrowRight and ArrowLeft keyboard navigation', () => {
+    render(<Harness />);
+    const tablist = screen.getByRole('tablist', { name: /Workspace sections/i });
+
+    fireEvent.keyDown(tablist, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: /History/i })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.keyDown(tablist, { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: /Exams/i })).toHaveAttribute('aria-selected', 'true');
+  });
+});

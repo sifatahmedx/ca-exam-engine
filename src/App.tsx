@@ -319,6 +319,7 @@ export function App() {
         endsAt: createDeadline(startedAt, normalizedOverrides.durationMinutes),
         answers: {},
         flaggedIds: [],
+        currentQuestionIndex: 0,
         ...(isRetryAttempt ? { isRetryAttempt: true } : {}),
       };
 
@@ -384,6 +385,19 @@ export function App() {
         return {
           ...current,
           flaggedIds,
+        };
+      });
+    },
+    [updateActiveAttempt],
+  );
+
+  const handleChangeQuestionIndex = useCallback(
+    (index: number) => {
+      updateActiveAttempt((current) => {
+        if (current.currentQuestionIndex === index) return current;
+        return {
+          ...current,
+          currentQuestionIndex: index,
         };
       });
     },
@@ -500,7 +514,9 @@ export function App() {
         endsAt={activeAttempt.endsAt}
         answers={activeAttempt.answers}
         flaggedIds={activeAttempt.flaggedIds}
+        currentQuestionIndex={activeAttempt.currentQuestionIndex ?? 0}
         isRetryAttempt={activeAttempt.isRetryAttempt}
+        onChangeQuestionIndex={handleChangeQuestionIndex}
         onUpdateAnswer={handleUpdateAnswer}
         onClearAnswer={handleClearAnswer}
         onToggleFlag={handleToggleFlag}

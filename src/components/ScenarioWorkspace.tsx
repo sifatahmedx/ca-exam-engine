@@ -5,8 +5,6 @@ import {
   CheckCircle2,
   CircleDot,
   ClipboardList,
-  Eraser,
-  Flag,
 } from 'lucide-react';
 import { parseStrictNumeric } from '../domain/numeric';
 import type {
@@ -16,10 +14,9 @@ import type {
   Exhibit,
   ProFormaRowAnswer,
 } from '../domain/types';
-import { formatScore } from '../utils/format';
-import { getSubjectBadgeClass } from '../utils/subjects';
 import { FinancialTable } from './FinancialTable';
-import { isQuestionAnswered, isQuestionPartiallyAnswered } from './QuestionCard';
+import { MoodleQuestionMeta } from './MoodleQuestionMeta';
+import { getQuestionStatus } from './QuestionCard';
 import { RichText } from './RichText';
 
 export type AttemptScenarioQuestion = Extract<AttemptQuestion, { kind: 'scenario' }>;
@@ -76,12 +73,12 @@ export function resolveScenarioExhibits(
 function getProFormaNumericBorderClass(kind: 'numeric' | 'subtotal' | 'total'): string {
   switch (kind) {
     case 'subtotal':
-      return 'border-t border-b border-slate-400 bg-slate-50/70 font-semibold text-slate-900';
+      return 'border-t border-b border-[#adb5bd] bg-[#f8f9fa] font-semibold text-[#212529]';
     case 'total':
-      return 'border-t border-slate-500 border-b-4 border-double border-slate-800 bg-slate-50 font-bold text-slate-950';
+      return 'border-t border-[#6c757d] border-b-4 border-double border-[#212529] bg-[#f8f9fa] font-bold text-[#212529]';
     case 'numeric':
     default:
-      return 'border-b border-slate-100 text-slate-800';
+      return 'border-b border-[#dee2e6] text-[#212529]';
   }
 }
 
@@ -108,14 +105,14 @@ function ProFormaNumericField({
   return (
     <div className="flex flex-col items-end gap-1">
       <div
-        className={`flex items-center overflow-hidden rounded-md border bg-white focus-within:ring-2 ${
+        className={`flex items-center overflow-hidden rounded-[3px] border bg-white focus-within:ring-2 ${
           isInvalid
-            ? 'border-amber-400 focus-within:border-amber-500 focus-within:ring-amber-100'
-            : 'border-slate-300 focus-within:border-indigo-600 focus-within:ring-indigo-100'
+            ? 'border-amber-500 focus-within:border-amber-600 focus-within:ring-amber-100'
+            : 'border-[#8f959e] focus-within:border-[#0f6cbf] focus-within:ring-[#0f6cbf]/20'
         }`}
       >
         {unitPrefix && (
-          <span className="border-r border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-medium text-slate-600">
+          <span className="border-r border-[#dee2e6] bg-[#f8f9fa] px-2 py-1 text-[11px] font-medium text-[#495057]">
             {unitPrefix}
           </span>
         )}
@@ -127,12 +124,12 @@ function ProFormaNumericField({
           value={raw}
           onChange={(e) => onChangeRaw(e.target.value)}
           placeholder="0"
-          className={`w-32 px-2.5 py-1.5 text-right font-mono text-sm tabular-nums placeholder:text-slate-300 focus:outline-none sm:w-36 ${
-            emphasize ? 'font-bold text-slate-950' : 'text-slate-900'
+          className={`w-24 px-2 py-1 text-right font-mono text-sm tabular-nums placeholder:text-[#adb5bd] focus:outline-none sm:w-32 ${
+            emphasize ? 'font-bold text-[#212529]' : 'text-[#212529]'
           }`}
         />
         {unitSuffix && (
-          <span className="border-l border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-medium text-slate-600">
+          <span className="border-l border-[#dee2e6] bg-[#f8f9fa] px-2 py-1 text-[11px] font-medium text-[#495057]">
             {unitSuffix}
           </span>
         )}
@@ -140,7 +137,7 @@ function ProFormaNumericField({
       {isInvalid && (
         <p
           role="alert"
-          className="inline-flex max-w-64 items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-left text-[11px] font-medium text-amber-900"
+          className="inline-flex max-w-64 items-center gap-1 rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 text-left text-[11px] font-medium text-amber-900"
         >
           <AlertTriangle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
           <span>{parsed.hint}</span>
@@ -152,7 +149,7 @@ function ProFormaNumericField({
 
 /**
  * Split-pane workspace for CA Certificate Level scenario questions (exhibits on left,
- * interactive Pro-forma Statement on right) with a mobile tab switcher (< lg).
+ * interactive Pro-forma Statement on right) styled inside the Moodle ice-blue question box.
  */
 export function ScenarioWorkspace({
   question,
@@ -170,9 +167,10 @@ export function ScenarioWorkspace({
   const rowsMap: Record<string, ProFormaRowAnswer> =
     answer?.kind === 'scenario' ? answer.rows : {};
 
-  const complete = isQuestionAnswered(question, answer);
-  const partial = isQuestionPartiallyAnswered(question, answer);
-  const hasAnyAnswer = complete || partial;
+  const status = getQuestionStatus(question, answer);
+  const complete = status === 'answered';
+  const partial = status === 'partial';
+  const hasAnyAnswer = status !== 'unanswered';
 
   const interactiveRows = question.proForma.rows.filter(
     (row) => row.kind !== 'section-header' && row.kind !== 'note',
@@ -207,10 +205,10 @@ export function ScenarioWorkspace({
 
     if (row.kind === 'section-header') {
       return (
-        <tr key={row.id} data-row-kind="section-header" className="bg-slate-100/80">
+        <tr key={row.id} data-row-kind="section-header" className="bg-[#f1f3f5]">
           <td
             colSpan={2}
-            className={`py-2.5 pr-3 text-xs font-bold uppercase tracking-wide text-slate-800 ${indentClass}`}
+            className={`py-2 pr-3 text-xs font-bold uppercase tracking-wide text-[#212529] ${indentClass}`}
           >
             <RichText text={row.label} />
           </td>
@@ -220,11 +218,11 @@ export function ScenarioWorkspace({
 
     if (row.kind === 'note') {
       return (
-        <tr key={row.id} data-row-kind="note" className="border-b border-slate-100 bg-slate-50/40">
-          <td className={`py-2 pr-3 text-xs italic text-slate-600 sm:text-sm ${indentClass}`}>
+        <tr key={row.id} data-row-kind="note" className="border-b border-[#dee2e6] bg-[#f8f9fa]">
+          <td className={`py-2 pr-3 text-xs italic text-[#495057] sm:text-sm ${indentClass}`}>
             <RichText text={row.label} />
           </td>
-          <td className="px-3 py-2 text-right text-xs text-slate-600 tabular-nums sm:text-sm">
+          <td className="px-3 py-2 text-right text-xs text-[#495057] tabular-nums sm:text-sm">
             {row.value ? <RichText text={row.value} /> : null}
           </td>
         </tr>
@@ -240,11 +238,11 @@ export function ScenarioWorkspace({
           : '';
 
       return (
-        <tr key={row.id} data-row-kind="dropdown" className="border-b border-slate-100">
-          <td className={`py-2.5 pr-3 align-middle text-sm text-slate-800 ${indentClass}`}>
+        <tr key={row.id} data-row-kind="dropdown" className="border-b border-[#dee2e6]">
+          <td className={`py-2 pr-3 align-middle text-sm text-[#212529] ${indentClass}`}>
             <RichText text={row.label} />
           </td>
-          <td className="px-3 py-2.5 text-right align-middle">
+          <td className="px-3 py-2 text-right align-middle">
             <select
               aria-label={row.label}
               value={selected}
@@ -255,9 +253,9 @@ export function ScenarioWorkspace({
                   selectedIndex: val === '' ? null : Number(val),
                 });
               }}
-              className="w-full max-w-52 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="w-full max-w-48 rounded-[3px] border border-[#8f959e] bg-white px-2 py-1 text-sm text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
             >
-              <option value="">Select…</option>
+              <option value="">Choose...</option>
               {row.options.map((opt, optIdx) => (
                 <option key={optIdx} value={String(optIdx)}>
                   {opt}
@@ -278,9 +276,9 @@ export function ScenarioWorkspace({
         <tr
           key={row.id}
           data-row-kind="dropdown-numeric"
-          className="border-b border-slate-100"
+          className="border-b border-[#dee2e6]"
         >
-          <td className={`py-2.5 pr-3 align-top text-sm text-slate-800 ${indentClass}`}>
+          <td className={`py-2 pr-3 align-top text-sm text-[#212529] ${indentClass}`}>
             <div className="space-y-1.5">
               <div>
                 <RichText text={row.label} />
@@ -296,9 +294,9 @@ export function ScenarioWorkspace({
                     raw: currentRaw,
                   });
                 }}
-                className="w-full max-w-56 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                className="w-full max-w-52 rounded-[3px] border border-[#8f959e] bg-white px-2 py-1 text-sm text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
               >
-                <option value="">Select…</option>
+                <option value="">Choose...</option>
                 {row.options.map((opt, optIdx) => (
                   <option key={optIdx} value={String(optIdx)}>
                     {opt}
@@ -307,7 +305,7 @@ export function ScenarioWorkspace({
               </select>
             </div>
           </td>
-          <td className="px-3 py-2.5 text-right align-top">
+          <td className="px-3 py-2 text-right align-top">
             <ProFormaNumericField
               ariaLabel={`${row.label} amount`}
               raw={currentRaw}
@@ -338,10 +336,10 @@ export function ScenarioWorkspace({
 
     return (
       <tr key={row.id} data-row-kind={row.kind}>
-        <td className={`py-2.5 pr-3 align-middle text-sm ${indentClass} ${borderClass}`}>
+        <td className={`py-2 pr-3 align-middle text-sm ${indentClass} ${borderClass}`}>
           <RichText text={row.label} />
         </td>
-        <td className={`px-3 py-2.5 text-right align-middle ${borderClass}`}>
+        <td className={`px-3 py-2 text-right align-middle ${borderClass}`}>
           <ProFormaNumericField
             ariaLabel={row.label}
             raw={raw}
@@ -361,245 +359,205 @@ export function ScenarioWorkspace({
     <article
       id={`question-${question.id}`}
       aria-label={`Question ${displayIndex}`}
-      className={`scroll-mt-36 rounded-xl border bg-white p-4 shadow-2xs transition-colors sm:p-6 ${
-        isFlagged
-          ? 'border-amber-300 ring-1 ring-amber-200/70'
-          : complete
-            ? 'border-emerald-200'
-            : partial
-              ? 'border-sky-200'
-              : 'border-slate-200'
-      }`}
+      className="scroll-mt-24 space-y-2.5"
     >
-      {/* Question Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-md bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-            Q{displayIndex}
-          </span>
-          {question.id !== displayIndex && (
-            <span className="text-xs text-slate-500 tabular-nums">
-              (Orig. #{question.id})
-            </span>
-          )}
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${getSubjectBadgeClass(question.subject)}`}
-          >
-            {question.subject}
-          </span>
-          {question.section && (
-            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              {question.section}
-            </span>
-          )}
-          <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 tabular-nums">
-            {formatScore(question.marks)} {question.marks === 1 ? 'mark' : 'marks'}
-          </span>
+      {/* Compact Horizontal Question Metadata Bar */}
+      <MoodleQuestionMeta
+        questionId={question.id}
+        displayIndex={displayIndex}
+        marks={question.marks}
+        status={status}
+        isFlagged={isFlagged}
+        onToggleFlag={onToggleFlag}
+        layout="bar"
+      />
+
+      {/* Moodle Ice-Blue Question Body */}
+      <div className="rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-2.5 text-[#212529] sm:p-4">
+        {/* Scenario Prompt */}
+        <div className="max-w-[76ch] text-[14.5px] font-medium leading-[1.6] text-[#212529]">
+          <RichText text={question.question} />
         </div>
+        <p className="mt-1.5 text-xs text-[#495057]">
+          Do not use any comma (,) in numeric fields; use{' '}
+          <code className="font-mono">-</code> for negatives. Enter all subtotals and totals manually.
+        </p>
 
-        <button
-          type="button"
-          aria-pressed={isFlagged}
-          onClick={() => onToggleFlag(question.id)}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-            isFlagged
-              ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-          }`}
+        {/* Mobile / Tablet Tab Switcher (< lg) */}
+        <div
+          role="tablist"
+          aria-label="Scenario workspace views"
+          className="mt-3.5 grid grid-cols-2 rounded-[3px] border border-[#ced4da] bg-white p-1 lg:hidden"
         >
-          <Flag
-            className={`h-3.5 w-3.5 ${isFlagged ? 'fill-amber-500 text-amber-600' : ''}`}
-            aria-hidden="true"
-          />
-          {isFlagged ? 'Flagged' : 'Flag'}
-        </button>
-      </div>
-
-      {/* Scenario Prompt */}
-      <div className="mt-3.5 max-w-[76ch] text-base font-medium leading-relaxed text-slate-900">
-        <RichText text={question.question} />
-      </div>
-
-      {/* Mobile Tab Switcher (< lg) */}
-      <div
-        role="tablist"
-        aria-label="Scenario workspace views"
-        className="mt-4 grid grid-cols-2 rounded-lg border border-slate-200 bg-slate-100 p-1 lg:hidden"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'exhibits'}
-          onClick={() => setMobileTab('exhibits')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
-            mobileTab === 'exhibits'
-              ? 'bg-white text-slate-900 shadow-2xs'
-              : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
-          Exhibits ({exhibits.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'proforma'}
-          onClick={() => setMobileTab('proforma')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
-            mobileTab === 'proforma'
-              ? 'bg-white text-slate-900 shadow-2xs'
-              : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-          Pro-forma Statement
-        </button>
-      </div>
-
-      {/* Split Pane Workspace */}
-      <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Pane: Exhibits */}
-        <section
-          aria-label="Scenario exhibits"
-          className={`space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto ${
-            mobileTab === 'exhibits' ? 'block' : 'hidden lg:block'
-          }`}
-        >
-          <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-            <BookOpenText className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-              Exhibits &amp; Additional Information
-            </h3>
-          </div>
-
-          {exhibits.length === 0 && (!question.tables || question.tables.length === 0) ? (
-            <p className="text-sm text-slate-500">No exhibits attached to this scenario.</p>
-          ) : (
-            <div className="space-y-4">
-              {exhibits.map((exhibit, exIdx) => (
-                <div
-                  key={exhibit.id}
-                  className="space-y-3 rounded-lg border border-slate-200 bg-white p-3.5 shadow-2xs"
-                >
-                  {exhibit.title && (
-                    <h4 className="text-sm font-bold text-slate-900">
-                      <RichText text={exhibit.title} />
-                    </h4>
-                  )}
-                  {!exhibit.title && (
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Exhibit {exIdx + 1}
-                    </h4>
-                  )}
-                  {exhibit.text && (
-                    <div className="text-sm leading-relaxed text-slate-700">
-                      <RichText text={exhibit.text} />
-                    </div>
-                  )}
-                  {exhibit.tables?.map((table, tblIdx) => (
-                    <FinancialTable key={table.id ?? tblIdx} table={table} />
-                  ))}
-                  {exhibit.notes && exhibit.notes.length > 0 && (
-                    <ul className="space-y-1.5 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
-                      {exhibit.notes.map((note, noteIdx) => (
-                        <li key={noteIdx}>
-                          <RichText text={note} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
-
-              {question.tables?.map((table, tblIdx) => (
-                <FinancialTable key={table.id ?? `q-tbl-${tblIdx}`} table={table} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Right Pane: Interactive Pro-forma Statement */}
-        <section
-          aria-label="Pro-forma statement"
-          className={`space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto ${
-            mobileTab === 'proforma' ? 'block' : 'hidden lg:block'
-          }`}
-        >
-          <div className="border-b border-slate-200 pb-3">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                  <RichText text={question.proForma.title} />
-                </h3>
-                {question.proForma.subtitle && (
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    <RichText text={question.proForma.subtitle} />
-                  </p>
-                )}
-              </div>
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 tabular-nums">
-                {filledInteractiveCount} / {interactiveRows.length} filled
-              </span>
-            </div>
-            <p className="mt-2 text-xs text-slate-500">
-              Enter plain numbers without commas (use <code className="font-mono">-</code> for
-              negatives/outflows). Enter all subtotals and totals manually.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700">
-                  <th scope="col" className="py-2 pl-3 pr-3">
-                    Line Item
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    {question.proForma.valueColumnHeader ? (
-                      <RichText text={question.proForma.valueColumnHeader} />
-                    ) : (
-                      'Amount / Response'
-                    )}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>{question.proForma.rows.map(renderProFormaRow)}</tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      {/* Footer Status & Clear */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-        <div>
-          {complete ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              All statement lines filled
-            </span>
-          ) : partial ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700">
-              <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />
-              In progress ({filledInteractiveCount} / {interactiveRows.length})
-            </span>
-          ) : (
-            <span className="text-xs text-slate-500">
-              {interactiveRows.length} interactive statement{' '}
-              {interactiveRows.length === 1 ? 'line' : 'lines'}
-            </span>
-          )}
-        </div>
-
-        {hasAnyAnswer && (
           <button
             type="button"
-            onClick={() => onClearAnswer(question.id)}
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            role="tab"
+            aria-selected={mobileTab === 'exhibits'}
+            onClick={() => setMobileTab('exhibits')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+              mobileTab === 'exhibits'
+                ? 'bg-[#0f6cbf] text-white'
+                : 'text-[#495057] hover:bg-[#f8f9fa] hover:text-[#212529]'
+            }`}
           >
-            <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear Scenario Answers
+            <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
+            Exhibits ({exhibits.length})
           </button>
-        )}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'proforma'}
+            onClick={() => setMobileTab('proforma')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+              mobileTab === 'proforma'
+                ? 'bg-[#0f6cbf] text-white'
+                : 'text-[#495057] hover:bg-[#f8f9fa] hover:text-[#212529]'
+            }`}
+          >
+            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+            Pro-forma Statement
+          </button>
+        </div>
+
+        {/* Split Pane Workspace */}
+        <div className="mt-3.5 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* Left Pane: Exhibits */}
+          <section
+            aria-label="Scenario exhibits"
+            className={`space-y-3 rounded-[3px] border border-[#ced4da] bg-white p-2.5 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto ${
+              mobileTab === 'exhibits' ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            <div className="flex items-center gap-2 border-b border-[#dee2e6] pb-2">
+              <BookOpenText className="h-4 w-4 text-[#0f6cbf]" aria-hidden="true" />
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#495057]">
+                Exhibits &amp; Additional Information
+              </h3>
+            </div>
+
+            {exhibits.length === 0 && (!question.tables || question.tables.length === 0) ? (
+              <p className="text-sm text-[#6c757d]">No exhibits attached to this scenario.</p>
+            ) : (
+              <div className="space-y-4">
+                {exhibits.map((exhibit, exIdx) => (
+                  <div
+                    key={exhibit.id}
+                    className="space-y-2.5 border-b border-[#dee2e6] pb-3.5 last:border-b-0 last:pb-0"
+                  >
+                    {exhibit.title ? (
+                      <h4 className="text-sm font-bold text-[#212529]">
+                        <RichText text={exhibit.title} />
+                      </h4>
+                    ) : (
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">
+                        Exhibit {exIdx + 1}
+                      </h4>
+                    )}
+                    {exhibit.text && (
+                      <div className="text-sm leading-relaxed text-[#212529]">
+                        <RichText text={exhibit.text} />
+                      </div>
+                    )}
+                    {exhibit.tables?.map((table, tblIdx) => (
+                      <FinancialTable key={table.id ?? tblIdx} table={table} />
+                    ))}
+                    {exhibit.notes && exhibit.notes.length > 0 && (
+                      <ul className="space-y-1.5 border-t border-[#dee2e6] pt-2 text-xs leading-relaxed text-[#495057] sm:text-sm">
+                        {exhibit.notes.map((note, noteIdx) => (
+                          <li key={noteIdx}>
+                            <RichText text={note} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+
+                {question.tables?.map((table, tblIdx) => (
+                  <FinancialTable key={table.id ?? `q-tbl-${tblIdx}`} table={table} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Right Pane: Interactive Pro-forma Statement */}
+          <section
+            aria-label="Pro-forma statement"
+            className={`space-y-3 rounded-[3px] border border-[#ced4da] bg-white p-2.5 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto ${
+              mobileTab === 'proforma' ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            <div className="border-b border-[#dee2e6] pb-2.5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-[#212529] sm:text-base">
+                    <RichText text={question.proForma.title} />
+                  </h3>
+                  {question.proForma.subtitle && (
+                    <p className="mt-0.5 text-xs text-[#495057]">
+                      <RichText text={question.proForma.subtitle} />
+                    </p>
+                  )}
+                </div>
+                <span className="rounded-[2px] border border-[#dee2e6] bg-[#f8f9fa] px-2 py-0.5 text-xs font-medium text-[#495057] tabular-nums">
+                  {filledInteractiveCount} / {interactiveRows.length} filled
+                </span>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#adb5bd] bg-[#f8f9fa] text-xs font-semibold text-[#212529]">
+                    <th scope="col" className="py-2 pl-3 pr-3">
+                      Line Item
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      {question.proForma.valueColumnHeader ? (
+                        <RichText text={question.proForma.valueColumnHeader} />
+                      ) : (
+                        'Tk.'
+                      )}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>{question.proForma.rows.map(renderProFormaRow)}</tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        {/* Footer Status & Clear */}
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div>
+            {complete ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#155724]">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                All statement lines filled
+              </span>
+            ) : partial ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#856404]">
+                <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />
+                In progress ({filledInteractiveCount} / {interactiveRows.length})
+              </span>
+            ) : (
+              <span className="text-xs text-[#495057]">
+                {interactiveRows.length} interactive statement{' '}
+                {interactiveRows.length === 1 ? 'line' : 'lines'}
+              </span>
+            )}
+          </div>
+
+          {hasAnyAnswer && (
+            <button
+              type="button"
+              onClick={() => onClearAnswer(question.id)}
+              className="text-[13px] text-[#0f6cbf] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+            >
+              Clear my choice
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

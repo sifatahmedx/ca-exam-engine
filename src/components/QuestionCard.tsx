@@ -1,12 +1,5 @@
 import { Fragment } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  CircleDot,
-  Eraser,
-  FileText,
-  Flag,
-} from 'lucide-react';
+import { AlertTriangle, FileText } from 'lucide-react';
 import { parseStrictNumeric } from '../domain/numeric';
 import { getOptionLabel } from '../domain/optionLabels';
 import type {
@@ -18,8 +11,8 @@ import type {
   SubPartAnswer,
 } from '../domain/types';
 import { formatScore } from '../utils/format';
-import { getSubjectBadgeClass } from '../utils/subjects';
 import { FinancialTable } from './FinancialTable';
+import { MoodleQuestionMeta, type MoodleQuestionStatus } from './MoodleQuestionMeta';
 import { RichText } from './RichText';
 
 export type NonScenarioAttemptQuestion = Exclude<AttemptQuestion, { kind: 'scenario' }>;
@@ -172,6 +165,16 @@ export function hasAnyQuestionAnswer(
   return complete || partial;
 }
 
+export function getQuestionStatus(
+  question: AttemptQuestion,
+  answer: AnswerValue | undefined,
+): MoodleQuestionStatus {
+  const { complete, partial } = getQuestionCompletion(question, answer);
+  if (complete) return 'answered';
+  if (partial) return 'partial';
+  return 'unanswered';
+}
+
 function resolveQuestionExhibits(
   question: NonScenarioAttemptQuestion,
   examExhibits?: Exhibit[],
@@ -213,7 +216,7 @@ function InlineSelectBlank({
   const segments = template.split(/(\{\{[^}]+\}\})/g);
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm leading-8 text-slate-900 sm:text-[15px]">
+    <div className="rounded-[2px] border border-[#ced4da] bg-white px-4 py-3 text-[14.5px] leading-8 text-[#212529]">
       {segments.map((segment, idx) => {
         const match = /^\{\{([^}]+)\}\}$/.exec(segment);
         if (!match) {
@@ -236,9 +239,9 @@ function InlineSelectBlank({
               const rawVal = e.target.value;
               onChangeBlank(blankId, rawVal === '' ? null : Number(rawVal));
             }}
-            className="mx-1.5 inline-block rounded-md border border-slate-300 bg-white px-2.5 py-1 text-sm font-medium text-slate-900 shadow-2xs focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            className="mx-1.5 inline-block rounded-[3px] border border-[#adb5bd] bg-white px-2.5 py-1 text-sm text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
           >
-            <option value="">Select…</option>
+            <option value="">Choose...</option>
             {entry.blank.options.map((opt, optIdx) => (
               <option key={optIdx} value={String(optIdx)}>
                 {opt}
@@ -275,14 +278,14 @@ function StrictNumericInput({
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
         <div
-          className={`flex items-center overflow-hidden rounded-lg border bg-white focus-within:ring-2 ${
+          className={`flex items-center overflow-hidden rounded-[3px] border bg-white focus-within:ring-2 ${
             isInvalid
-              ? 'border-amber-400 focus-within:border-amber-500 focus-within:ring-amber-100'
-              : 'border-slate-300 focus-within:border-indigo-600 focus-within:ring-indigo-100'
+              ? 'border-amber-500 focus-within:border-amber-600 focus-within:ring-amber-100'
+              : 'border-[#8f959e] focus-within:border-[#0f6cbf] focus-within:ring-[#0f6cbf]/20'
           }`}
         >
           {unitPrefix && (
-            <span className="border-r border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600">
+            <span className="border-r border-[#dee2e6] bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-medium text-[#495057]">
               {unitPrefix}
             </span>
           )}
@@ -295,24 +298,24 @@ function StrictNumericInput({
             value={raw}
             onChange={(e) => onChangeRaw(e.target.value)}
             placeholder="e.g. 125000 or -5000"
-            className="w-48 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:w-56"
+            className="w-48 px-2.5 py-1.5 font-mono text-sm text-[#212529] tabular-nums placeholder:font-sans placeholder:text-[#868e96] focus:outline-none sm:w-56"
           />
           {unitSuffix && (
-            <span className="border-l border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600">
+            <span className="border-l border-[#dee2e6] bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-medium text-[#495057]">
               {unitSuffix}
             </span>
           )}
         </div>
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-[#495057]">
         Plain number, no commas; use - for negatives
       </p>
 
       {isInvalid && (
         <p
           role="alert"
-          className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900"
+          className="inline-flex items-center gap-1.5 rounded-[3px] border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900"
         >
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
           <span>{parsed.hint}</span>
@@ -333,8 +336,8 @@ export function QuestionCard({
   examExhibits,
   resolvedExhibits: explicitExhibits,
 }: QuestionCardProps) {
-  const { complete, partial } = getQuestionCompletion(question, answer);
-  const anyAnswer = complete || partial;
+  const status = getQuestionStatus(question, answer);
+  const anyAnswer = status !== 'unanswered';
   const exhibits = resolveQuestionExhibits(question, examExhibits, explicitExhibits);
   const exhibitRefIds = [
     ...(question.exhibitId ? [question.exhibitId] : []),
@@ -358,10 +361,10 @@ export function QuestionCard({
     return (
       <div
         key={part.id}
-        className="rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 sm:p-4"
+        className="rounded-[2px] border border-[#ced4da] bg-white p-3.5 sm:p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm font-semibold text-slate-900">
+          <div className="text-sm font-semibold text-[#212529]">
             {part.label ? (
               <RichText text={part.label} />
             ) : (
@@ -369,7 +372,7 @@ export function QuestionCard({
             )}
           </div>
           {part.marks !== undefined && (
-            <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums">
+            <span className="rounded-[2px] border border-[#dee2e6] bg-[#f8f9fa] px-2 py-0.5 text-[11px] font-medium text-[#495057] tabular-nums">
               {formatScore(part.marks)} {part.marks === 1 ? 'mark' : 'marks'}
             </span>
           )}
@@ -378,49 +381,43 @@ export function QuestionCard({
         {part.kind === 'single-choice' && (
           <div className="mt-2.5 space-y-2.5">
             {part.prompt && (
-              <div className="text-sm text-slate-800">
+              <div className="text-sm text-[#212529]">
                 <RichText text={part.prompt} />
               </div>
             )}
             <div
-              role="group"
+              role="radiogroup"
               aria-label={`Options for Question ${displayIndex} ${part.label ?? part.id}`}
               className="space-y-2"
             >
               {part.options.map((optText, optIdx) => {
-                const label = getOptionLabel(optIdx);
+                const label = getOptionLabel(optIdx, 'lower');
                 const isSelected =
                   partAnswer?.kind === 'single-choice' &&
                   partAnswer.selectedIndex === optIdx;
                 return (
-                  <button
+                  <label
                     key={optIdx}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() =>
-                      updatePart({ kind: 'single-choice', selectedIndex: optIdx })
-                    }
-                    className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                    className={`flex cursor-pointer items-start gap-2.5 rounded-[4px] border px-3.5 py-2.5 text-[14px] leading-relaxed transition-colors shadow-[0_1px_1px_rgba(0,0,0,0.03)] ${
                       isSelected
-                        ? 'border-indigo-600 bg-indigo-50/75 text-slate-950 ring-1 ring-indigo-600/20'
-                        : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                        ? 'border-[#0f6cbf] bg-[#edf6fc] text-[#111827] ring-1 ring-[#0f6cbf]/25'
+                        : 'border-[#cbd5e1] bg-white text-[#212529] hover:border-[#0f6cbf]/60 hover:bg-[#f8fcfe]'
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold ${
-                        isSelected
-                          ? 'border-indigo-700 bg-indigo-700 text-white'
-                          : 'border-slate-300 bg-slate-50 text-slate-700'
-                      }`}
-                    >
-                      {label}
-                    </span>
-                    <span className="min-w-0 flex-1 text-sm leading-relaxed">
-                      <span className="sr-only">Option {label}: </span>
+                    <input
+                      type="radio"
+                      name={`question-${question.id}-${part.id}`}
+                      checked={isSelected}
+                      onChange={() =>
+                        updatePart({ kind: 'single-choice', selectedIndex: optIdx })
+                      }
+                      className="mt-1 h-3.5 w-3.5 shrink-0 accent-[#0f6cbf]"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="mr-1.5 font-medium">{label}.</span>
                       <RichText text={optText} />
                     </span>
-                  </button>
+                  </label>
                 );
               })}
             </div>
@@ -452,7 +449,7 @@ export function QuestionCard({
         {part.kind === 'numeric' && (
           <div className="mt-2.5 space-y-2">
             {part.prompt && (
-              <div className="text-sm text-slate-800">
+              <div className="text-sm text-[#212529]">
                 <RichText text={part.prompt} />
               </div>
             )}
@@ -473,310 +470,243 @@ export function QuestionCard({
     <article
       id={`question-${question.id}`}
       aria-label={`Question ${displayIndex}`}
-      className={`scroll-mt-36 rounded-xl border bg-white p-4 shadow-2xs transition-colors sm:p-6 ${
-        isFlagged
-          ? 'border-amber-300 ring-1 ring-amber-200/70'
-          : complete
-            ? 'border-emerald-200'
-            : partial
-              ? 'border-sky-200'
-              : 'border-slate-200'
-      }`}
+      className="scroll-mt-24 flex flex-col gap-3 md:flex-row md:items-start"
     >
-      {/* Question Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-md bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-            Q{displayIndex}
-          </span>
-          {question.id !== displayIndex && (
-            <span className="text-xs text-slate-500 tabular-nums">
-              (Orig. #{question.id})
-            </span>
-          )}
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${getSubjectBadgeClass(question.subject)}`}
-          >
-            {question.subject}
-          </span>
-          {question.section && (
-            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              {question.section}
-            </span>
-          )}
-          <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 tabular-nums">
-            {formatScore(question.marks)} {question.marks === 1 ? 'mark' : 'marks'}
-          </span>
-        </div>
+      {/* Moodle Left Question Info Box */}
+      <MoodleQuestionMeta
+        questionId={question.id}
+        displayIndex={displayIndex}
+        marks={question.marks}
+        status={status}
+        isFlagged={isFlagged}
+        onToggleFlag={onToggleFlag}
+        layout="sidebar"
+      />
 
-        <button
-          type="button"
-          aria-pressed={isFlagged}
-          onClick={() => onToggleFlag(question.id)}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-            isFlagged
-              ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-          }`}
-        >
-          <Flag
-            className={`h-3.5 w-3.5 ${isFlagged ? 'fill-amber-500 text-amber-600' : ''}`}
-            aria-hidden="true"
-          />
-          {isFlagged ? 'Flagged' : 'Flag'}
-        </button>
-      </div>
-
-      {/* Resolved Exhibits or Reference Badge */}
-      {exhibits.length > 0 ? (
-        <div className="mt-4 space-y-3">
-          {exhibits.map((exhibit) => (
-            <div
-              key={exhibit.id}
-              className="space-y-2.5 rounded-lg border border-slate-200 border-l-4 border-l-indigo-500 bg-slate-50/70 p-3.5"
-            >
-              {exhibit.title && (
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
-                  <RichText text={exhibit.title} />
-                </h3>
-              )}
-              {exhibit.text && (
-                <div className="text-sm leading-relaxed text-slate-800">
-                  <RichText text={exhibit.text} />
-                </div>
-              )}
-              {exhibit.tables?.map((table, tblIdx) => (
-                <FinancialTable key={table.id ?? tblIdx} table={table} />
-              ))}
-              {exhibit.notes && exhibit.notes.length > 0 && (
-                <ul className="space-y-1 text-xs leading-relaxed text-slate-700">
-                  {exhibit.notes.map((note, noteIdx) => (
-                    <li key={noteIdx}>
-                      <RichText text={note} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        exhibitRefIds.length > 0 && (
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 text-xs font-medium text-indigo-800">
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Exhibit ref: {exhibitRefIds.join(', ')}</span>
-          </div>
-        )
-      )}
-
-      {/* Question Stem */}
-      <div className="mt-3.5 max-w-[70ch] text-base font-medium leading-relaxed text-slate-900">
-        <RichText text={question.question} />
-      </div>
-
-      {/* Question-level Financial Tables */}
-      {question.tables && question.tables.length > 0 && (
-        <div className="mt-4 space-y-3">
-          {question.tables.map((table, tblIdx) => (
-            <FinancialTable key={table.id ?? tblIdx} table={table} />
-          ))}
-        </div>
-      )}
-
-      {/* Interactive Body by Kind */}
-      {question.kind === 'single-choice' && (
-        <div
-          role="group"
-          aria-label={`Options for Question ${displayIndex}`}
-          className="mt-4 space-y-2.5"
-        >
-          {question.options.map((optionText, optIdx) => {
-            const label = getOptionLabel(optIdx);
-            const isSelected =
-              answer?.kind === 'single-choice' && answer.selectedIndex === optIdx;
-            return (
-              <button
-                key={optIdx}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() =>
-                  onAnswerChange(question.id, {
-                    kind: 'single-choice',
-                    selectedIndex: optIdx,
-                  })
-                }
-                className={`flex w-full items-start gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-                  isSelected
-                    ? 'border-indigo-600 bg-indigo-50/75 text-slate-950 ring-1 ring-indigo-600/20'
-                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/80'
-                }`}
+      {/* Moodle Ice-Blue Question Body */}
+      <div className="min-w-0 flex-1 rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-4 text-[#212529] sm:p-5">
+        {/* Resolved Exhibits or Reference Badge */}
+        {exhibits.length > 0 ? (
+          <div className="mb-4 space-y-3">
+            {exhibits.map((exhibit) => (
+              <div
+                key={exhibit.id}
+                className="space-y-2.5 rounded-[2px] border border-[#ced4da] bg-white p-3.5"
               >
-                <span
-                  aria-hidden="true"
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
+                {exhibit.title && (
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-[#212529]">
+                    <RichText text={exhibit.title} />
+                  </h3>
+                )}
+                {exhibit.text && (
+                  <div className="text-sm leading-relaxed text-[#212529]">
+                    <RichText text={exhibit.text} />
+                  </div>
+                )}
+                {exhibit.tables?.map((table, tblIdx) => (
+                  <FinancialTable key={table.id ?? tblIdx} table={table} />
+                ))}
+                {exhibit.notes && exhibit.notes.length > 0 && (
+                  <ul className="space-y-1 text-xs leading-relaxed text-[#495057]">
+                    {exhibit.notes.map((note, noteIdx) => (
+                      <li key={noteIdx}>
+                        <RichText text={note} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          exhibitRefIds.length > 0 && (
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-[2px] border border-[#ced4da] bg-white px-2.5 py-1 text-xs font-medium text-[#212529]">
+              <FileText className="h-3.5 w-3.5 text-[#0f6cbf]" aria-hidden="true" />
+              <span>Exhibit ref: {exhibitRefIds.join(', ')}</span>
+            </div>
+          )
+        )}
+
+        {/* Question Stem */}
+        <div className="max-w-[74ch] text-[14.5px] font-normal leading-[1.6] text-[#212529]">
+          <RichText text={question.question} />
+        </div>
+
+        {/* Question-level Financial Tables */}
+        {question.tables && question.tables.length > 0 && (
+          <div className="mt-4 space-y-3 rounded-[2px] border border-[#ced4da] bg-white p-2.5">
+            {question.tables.map((table, tblIdx) => (
+              <FinancialTable key={table.id ?? tblIdx} table={table} />
+            ))}
+          </div>
+        )}
+
+        {/* Interactive Body by Kind */}
+        {question.kind === 'single-choice' && (
+          <div
+            role="radiogroup"
+            aria-label={`Options for Question ${displayIndex}`}
+            className="mt-4 space-y-2"
+          >
+            {question.options.map((optionText, optIdx) => {
+              const label = getOptionLabel(optIdx, 'lower');
+              const isSelected =
+                answer?.kind === 'single-choice' && answer.selectedIndex === optIdx;
+              return (
+                <label
+                  key={optIdx}
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-[4px] border px-3.5 py-2.5 text-[14.5px] leading-relaxed transition-colors shadow-[0_1px_1px_rgba(0,0,0,0.03)] ${
                     isSelected
-                      ? 'border-indigo-700 bg-indigo-700 text-white'
-                      : 'border-slate-300 bg-slate-50 text-slate-700'
+                      ? 'border-[#0f6cbf] bg-[#edf6fc] text-[#111827] ring-1 ring-[#0f6cbf]/25'
+                      : 'border-[#cbd5e1] bg-white text-[#212529] hover:border-[#0f6cbf]/60 hover:bg-[#f8fcfe]'
                   }`}
                 >
-                  {label}
+                  <input
+                    type="radio"
+                    name={`question-${question.id}`}
+                    checked={isSelected}
+                    onChange={() =>
+                      onAnswerChange(question.id, {
+                        kind: 'single-choice',
+                        selectedIndex: optIdx,
+                      })
+                    }
+                    className="mt-1.5 h-3.5 w-3.5 shrink-0 accent-[#0f6cbf]"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="mr-1.5 font-medium">{label}.</span>
+                    <RichText text={optionText} />
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        )}
+
+        {question.kind === 'multiple-response' && (() => {
+          const selectedIndices =
+            answer?.kind === 'multiple-response' ? answer.selectedIndices : [];
+          const limitReached = selectedIndices.length >= question.requiredSelections;
+
+          return (
+            <div className="mt-4 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#495057]">
+                <span className="rounded-[2px] border border-[#b8d4e0] bg-white px-2 py-0.5 font-semibold text-[#0f6cbf]">
+                  Select {question.requiredSelections}
                 </span>
-                <span className="min-w-0 flex-1 text-sm leading-relaxed sm:text-[15px]">
-                  <span className="sr-only">Option {label}: </span>
-                  <RichText text={optionText} />
+                <span className="tabular-nums">
+                  {selectedIndices.length} of {question.requiredSelections} selected
                 </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+              </div>
 
-      {question.kind === 'multiple-response' && (() => {
-        const selectedIndices =
-          answer?.kind === 'multiple-response' ? answer.selectedIndices : [];
-        const limitReached = selectedIndices.length >= question.requiredSelections;
+              <div
+                role="group"
+                aria-label={`Multiple response options for Question ${displayIndex}`}
+                className="space-y-2"
+              >
+                {question.options.map((optionText, optIdx) => {
+                  const label = getOptionLabel(optIdx, 'lower');
+                  const isChecked = selectedIndices.includes(optIdx);
+                  const isDisabled = !isChecked && limitReached;
 
-        return (
-          <div className="mt-4 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
-                Select {question.requiredSelections}
-              </span>
-              <span className="text-xs text-slate-500 tabular-nums">
-                {selectedIndices.length} of {question.requiredSelections} selected
-              </span>
-            </div>
-
-            <div
-              role="group"
-              aria-label={`Multiple response options for Question ${displayIndex}`}
-              className="space-y-2.5"
-            >
-              {question.options.map((optionText, optIdx) => {
-                const label = getOptionLabel(optIdx);
-                const isChecked = selectedIndices.includes(optIdx);
-                const isDisabled = !isChecked && limitReached;
-
-                return (
-                  <label
-                    key={optIdx}
-                    className={`flex items-start gap-3 rounded-lg border px-3.5 py-3 transition-colors ${
-                      isChecked
-                        ? 'cursor-pointer border-indigo-600 bg-indigo-50/75 text-slate-950 ring-1 ring-indigo-600/20'
-                        : isDisabled
-                          ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400 opacity-65'
-                          : 'cursor-pointer border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/80'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      disabled={isDisabled}
-                      onChange={() => {
-                        const next = isChecked
-                          ? selectedIndices.filter((idx) => idx !== optIdx)
-                          : [...selectedIndices, optIdx].sort((a, b) => a - b);
-                        onAnswerChange(question.id, {
-                          kind: 'multiple-response',
-                          selectedIndices: next,
-                        });
-                      }}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600 disabled:cursor-not-allowed"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-semibold ${
+                  return (
+                    <label
+                      key={optIdx}
+                      className={`flex items-start gap-2.5 rounded-[4px] border px-3.5 py-2.5 text-[14.5px] leading-relaxed transition-colors shadow-[0_1px_1px_rgba(0,0,0,0.03)] ${
                         isChecked
-                          ? 'border-indigo-700 bg-indigo-700 text-white'
-                          : 'border-slate-300 bg-slate-50 text-slate-700'
+                          ? 'cursor-pointer border-[#0f6cbf] bg-[#edf6fc] text-[#111827] ring-1 ring-[#0f6cbf]/25'
+                          : isDisabled
+                            ? 'cursor-not-allowed border-[#e2e8f0] bg-white/60 text-[#6c757d] opacity-65'
+                            : 'cursor-pointer border-[#cbd5e1] bg-white text-[#212529] hover:border-[#0f6cbf]/60 hover:bg-[#f8fcfe]'
                       }`}
                     >
-                      {label}
-                    </span>
-                    <span className="min-w-0 flex-1 text-sm leading-relaxed sm:text-[15px]">
-                      <span className="sr-only">Option {label}: </span>
-                      <RichText text={optionText} />
-                    </span>
-                  </label>
-                );
-              })}
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        disabled={isDisabled}
+                        onChange={() => {
+                          const next = isChecked
+                            ? selectedIndices.filter((idx) => idx !== optIdx)
+                            : [...selectedIndices, optIdx].sort((a, b) => a - b);
+                          onAnswerChange(question.id, {
+                            kind: 'multiple-response',
+                            selectedIndices: next,
+                          });
+                        }}
+                        className="mt-1.5 h-3.5 w-3.5 shrink-0 accent-[#0f6cbf] disabled:cursor-not-allowed"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="mr-1.5 font-medium">{label}.</span>
+                        <RichText text={optionText} />
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
+          );
+        })()}
+
+        {question.kind === 'select-blank' && (
+          <div className="mt-4">
+            <InlineSelectBlank
+              template={question.template}
+              blanks={question.blanks}
+              values={answer?.kind === 'select-blank' ? answer.blanks : {}}
+              ariaPrefix={`Question ${displayIndex}`}
+              onChangeBlank={(blankId, selectedIndex) => {
+                const currentBlanks =
+                  answer?.kind === 'select-blank' ? answer.blanks : {};
+                onAnswerChange(question.id, {
+                  kind: 'select-blank',
+                  blanks: {
+                    ...currentBlanks,
+                    [blankId]: selectedIndex,
+                  },
+                });
+              }}
+            />
           </div>
-        );
-      })()}
+        )}
 
-      {question.kind === 'select-blank' && (
-        <div className="mt-4">
-          <InlineSelectBlank
-            template={question.template}
-            blanks={question.blanks}
-            values={answer?.kind === 'select-blank' ? answer.blanks : {}}
-            ariaPrefix={`Question ${displayIndex}`}
-            onChangeBlank={(blankId, selectedIndex) => {
-              const currentBlanks =
-                answer?.kind === 'select-blank' ? answer.blanks : {};
-              onAnswerChange(question.id, {
-                kind: 'select-blank',
-                blanks: {
-                  ...currentBlanks,
-                  [blankId]: selectedIndex,
-                },
-              });
-            }}
-          />
-        </div>
-      )}
+        {question.kind === 'numeric' && (
+          <div className="mt-4 space-y-2">
+            {question.label && (
+              <div className="text-sm font-medium text-[#212529]">
+                <RichText text={question.label} />
+              </div>
+            )}
+            <StrictNumericInput
+              ariaLabel={question.label ?? `Numeric answer for Question ${displayIndex}`}
+              raw={answer?.kind === 'numeric' ? answer.raw : ''}
+              unitPrefix={question.unitPrefix}
+              unitSuffix={question.unitSuffix}
+              onChangeRaw={(nextRaw) =>
+                onAnswerChange(question.id, { kind: 'numeric', raw: nextRaw })
+              }
+            />
+          </div>
+        )}
 
-      {question.kind === 'numeric' && (
-        <div className="mt-4 space-y-2">
-          {question.label && (
-            <div className="text-sm font-medium text-slate-800">
-              <RichText text={question.label} />
-            </div>
-          )}
-          <StrictNumericInput
-            ariaLabel={question.label ?? `Numeric answer for Question ${displayIndex}`}
-            raw={answer?.kind === 'numeric' ? answer.raw : ''}
-            unitPrefix={question.unitPrefix}
-            unitSuffix={question.unitSuffix}
-            onChangeRaw={(nextRaw) =>
-              onAnswerChange(question.id, { kind: 'numeric', raw: nextRaw })
-            }
-          />
-        </div>
-      )}
+        {question.kind === 'multi-part' && (
+          <div className="mt-4 space-y-3">
+            {question.parts.map((part, partIdx) => renderSubPart(part, partIdx))}
+          </div>
+        )}
 
-      {question.kind === 'multi-part' && (
-        <div className="mt-4 space-y-3">
-          {question.parts.map((part, partIdx) => renderSubPart(part, partIdx))}
-        </div>
-      )}
-
-      {/* Answer Status & Clear Footer */}
-      {anyAnswer && (
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-          {complete ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Answered
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700">
-              <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />
-              Partially answered
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={() => onClearAnswer(question.id)}
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          >
-            <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear Selection
-          </button>
-        </div>
-      )}
+        {/* Moodle Clear Choice Link */}
+        {anyAnswer && (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => onClearAnswer(question.id)}
+              className="text-[13px] text-[#0f6cbf] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+            >
+              Clear my choice
+            </button>
+          </div>
+        )}
+      </div>
     </article>
   );
 }

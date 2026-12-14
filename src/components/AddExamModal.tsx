@@ -85,7 +85,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
           >
             Cancel
           </button>
@@ -94,7 +94,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
               type="button"
               disabled={isSaving}
               onClick={() => void handleParseRawJson()}
-              className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="rounded-lg bg-[#0f6cbf] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0c589c] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
             >
               {isSaving ? 'Saving…' : 'Save & Preview'}
             </button>
@@ -195,7 +195,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
             }}
             className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
               isDragging
-                ? 'border-indigo-500 bg-indigo-50/50'
+                ? 'border-[#0f6cbf] bg-[#e7f3f5]/60'
                 : 'border-slate-300 bg-slate-50/60 hover:border-slate-400'
             }`}
           >
@@ -226,7 +226,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
               type="button"
               disabled={isSaving}
               onClick={() => fileInputRef.current?.click()}
-              className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
             >
               {isSaving ? 'Saving…' : 'Choose JSON File'}
             </button>
@@ -241,8 +241,8 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
               rows={8}
               value={rawJson}
               onChange={(e) => setRawJson(e.target.value)}
-              placeholder='{"examTitle": "ICAB Accounting Practice", "subject": "Accounting", "durationMinutes": 90, "passPercentage": 50, "questions": [...]}'
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              placeholder='{"examTitle": "ICAB Accounting Practice", "subject": "Accounting", "durationMinutes": 60, "passPercentage": 50, "questions": [...]}'
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#0f6cbf] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
             />
             <p className="text-xs text-slate-500">
               Markdown code fences (<code>```json</code>) are stripped automatically.

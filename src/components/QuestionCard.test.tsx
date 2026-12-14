@@ -28,7 +28,7 @@ describe('QuestionCard', () => {
     cleanup();
   });
 
-  it('renders single-choice with Latin labels and supports selection and clearing', async () => {
+  it('renders single-choice with Moodle metadata, lowercase labels, radio inputs, and Clear my choice', async () => {
     const user = userEvent.setup();
     const q = getNonScenarioQuestion(2);
     const onAnswerChange = vi.fn();
@@ -47,17 +47,20 @@ describe('QuestionCard', () => {
       />,
     );
 
-    expect(screen.getByText('Q1')).toBeInTheDocument();
-    expect(screen.getByText('A')).toBeInTheDocument();
-    expect(screen.getByText('B')).toBeInTheDocument();
+    expect(screen.getByText('Question')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(screen.getByText('Not yet answered')).toBeInTheDocument();
+    expect(screen.getByText('Marked out of 2.00')).toBeInTheDocument();
+    expect(screen.getByText('a.')).toBeInTheDocument();
+    expect(screen.getByText('b.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Option B:\s*IAS 7/i }));
+    await user.click(screen.getByRole('radio', { name: /IAS 7/i }));
     expect(onAnswerChange).toHaveBeenCalledWith(q.id, {
       kind: 'single-choice',
       selectedIndex: 1,
     });
 
-    await user.click(screen.getByRole('button', { name: 'Flag' }));
+    await user.click(screen.getByRole('button', { name: /Flag question/i }));
     expect(onToggleFlag).toHaveBeenCalledWith(q.id);
 
     rerender(
@@ -72,7 +75,12 @@ describe('QuestionCard', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Clear Selection' }));
+    expect(screen.getByText('Answer saved')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Remove flag/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: /Clear my choice/i }));
     expect(onClearAnswer).toHaveBeenCalledWith(q.id);
   });
 
@@ -227,7 +235,7 @@ describe('QuestionCard', () => {
     expect(screen.getByTestId('answered').textContent).toBe('false');
     expect(screen.getByTestId('partial').textContent).toBe('false');
 
-    await user.click(screen.getByRole('button', { name: /Option A:\s*True/i }));
+    await user.click(screen.getByRole('radio', { name: /True/i }));
     expect(screen.getByTestId('answered').textContent).toBe('false');
     expect(screen.getByTestId('partial').textContent).toBe('true');
     expect(screen.getByTestId('any').textContent).toBe('true');

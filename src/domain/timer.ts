@@ -45,3 +45,13 @@ export function formatMMSS(seconds: number): string {
   const paddedSecs = String(secs).padStart(2, '0');
   return `${paddedMins}:${paddedSecs}`;
 }
+
+export function formatHMMSS(seconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(safeSeconds / 3600);
+  const mins = Math.floor((safeSeconds % 3600) / 60);
+  const secs = safeSeconds % 60;
+  const paddedMins = String(mins).padStart(2, '0');
+  const paddedSecs = String(secs).padStart(2, '0');
+  return `${hours}:${paddedMins}:${paddedSecs}`;
+}

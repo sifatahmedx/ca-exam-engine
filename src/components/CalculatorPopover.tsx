@@ -291,14 +291,14 @@ export function CalculatorPopover({
       : '';
 
   const digitButtonClass =
-    'h-9 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600';
+    'h-9 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf]';
   const utilityButtonClass =
-    'h-9 rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/80 active:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600';
+    'h-9 rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/80 active:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf]';
   const operatorButtonClass = (op: Operator) =>
-    `h-9 rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 ${
+    `h-9 rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf] ${
       state.operator === op && state.waitingForOperand
-        ? 'border-indigo-600 bg-indigo-600 text-white'
-        : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+        ? 'border-[#0f6cbf] bg-[#0f6cbf] text-white'
+        : 'border-[#b8d4e0] bg-[#e7f3f5] text-[#0a4a82] hover:bg-[#d7ebf0]'
     }`;
 
   return (
@@ -320,7 +320,7 @@ export function CalculatorPopover({
           type="button"
           onClick={onClose}
           aria-label="Close calculator"
-          className="rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600"
+          className="rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -470,7 +470,7 @@ export function CalculatorPopover({
           type="button"
           onClick={evaluateEquals}
           aria-label="Equals"
-          className="col-span-4 h-9 rounded-lg bg-indigo-700 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 active:bg-indigo-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600"
+          className="col-span-4 h-9 rounded-lg bg-[#0f6cbf] text-sm font-semibold text-white transition-colors hover:bg-[#0c589c] active:bg-[#0a4a82] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf]"
         >
           =
         </button>

@@ -73,8 +73,21 @@ describe('CA Exam Engine UI integration', () => {
 
     // Metadata & Unofficial AI Key badges
     expect(within(library).getAllByText('Unofficial AI Key')).toHaveLength(3);
-    expect(within(library).getAllByText(/100 marks/i)).toHaveLength(3);
+    expect(within(library).getAllByText(/100 marks/i)).toHaveLength(2);
+    expect(within(library).getAllByText(/50 marks/i)).toHaveLength(1);
+    expect(within(library).getAllByText(/60 min/i)).toHaveLength(3);
     expect(within(library).getByText(/4 Exhibits/i)).toBeInTheDocument();
+
+    // Footer credits for Siyam Ahmed and Sifat Ahmed
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'Siyam Ahmed' })).toHaveAttribute(
+      'href',
+      'https://github.com/siyam-eng',
+    );
+    expect(within(footer).getByRole('link', { name: 'Sifat Ahmed' })).toHaveAttribute(
+      'href',
+      'https://github.com/sifatahmedx',
+    );
 
     // Filter pills by CA subject
     const filters = screen.getByRole('group', { name: /Filter Exams by Subject/i });
@@ -111,7 +124,7 @@ describe('CA Exam Engine UI integration', () => {
     ).toBeInTheDocument();
     expect(within(startModal).getByText('Unofficial AI Key')).toBeInTheDocument();
     expect(within(startModal).getByText(/Total Marks/i)).toBeInTheDocument();
-    expect(within(startModal).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(90);
+    expect(within(startModal).getByLabelText(/Duration \(minutes\)/i)).toHaveValue(60);
   });
 
   it('imports a Custom Exam via Add Exam modal, persists in IndexedDB across reloads, and supports Delete', async () => {
@@ -172,14 +185,30 @@ describe('CA Exam Engine UI integration', () => {
     expect(screen.queryByText(/Negative Mark/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: /Option label style/i })).not.toBeInTheDocument();
 
-    // Section tabs rendered (>= 2 sections)
-    const sectionTabs = screen.getByRole('tablist', {
-      name: /Filter Questions by Section/i,
+    // Sticky header pins the single Moodle Time left timer + One by one / All toggle
+    const topBar = screen.getByRole('banner');
+    expect(within(topBar).getByRole('timer', { name: /Time remaining/i })).toHaveTextContent(
+      /Time left/i,
+    );
+    const displayModeGroup = within(topBar).getByRole('group', {
+      name: /Question display mode/i,
     });
-    expect(within(sectionTabs).getByRole('tab', { name: /Section A: Scenario/i })).toBeInTheDocument();
-    expect(
-      within(sectionTabs).getByRole('tab', { name: /Section B: Short Questions/i }),
-    ).toBeInTheDocument();
+    expect(within(displayModeGroup).getByRole('button', { name: 'One by one' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(within(displayModeGroup).getByRole('button', { name: 'All' }));
+    expect(screen.getByRole('article', { name: 'Question 1' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Question 2' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Question 6' })).toBeInTheDocument();
+    await user.click(within(displayModeGroup).getByRole('button', { name: 'One by one' }));
+
+    // Moodle Quiz navigation sidebar shows section headings
+    const navSidebar = screen.getByRole('complementary', {
+      name: /Quiz navigation/i,
+    });
+    expect(within(navSidebar).getByText('Section A: Scenario')).toBeInTheDocument();
+    expect(within(navSidebar).getByText('Section B: Short Questions')).toBeInTheDocument();
 
     // Toggle Calculator during Attempt & evaluate 100 + 25 = 125
     const calcBtn = screen.getByRole('button', { name: /Calculator/i });
@@ -198,8 +227,11 @@ describe('CA Exam Engine UI integration', () => {
     await user.click(within(calcDialog).getByRole('button', { name: /Close calculator/i }));
     expect(calcBtn).toHaveAttribute('aria-expanded', 'false');
 
-    // Q1: Scenario with split-pane Exhibits + Pro-forma Statement (score 6 / 10 -> Partial)
+    // Q1 (Page 1 of 6): Single-question pagination — Q2 is not rendered simultaneously
+    expect(screen.queryByRole('article', { name: 'Question 2' })).not.toBeInTheDocument();
     const q1 = screen.getByRole('article', { name: 'Question 1' });
+    expect(within(q1).getByText('Marked out of 10.00')).toBeInTheDocument();
+    expect(within(q1).getByText('Not yet answered')).toBeInTheDocument();
     expect(
       within(q1).getByText('ABC Ltd — Statement of Financial Position'),
     ).toBeInTheDocument();
@@ -207,30 +239,40 @@ describe('CA Exam Engine UI integration', () => {
       within(q1).getByText('Statement of Cash Flows (Extract)'),
     ).toBeInTheDocument();
     await user.type(within(q1).getByLabelText('Depreciation adjustment'), '100000');
+    expect(within(q1).getByText('Incomplete answer')).toBeInTheDocument();
     await user.selectOptions(within(q1).getByLabelText('Cash flow direction'), '0');
     await user.type(within(q1).getByLabelText('Cash at end of year'), '200000');
+    expect(within(q1).getByText('Answer saved')).toBeInTheDocument();
     expect(within(q1).getByText(/All statement lines filled/i)).toBeInTheDocument();
 
-    // Filter to Section B only -> Q1 disappears; then jump via Palette back to Q1
-    await user.click(
-      within(sectionTabs).getByRole('tab', { name: /Section B: Short Questions/i }),
-    );
+    // Advance to Q2 using Next page, then test Previous page + Quiz navigation jump
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
     expect(screen.queryByRole('article', { name: 'Question 1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Question 2' })).toBeInTheDocument();
 
-    const palette = screen.getByRole('complementary', {
-      name: /Question Navigation Palette/i,
+    await user.click(screen.getByRole('button', { name: /Previous page/i }));
+    expect(screen.getByRole('article', { name: 'Question 1' })).toBeInTheDocument();
+
+    const currentNavBar = screen.getByRole('complementary', {
+      name: /Quiz navigation/i,
     });
     await user.click(
-      within(palette).getByRole('button', { name: /Question 1 \(Accounting\)/i }),
+      within(currentNavBar).getByRole('button', { name: /Question 2 \(Accounting\)/i }),
     );
-    expect(screen.getByRole('article', { name: 'Question 1' })).toBeInTheDocument();
 
     // Q2: Single-choice (correct -> 2 / 2) + Flag
     const q2 = screen.getByRole('article', { name: 'Question 2' });
-    await user.click(within(q2).getByRole('button', { name: /IAS 7/i }));
-    await user.click(within(q2).getByRole('button', { name: /^Flag$/i }));
+    expect(within(q2).getByText('Marked out of 2.00')).toBeInTheDocument();
+    await user.click(within(q2).getByRole('radio', { name: /IAS 7/i }));
+    expect(within(q2).getByText('Answer saved')).toBeInTheDocument();
+    await user.click(within(q2).getByRole('button', { name: /Flag question/i }));
+    expect(within(q2).getByRole('button', { name: /Remove flag/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
     // Q3: Multiple-response with selection cap (select 1 right + 1 wrong -> 1 / 2 Partial)
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
     const q3 = screen.getByRole('article', { name: 'Question 3' });
     const sofpCheckbox = within(q3).getByRole('checkbox', {
       name: /Statement of Financial Position/i,
@@ -245,15 +287,19 @@ describe('CA Exam Engine UI integration', () => {
     expect(scfCheckbox).toBeDisabled();
 
     // Q4: Multi-part (part a correct -> 1 / 1, part b left empty -> 1 / 3 Partial)
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
     const q4 = screen.getByRole('article', { name: 'Question 4' });
-    await user.click(within(q4).getByRole('button', { name: /True/i }));
+    await user.click(within(q4).getByRole('radio', { name: /True/i }));
+    expect(within(q4).getByText('Incomplete answer')).toBeInTheDocument();
 
     // Q5: Select-blank (b1 correct, b2 wrong -> 1 / 2 Partial)
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
     const q5 = screen.getByRole('article', { name: 'Question 5' });
     await user.selectOptions(within(q5).getByLabelText(/Question 5 blank 1/i), '0');
     await user.selectOptions(within(q5).getByLabelText(/Question 5 blank 2/i), '0');
 
-    // Q6: Numeric with live strict-numeric warning on commas, then valid input (2 / 2 Correct)
+    // Q6 (Final page): Numeric with live strict-numeric warning on commas, then valid input (2 / 2 Correct)
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
     const q6 = screen.getByRole('article', { name: 'Question 6' });
     const q6Input = within(q6).getByLabelText(/Numeric answer for Question 6/i);
     await user.type(q6Input, '330,000');
@@ -264,12 +310,27 @@ describe('CA Exam Engine UI integration', () => {
     expect(within(q6).queryByRole('alert')).not.toBeInTheDocument();
     expect(q6Input).toHaveAttribute('aria-invalid', 'false');
 
-    // Check Submit modal summary counts: Q1, Q2, Q3, Q5, Q6 answered (5), Q4 partial (1), 0 unanswered, 1 flagged
-    await user.click(screen.getByRole('button', { name: /Submit Exam/i }));
-    const submitDialog = screen.getByRole('dialog', { name: /Submit Exam now\?/i });
-    expect(within(submitDialog).getByText(/1 Partially Answered Question/i)).toBeInTheDocument();
-    expect(within(submitDialog).getByText(/1 Flagged Question/i)).toBeInTheDocument();
-    await user.click(within(submitDialog).getByRole('button', { name: /Confirm Submit/i }));
+    // On final question, "Next page" becomes "Finish attempt ..." -> opens Summary of attempt
+    await user.click(
+      within(screen.getByRole('main')).getByRole('button', {
+        name: /Finish attempt \.\.\./i,
+      }),
+    );
+    const summaryAttempt = screen.getByRole('region', { name: /Summary of attempt/i });
+    expect(within(summaryAttempt).getByText('Summary of attempt')).toBeInTheDocument();
+    expect(within(summaryAttempt).getAllByText('Answer saved')).toHaveLength(5);
+    expect(within(summaryAttempt).getByText('Incomplete answer')).toBeInTheDocument();
+
+    // Submit all and finish -> Moodle Confirmation modal -> Submit all and finish
+    await user.click(
+      within(summaryAttempt).getByRole('button', { name: /Submit all and finish/i }),
+    );
+    const confirmDialog = screen.getByRole('dialog', { name: /Confirmation/i });
+    expect(within(confirmDialog).getByText(/1 Incomplete Question/i)).toBeInTheDocument();
+    expect(within(confirmDialog).getByText(/1 Flagged Question/i)).toBeInTheDocument();
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: /Submit all and finish/i }),
+    );
 
     // ResultView Summary: 6 + 2 + 1 + 1 + 1 + 2 = 13 / 21 (61.9%), Passed >= 50%
     const summary = screen.getByRole('region', { name: /Score Summary/i });
@@ -335,18 +396,20 @@ describe('CA Exam Engine UI integration', () => {
     expect(within(historySection).getByText(/Passed \(≥50%\)/i)).toBeInTheDocument();
   });
 
-  it('auto-resumes mid-Attempt on reload preserving multi-type Answers and Flags', async () => {
+  it('auto-resumes mid-Attempt on reload preserving active Question index, multi-type Answers, and Flags', async () => {
     const user = userEvent.setup();
     const firstRender = render(<App />);
 
     const startModal = await importTestExamViaModal(user);
     await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
 
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
     const q2 = screen.getByRole('article', { name: 'Question 2' });
-    await user.click(within(q2).getByRole('button', { name: /IAS 7/i }));
-    await user.click(within(q2).getByRole('button', { name: /^Flag$/i }));
+    await user.click(within(q2).getByRole('radio', { name: /IAS 7/i }));
+    await user.click(within(q2).getByRole('button', { name: /Flag question/i }));
 
     const saved = loadActiveAttempt();
+    expect(saved?.currentQuestionIndex).toBe(1);
     expect(saved?.answers[2]).toEqual({ kind: 'single-choice', selectedIndex: 1 });
     expect(saved?.flaggedIds).toEqual([2]);
 
@@ -354,11 +417,8 @@ describe('CA Exam Engine UI integration', () => {
     render(<App />);
 
     const resumedQ2 = screen.getByRole('article', { name: 'Question 2' });
-    expect(within(resumedQ2).getByRole('button', { name: /IAS 7/i })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(within(resumedQ2).getByRole('button', { name: /^Flagged$/i })).toHaveAttribute(
+    expect(within(resumedQ2).getByRole('radio', { name: /IAS 7/i })).toBeChecked();
+    expect(within(resumedQ2).getByRole('button', { name: /Remove flag/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -452,7 +512,9 @@ describe('CA Exam Engine UI integration', () => {
     });
 
     render(<App />);
-    expect(screen.getByRole('timer', { name: /Time remaining/i })).toHaveTextContent('00:02');
+    expect(screen.getByRole('timer', { name: /Time remaining/i })).toHaveTextContent(
+      'Time left 0:00:02',
+    );
 
     await act(async () => {
       vi.advanceTimersByTime(2_500);

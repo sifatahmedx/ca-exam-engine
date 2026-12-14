@@ -1,7 +1,7 @@
 # ICAB Sample Papers — Answer Keys & Verification Guide
 
 > [!NOTE]
-> **`keyStatus: "unofficial-ai"` Notice:** All three built-in ICAB Certificate Level sample papers in `src/data/exams/` currently carry `"keyStatus": "unofficial-ai"` (pass threshold `passPercentage: 50`, duration `90` minutes, total `100` marks). The sample PDFs did not include official printed marking keys, so every answer key and rationale below was solved and verified programmatically/by AI for review.
+> **`keyStatus: "unofficial-ai"` Notice:** All three built-in ICAB Certificate Level sample papers in `src/data/exams/` currently carry `"keyStatus": "unofficial-ai"` (pass threshold `passPercentage: 50`, default duration `60` minutes; Accounting & Business & Finance = `100` marks, Information Technology = `50` marks). The sample PDFs did not include official printed marking keys, so every answer key and rationale below was solved and verified programmatically/by AI for review.
 >
 > Please review the items in **Needs Your Verification** and any paper tables below. Once you have verified or edited any answer keys in `src/data/exams/*.json`, you may change `"keyStatus": "unofficial-ai"` to `"keyStatus": "official"` in the corresponding JSON file (and in `KNOWN_CA_CATALOG` inside `src/data/caExams.ts`).
 
@@ -9,9 +9,9 @@
 
 | Slug | File | Exam Title | Questions | Total Marks | Duration | Pass % | `keyStatus` |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `icab-accounting-sample` | `src/data/exams/icab-accounting-sample.json` | ICAB Certificate Level Accounting Sample Paper | 25 (1 scenario + 24 Sec B) | 100 | 90 min | 50% | `unofficial-ai` |
-| `icab-business-and-finance-sample` | `src/data/exams/icab-business-and-finance-sample.json` | ICAB Business & Finance Sample Paper | 50 | 100 | 90 min | 50% | `unofficial-ai` |
-| `icab-information-technology-sample` | `src/data/exams/icab-information-technology-sample.json` | ICAB Information Technology Sample Paper | 50 | 100 | 90 min | 50% | `unofficial-ai` |
+| `icab-accounting-sample` | `src/data/exams/icab-accounting-sample.json` | ICAB Certificate Level Accounting Sample Paper | 25 (1 scenario + 24 Sec B) | 100 | 60 min | 50% | `unofficial-ai` |
+| `icab-business-and-finance-sample` | `src/data/exams/icab-business-and-finance-sample.json` | ICAB Business & Finance Sample Paper | 50 | 100 | 60 min | 50% | `unofficial-ai` |
+| `icab-information-technology-sample` | `src/data/exams/icab-information-technology-sample.json` | ICAB Information Technology Sample Paper | 50 (1 mark each) | 50 | 60 min | 50% | `unofficial-ai` |
 
 ## Needs Your Verification
 
