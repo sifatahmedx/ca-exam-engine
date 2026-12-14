@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { loadFocusExam } from './data/focusExams';
+import { loadCAExam } from './data/caExams';
 import { stripAnswerSecrets } from './domain/parser';
 import { buildRetryExam, scoreAttempt } from './domain/scoring';
 import { createDeadline, getTimeTakenSeconds, isExpired } from './domain/timer';
 import type {
   ActiveAttempt,
+  AnswerValue,
   AutoSubmittedReason,
   Exam,
   ExamOverrides,
   HistoryEntry,
-  OptionLabelStyle,
   SavedCustomExam,
   ValidationIssue,
 } from './domain/types';
@@ -66,7 +66,7 @@ function buildHistoryEntryFromAttempt(
   const result = scoreAttempt(
     attempt.exam,
     attempt.answers,
-    attempt.overrides.negativeMark,
+    attempt.overrides.passPercentage,
   );
 
   const entry: HistoryEntry = {
@@ -132,6 +132,14 @@ function computeInitialBootState(): InitialBootState {
     activeAttempt: null,
     activeResult: null,
     expiredEntryToPersist: null,
+  };
+}
+
+function resolveOverrides(exam: Exam, overrides?: Partial<ExamOverrides>): ExamOverrides {
+  const passPercentage = overrides?.passPercentage ?? exam.passPercentage;
+  return {
+    durationMinutes: overrides?.durationMinutes ?? exam.durationMinutes,
+    ...(passPercentage !== undefined ? { passPercentage } : {}),
   };
 }
 
@@ -233,7 +241,7 @@ export function App() {
     };
   }, [bootState.expiredEntryToPersist]);
 
-  // Strict Answer Isolation: strip correctIndex & explanation before passing to ExamView
+  // Strict Answer Isolation: strip answer keys, tolerances & explanations before passing to ExamView
   const isolatedAttemptExam = useMemo(
     () => (activeAttempt ? stripAnswerSecrets(activeAttempt.exam) : null),
     [activeAttempt?.exam],
@@ -243,13 +251,7 @@ export function App() {
     (exam: Exam, overrides?: Partial<ExamOverrides>, isRetry = false) => {
       setStagedExam({
         exam,
-        overrides: {
-          durationMinutes: overrides?.durationMinutes ?? exam.durationMinutes,
-          negativeMark: overrides?.negativeMark ?? exam.negativeMark,
-          ...(overrides?.optionLabelStyle
-            ? { optionLabelStyle: overrides.optionLabelStyle }
-            : {}),
-        },
+        overrides: resolveOverrides(exam, overrides),
         isRetryAttempt: isRetry,
       });
     },
@@ -263,10 +265,10 @@ export function App() {
     setStagedExam(staged);
   }, []);
 
-  const handleSelectFocusExam = useCallback(
+  const handleSelectCAExam = useCallback(
     async (slug: string): Promise<ValidationIssue[]> => {
       setCustomExamSaveWarning(null);
-      const result = await loadFocusExam(slug);
+      const result = await loadCAExam(slug);
       if (result.ok) {
         stageLoadedExam(result.exam);
         return [];
@@ -308,11 +310,7 @@ export function App() {
   const startFreshAttempt = useCallback(
     (exam: Exam, overrides: ExamOverrides, isRetryAttempt?: boolean) => {
       const startedAt = Date.now();
-      const normalizedOverrides: ExamOverrides = {
-        durationMinutes: overrides.durationMinutes,
-        negativeMark: overrides.negativeMark,
-        optionLabelStyle: overrides.optionLabelStyle ?? 'auto',
-      };
+      const normalizedOverrides = resolveOverrides(exam, overrides);
       const attempt: ActiveAttempt = {
         attemptId: createUniqueId('attempt'),
         exam,
@@ -349,13 +347,13 @@ export function App() {
     [],
   );
 
-  const handleSelectAnswer = useCallback(
-    (questionId: number, optionIndex: number) => {
+  const handleUpdateAnswer = useCallback(
+    (questionId: number, answer: AnswerValue) => {
       updateActiveAttempt((current) => ({
         ...current,
         answers: {
           ...current.answers,
-          [questionId]: optionIndex,
+          [questionId]: answer,
         },
       }));
     },
@@ -388,19 +386,6 @@ export function App() {
           flaggedIds,
         };
       });
-    },
-    [updateActiveAttempt],
-  );
-
-  const handleChangeOptionLabelStyle = useCallback(
-    (style: OptionLabelStyle) => {
-      updateActiveAttempt((current) => ({
-        ...current,
-        overrides: {
-          ...current.overrides,
-          optionLabelStyle: style,
-        },
-      }));
     },
     [updateActiveAttempt],
   );
@@ -484,11 +469,10 @@ export function App() {
       setCustomExamSaveWarning(null);
       setStagedExam({
         exam: retryExam,
-        overrides: {
+        overrides: resolveOverrides(retryExam, {
           durationMinutes: retryExam.durationMinutes,
-          negativeMark: entry.overrides.negativeMark,
-          optionLabelStyle: entry.overrides.optionLabelStyle ?? 'auto',
-        },
+          passPercentage: entry.overrides.passPercentage,
+        }),
         isRetryAttempt: true,
       });
       void refreshHistory();
@@ -513,16 +497,13 @@ export function App() {
       <ExamView
         exam={isolatedAttemptExam}
         durationMinutes={activeAttempt.overrides.durationMinutes}
-        negativeMark={activeAttempt.overrides.negativeMark}
         endsAt={activeAttempt.endsAt}
         answers={activeAttempt.answers}
         flaggedIds={activeAttempt.flaggedIds}
-        optionLabelStyle={activeAttempt.overrides.optionLabelStyle ?? 'auto'}
         isRetryAttempt={activeAttempt.isRetryAttempt}
-        onSelectAnswer={handleSelectAnswer}
+        onUpdateAnswer={handleUpdateAnswer}
         onClearAnswer={handleClearAnswer}
         onToggleFlag={handleToggleFlag}
-        onChangeOptionLabelStyle={handleChangeOptionLabelStyle}
         onSubmit={handleManualSubmit}
         onExpire={handleTimerExpire}
         onDiscard={handleDiscardAttempt}
@@ -552,7 +533,7 @@ export function App() {
       customExamSaveWarning={customExamSaveWarning}
       onImportCustomExam={handleImportCustomExam}
       onDeleteCustomExam={handleDeleteCustomExam}
-      onSelectFocusExam={handleSelectFocusExam}
+      onSelectCAExam={handleSelectCAExam}
       historyEntries={historyEntries}
       historyAvailable={historyAvailable}
       historyLoading={historyLoading}

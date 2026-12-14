@@ -13,9 +13,11 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { getFocusExams } from '../data/focusExams';
+import { getCAExams } from '../data/caExams';
+import { formatMMSS } from '../domain/timer';
 import type {
   Exam,
+  ExamKeyStatus,
   ExamOverrides,
   HistoryEntry,
   SavedCustomExam,
@@ -27,12 +29,12 @@ import { ModalDialog } from '../components/ModalDialog';
 import { StartExamModal, type StagedExamState } from '../components/StartExamModal';
 import {
   formatAccuracy,
+  formatPercentage,
   formatScore,
   formatTimestamp,
   getSubjectCounts,
 } from '../utils/format';
 import { getSubjectBadgeClass } from '../utils/subjects';
-import { formatMMSS } from '../domain/timer';
 
 export type { StagedExamState };
 
@@ -45,7 +47,7 @@ export interface SetupViewProps {
   customExamSaveWarning?: string | null;
   onImportCustomExam: (exam: Exam) => Promise<void>;
   onDeleteCustomExam: (id: string) => Promise<void> | void;
-  onSelectFocusExam: (slug: string) => Promise<ValidationIssue[]>;
+  onSelectCAExam: (slug: string) => Promise<ValidationIssue[]>;
   historyEntries: HistoryEntry[];
   historyAvailable: boolean;
   historyLoading: boolean;
@@ -59,17 +61,42 @@ type HomeTab = 'exams' | 'history';
 
 interface ExamCardItem {
   key: string;
-  kind: 'focus' | 'custom';
+  kind: 'ca' | 'custom';
   title: string;
   subjects: string[];
   questionCount?: number;
+  totalMarks?: number;
   durationMinutes?: number;
-  passageCount?: number;
-  focusSlug?: string;
+  exhibitCount?: number;
+  keyStatus?: ExamKeyStatus;
+  caSlug?: string;
   customEntry?: SavedCustomExam;
 }
 
-const CANONICAL_FILTER_ORDER = ['Bangla', 'English', 'General Knowledge'];
+const CANONICAL_FILTER_ORDER = [
+  'Accounting',
+  'Business, Technology & Finance',
+  'Information Technology',
+  'Assurance',
+  'Law',
+  'Management Information',
+  'Principles of Taxation',
+];
+
+function countCustomExamExhibits(exam: Exam): number {
+  const topIds = new Set((exam.exhibits ?? []).map((ex) => ex.id));
+  let inlineCount = 0;
+  for (const question of exam.questions) {
+    if (question.kind === 'scenario' && question.exhibits) {
+      for (const exhibit of question.exhibits) {
+        if (!topIds.has(exhibit.id)) {
+          inlineCount += 1;
+        }
+      }
+    }
+  }
+  return topIds.size + inlineCount;
+}
 
 export function SetupView({
   stagedExam,
@@ -80,7 +107,7 @@ export function SetupView({
   customExamSaveWarning,
   onImportCustomExam,
   onDeleteCustomExam,
-  onSelectFocusExam,
+  onSelectCAExam,
   historyEntries,
   historyAvailable,
   historyLoading,
@@ -89,7 +116,7 @@ export function SetupView({
   onDeleteHistory,
   onClearHistory,
 }: SetupViewProps) {
-  const focusExams = useMemo(() => getFocusExams(), []);
+  const caExams = useMemo(() => getCAExams(), []);
 
   const [activeTab, setActiveTab] = useState<HomeTab>('exams');
   const [subjectFilter, setSubjectFilter] = useState<string>('All');
@@ -109,24 +136,28 @@ export function SetupView({
       title: entry.exam.examTitle,
       subjects: getSubjectCounts(entry.exam.questions).map((s) => s.subject),
       questionCount: entry.exam.questions.length,
+      totalMarks: entry.exam.questions.reduce((sum, q) => sum + q.marks, 0),
       durationMinutes: entry.exam.durationMinutes,
-      passageCount: entry.exam.passages?.length ?? 0,
+      exhibitCount: countCustomExamExhibits(entry.exam),
+      keyStatus: entry.exam.keyStatus,
       customEntry: entry,
     }));
 
-    const focusCards: ExamCardItem[] = focusExams.map((meta) => ({
-      key: `focus:${meta.slug}`,
-      kind: 'focus',
+    const caCards: ExamCardItem[] = caExams.map((meta) => ({
+      key: `ca:${meta.slug}`,
+      kind: 'ca',
       title: meta.label,
       subjects: meta.subjects.length > 0 ? meta.subjects : [meta.subjectGroup],
       questionCount: meta.questionCount,
+      totalMarks: meta.totalMarks,
       durationMinutes: meta.durationMinutes,
-      passageCount: meta.passageCount,
-      focusSlug: meta.slug,
+      exhibitCount: meta.exhibitCount,
+      keyStatus: meta.keyStatus,
+      caSlug: meta.slug,
     }));
 
-    return [...customCards, ...focusCards];
-  }, [customExams, focusExams]);
+    return [...customCards, ...caCards];
+  }, [customExams, caExams]);
 
   const filterPills = useMemo(() => {
     const discoveredSubjects = new Set<string>(CANONICAL_FILTER_ORDER);
@@ -179,14 +210,12 @@ export function SetupView({
 
   function stageExam(exam: Exam, overrides?: Partial<ExamOverrides>, isRetry = false) {
     setValidationIssues([]);
+    const passPercentage = overrides?.passPercentage ?? exam.passPercentage;
     onStageExam({
       exam,
       overrides: {
         durationMinutes: overrides?.durationMinutes ?? exam.durationMinutes,
-        negativeMark: overrides?.negativeMark ?? exam.negativeMark,
-        ...(overrides?.optionLabelStyle
-          ? { optionLabelStyle: overrides.optionLabelStyle }
-          : {}),
+        ...(passPercentage !== undefined ? { passPercentage } : {}),
       },
       isRetryAttempt: isRetry,
     });
@@ -198,11 +227,11 @@ export function SetupView({
       return;
     }
 
-    if (card.kind === 'focus' && card.focusSlug) {
-      setLoadingSlug(card.focusSlug);
+    if (card.kind === 'ca' && card.caSlug) {
+      setLoadingSlug(card.caSlug);
       setValidationIssues([]);
       try {
-        const issues = await onSelectFocusExam(card.focusSlug);
+        const issues = await onSelectCAExam(card.caSlug);
         if (issues.length > 0) {
           setValidationIssues(issues);
         }
@@ -228,7 +257,7 @@ export function SetupView({
               <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                 Exam Engine
               </h1>
-              <p className="text-xs text-slate-500">DU B-Unit MCQ Practice</p>
+              <p className="text-xs text-slate-500">ICAB Certificate Level Practice</p>
             </div>
 
             <nav aria-label="Main sections">
@@ -296,7 +325,7 @@ export function SetupView({
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        {/* Validation Error Alert (e.g., if lazy-loading a Focus Exam fails) */}
+        {/* Validation Error Alert (e.g., if lazy-loading a CA Sample Paper fails) */}
         {validationIssues.length > 0 && (
           <section
             role="alert"
@@ -347,7 +376,7 @@ export function SetupView({
                   Exams
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Choose a Focus DU B-Unit paper or one of your added Custom Exams to begin an Attempt.
+                  Choose an ICAB Certificate Level sample paper or one of your added Custom Exams to begin an Attempt.
                 </p>
               </div>
               {customExamsLoading && (
@@ -403,8 +432,7 @@ export function SetupView({
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {visibleExamCards.map((card) => {
-                  const isLoading =
-                    card.kind === 'focus' && loadingSlug === card.focusSlug;
+                  const isLoading = card.kind === 'ca' && loadingSlug === card.caSlug;
                   return (
                     <div
                       key={card.key}
@@ -447,6 +475,11 @@ export function SetupView({
                                 Custom
                               </span>
                             )}
+                            {card.keyStatus === 'unofficial-ai' && (
+                              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                                Unofficial AI Key
+                              </span>
+                            )}
                           </div>
 
                           <h3 className="text-base font-semibold leading-snug text-slate-900 group-hover:text-indigo-800">
@@ -464,13 +497,16 @@ export function SetupView({
                                 {card.questionCount === 1 ? 'Question' : 'Questions'}
                               </span>
                             )}
+                            {card.totalMarks !== undefined && (
+                              <span>· {formatScore(card.totalMarks)} marks</span>
+                            )}
                             {card.durationMinutes !== undefined && (
                               <span>· {card.durationMinutes} min</span>
                             )}
-                            {card.passageCount !== undefined && card.passageCount > 0 && (
+                            {card.exhibitCount !== undefined && card.exhibitCount > 0 && (
                               <span>
-                                · {card.passageCount}{' '}
-                                {card.passageCount === 1 ? 'Passage' : 'Passages'}
+                                · {card.exhibitCount}{' '}
+                                {card.exhibitCount === 1 ? 'Exhibit' : 'Exhibits'}
                               </span>
                             )}
                           </div>
@@ -565,6 +601,17 @@ export function SetupView({
                         <h3 className="text-sm font-semibold text-slate-900 sm:text-base">
                           {entry.exam.examTitle}
                         </h3>
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                            entry.result.passed
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              : 'border-rose-200 bg-rose-50 text-rose-800'
+                          }`}
+                        >
+                          {entry.result.passed
+                            ? `Passed (≥${formatScore(entry.result.passPercentage)}%)`
+                            : `Failed (<${formatScore(entry.result.passPercentage)}%)`}
+                        </span>
                         {entry.isRetryAttempt && (
                           <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                             Retry
@@ -574,7 +621,9 @@ export function SetupView({
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 tabular-nums">
                         <span>{formatTimestamp(entry.submittedAt)}</span>
                         <span className="font-semibold text-slate-900">
-                          Net Score: {formatScore(entry.result.netScore)} / {entry.result.total}
+                          Score: {formatScore(entry.result.earnedMarks)} /{' '}
+                          {formatScore(entry.result.totalMarks)} (
+                          {formatPercentage(entry.result.percentage)})
                         </span>
                         <span>Accuracy: {formatAccuracy(entry.result.accuracy)}</span>
                         <span className="inline-flex items-center gap-1">
