@@ -1,97 +1,224 @@
 import { describe, expect, it } from 'vitest';
-import { TEST_DU_EXAM } from '../test/fixtures';
+import { parseExamJson, stripAnswerSecrets, validateExamData } from '../domain/parser';
+import { scoreAttempt } from '../domain/scoring';
+import type { ProFormaRow } from '../domain/types';
+import { TEST_CA_EXAM } from '../test/fixtures';
+import { CA_EXAMS, createCAExamRegistry, getCAExams, loadCAExam } from './caExams';
 import { EXTRACTION_PROMPT } from './extractionPrompt';
-import { createFocusExamRegistry, getFocusExams, loadFocusExam } from './focusExams';
+
+const FORBIDDEN_ATTEMPT_KEYS = new Set([
+  'correctIndex',
+  'correctIndices',
+  'correctValue',
+  'tolerance',
+  'explanation',
+]);
+
+function findLeakedSecretPaths(value: unknown, path = 'root'): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item, idx) => findLeakedSecretPaths(item, `${path}[${idx}]`));
+  }
+  if (value !== null && typeof value === 'object') {
+    const leaks: string[] = [];
+    for (const [key, child] of Object.entries(value)) {
+      const childPath = `${path}.${key}`;
+      if (FORBIDDEN_ATTEMPT_KEYS.has(key)) {
+        leaks.push(childPath);
+      }
+      leaks.push(...findLeakedSecretPaths(child, childPath));
+    }
+    return leaks;
+  }
+  return [];
+}
+
+function isInteractiveProFormaRow(
+  row: ProFormaRow,
+): row is Exclude<ProFormaRow, { kind: 'section-header' } | { kind: 'note' }> {
+  return row.kind !== 'section-header' && row.kind !== 'note';
+}
 
 describe('EXTRACTION_PROMPT', () => {
-  it('documents the canonical schema, ADR-0003 markup, Unicode rule, and answer verification', () => {
+  it('documents the CA Exam Engine schema, all 6 question kinds, strict numbers, and inline markup', () => {
     expect(EXTRACTION_PROMPT).toContain('examTitle');
     expect(EXTRACTION_PROMPT).toContain('durationMinutes');
-    expect(EXTRACTION_PROMPT).toContain('negativeMark');
-    expect(EXTRACTION_PROMPT).toContain('passages');
-    expect(EXTRACTION_PROMPT).toContain('passageId');
+    expect(EXTRACTION_PROMPT).toContain('passPercentage');
+    expect(EXTRACTION_PROMPT).toContain('keyStatus');
+    expect(EXTRACTION_PROMPT).toContain('exhibits');
+    expect(EXTRACTION_PROMPT).toContain('proForma');
+    expect(EXTRACTION_PROMPT).toContain('single-choice');
+    expect(EXTRACTION_PROMPT).toContain('multiple-response');
+    expect(EXTRACTION_PROMPT).toContain('multi-part');
+    expect(EXTRACTION_PROMPT).toContain('select-blank');
+    expect(EXTRACTION_PROMPT).toContain('numeric');
+    expect(EXTRACTION_PROMPT).toContain('scenario');
+    expect(EXTRACTION_PROMPT).toContain('correctIndices');
+    expect(EXTRACTION_PROMPT).toContain('correctValue');
     expect(EXTRACTION_PROMPT).toContain('__underline__');
     expect(EXTRACTION_PROMPT).toContain('**bold**');
     expect(EXTRACTION_PROMPT).toContain('*italic*');
-    expect(EXTRACTION_PROMPT).toMatch(/unicode/i);
-    expect(EXTRACTION_PROMPT).toMatch(/bijoy/i);
-    expect(EXTRACTION_PROMPT).toContain('correctIndex');
+
+    expect(EXTRACTION_PROMPT).not.toContain('negativeMark');
+    expect(EXTRACTION_PROMPT).not.toContain('passageId');
   });
 });
 
-describe('Focus Exam Registry', () => {
-  it('exposes enriched metadata for all 7 built-in Focus Exams matching their JSON payloads', async () => {
-    const exams = getFocusExams();
-    expect(exams).toHaveLength(7);
+describe('CA Exam Registry & Sample Papers', () => {
+  it('exposes all 3 ICAB Certificate Level sample papers via CA_EXAMS and getCAExams()', () => {
+    const exams = getCAExams();
+    expect(exams).toBe(CA_EXAMS);
+    expect(exams.map((e) => e.slug)).toEqual([
+      'icab-accounting-sample',
+      'icab-business-and-finance-sample',
+      'icab-information-technology-sample',
+    ]);
+  });
+
+  it('loads, validates, sums to 100 marks, and isolates secrets for every ICAB sample paper', async () => {
+    const exams = getCAExams();
+    expect(exams).toHaveLength(3);
 
     for (const meta of exams) {
-      const loaded = await loadFocusExam(meta.slug);
-      expect(loaded.ok).toBe(true);
+      const loaded = await loadCAExam(meta.slug);
+      expect(loaded.ok, `${meta.slug} failed loadCAExam`).toBe(true);
       if (!loaded.ok) continue;
 
-      expect(meta.label).toBe(loaded.exam.examTitle);
-      expect(meta.questionCount).toBe(loaded.exam.questions.length);
-      expect(meta.durationMinutes).toBe(loaded.exam.durationMinutes);
-      expect(meta.passageCount).toBe(loaded.exam.passages?.length ?? 0);
+      const revalidated = validateExamData(loaded.exam);
+      expect(revalidated.ok).toBe(true);
+
+      const reparsed = parseExamJson(JSON.stringify(loaded.exam));
+      expect(reparsed.ok).toBe(true);
+
+      const { exam } = loaded;
+      const totalMarks = exam.questions.reduce((sum, q) => sum + q.marks, 0);
+      expect(totalMarks).toBe(100);
+      expect(exam.keyStatus).toBe('unofficial-ai');
+      expect(exam.passPercentage).toBe(50);
+
+      expect(meta.questionCount).toBe(exam.questions.length);
+      expect(meta.totalMarks).toBe(100);
+      expect(meta.durationMinutes).toBe(exam.durationMinutes);
+      expect(meta.keyStatus).toBe(exam.keyStatus);
+
+      const emptyScore = scoreAttempt(exam, {});
+      expect(emptyScore.totalMarks).toBe(100);
+
+      const attemptExam = stripAnswerSecrets(exam);
+      expect(findLeakedSecretPaths(attemptExam)).toEqual([]);
+
+      // Ensure multiple-response questions expose requiredSelections after stripping
+      exam.questions.forEach((q, idx) => {
+        const attemptQ = attemptExam.questions[idx];
+        if (q.kind === 'multiple-response' && attemptQ.kind === 'multiple-response') {
+          expect(attemptQ.requiredSelections).toBe(q.correctIndices.length);
+        }
+      });
     }
   });
 
-  it('sorts by subject group, falls back cleanly for unknown slugs, and lazy-loads validated Exams', async () => {
-    const validRaw = JSON.stringify(TEST_DU_EXAM);
-    const registry = createFocusExamRegistry({
-      './exams/gk-paper-final-2.json': async () => validRaw,
-      './exams/english-subject-final.json': async () => validRaw,
-      './exams/bangla-paper-final-2.json': async () => validRaw,
-      './exams/english-paper-final-1.json': async () => validRaw,
-      './exams/bangla-paper-final-1.json': async () => validRaw,
-      './exams/gk-paper-final-1.json': async () => validRaw,
-      './exams/english-paper-final-2.json': async () => '{ invalid json',
-      './exams/custom-slug-test.json': async () => validRaw,
+  it('verifies ICAB Accounting Sample Paper structure (40m scenario Q1 + 24 × 2.5m Section B = 100)', async () => {
+    const loaded = await loadCAExam('icab-accounting-sample');
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const { exam } = loaded;
+    expect(exam.questions).toHaveLength(25);
+
+    const q1 = exam.questions[0];
+    expect(q1.id).toBe(1);
+    expect(q1.kind).toBe('scenario');
+    expect(q1.marks).toBe(40);
+    if (q1.kind === 'scenario') {
+      expect(q1.exhibits).toHaveLength(4);
+      const interactiveRows = q1.proForma.rows.filter(isInteractiveProFormaRow);
+      expect(interactiveRows.length).toBeGreaterThan(0);
+      const rowMarksSum = interactiveRows.reduce((sum, row) => sum + (row.marks ?? 0), 0);
+      expect(rowMarksSum).toBe(40);
+    }
+
+    const sectionB = exam.questions.slice(1);
+    expect(sectionB).toHaveLength(24);
+    for (const q of sectionB) {
+      expect(q.marks).toBe(2.5);
+    }
+    expect(sectionB.reduce((sum, q) => sum + q.marks, 0)).toBe(60);
+  });
+
+  it('verifies ICAB Business & Finance Sample Paper has 50 questions × 2 marks = 100', async () => {
+    const loaded = await loadCAExam('icab-business-and-finance-sample');
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const { exam } = loaded;
+    expect(exam.questions).toHaveLength(50);
+    for (const q of exam.questions) {
+      expect(q.marks).toBe(2);
+    }
+    expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(100);
+  });
+
+  it('verifies ICAB Information Technology Sample Paper has 50 questions × 2 marks = 100', async () => {
+    const loaded = await loadCAExam('icab-information-technology-sample');
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const { exam } = loaded;
+    expect(exam.questions).toHaveLength(50);
+    for (const q of exam.questions) {
+      expect(q.marks).toBe(2);
+    }
+    expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(100);
+  });
+
+  it('sorts by CA subject order, falls back cleanly for unknown slugs, and handles errors', async () => {
+    const validRaw = JSON.stringify(TEST_CA_EXAM);
+    const registry = createCAExamRegistry({
+      './exams/tax-sample.json': async () => validRaw,
+      './exams/icab-information-technology-sample.json': async () => validRaw,
+      './exams/custom-ca-mock.json': async () => ({ default: TEST_CA_EXAM }),
+      './exams/icab-accounting-sample.json': async () => validRaw,
+      './exams/broken-json.json': async () => '{ invalid json',
+      './exams/law-sample.json': async () => validRaw,
+      './exams/icab-business-and-finance-sample.json': async () => validRaw,
     });
 
     expect(registry.exams.map((e) => e.slug)).toEqual([
-      'bangla-paper-final-1',
-      'bangla-paper-final-2',
-      'english-paper-final-1',
-      'english-paper-final-2',
-      'english-subject-final',
-      'gk-paper-final-1',
-      'gk-paper-final-2',
-      'custom-slug-test',
+      'icab-accounting-sample',
+      'icab-business-and-finance-sample',
+      'icab-information-technology-sample',
+      'law-sample',
+      'tax-sample',
+      'broken-json',
+      'custom-ca-mock',
     ]);
 
     expect(registry.exams[0]).toEqual({
-      slug: 'bangla-paper-final-1',
-      label: 'Focus Bangla Paper Final 01',
-      subjectGroup: 'Bangla',
-      subjects: ['Bangla'],
-      questionCount: 60,
-      durationMinutes: 45,
-      passageCount: 0,
+      slug: 'icab-accounting-sample',
+      label: 'ICAB Accounting Sample Paper',
+      subjectGroup: 'Accounting',
+      subjects: ['Accounting'],
+      questionCount: 25,
+      totalMarks: 100,
+      durationMinutes: 90,
+      exhibitCount: 4,
+      keyStatus: 'unofficial-ai',
     });
-    expect(registry.exams[5]).toEqual({
-      slug: 'gk-paper-final-1',
-      label: 'Focus GK Paper Final 01 (বাংলাদেশ বিষয়াবলি)',
-      subjectGroup: 'General Knowledge',
-      subjects: ['General Knowledge'],
-      questionCount: 100,
-      durationMinutes: 80,
-      passageCount: 0,
-    });
-    expect(registry.exams[7]).toEqual({
-      slug: 'custom-slug-test',
-      label: 'Custom Slug Test',
+
+    const customMeta = registry.exams.find((e) => e.slug === 'custom-ca-mock');
+    expect(customMeta).toEqual({
+      slug: 'custom-ca-mock',
+      label: 'Custom CA Mock',
       subjectGroup: 'Other',
       subjects: ['Other'],
     });
 
-    const loaded = await registry.loadFocusExam('bangla-paper-final-1');
-    expect(loaded.ok).toBe(true);
+    const loadedCustom = await registry.loadCAExam('custom-ca-mock');
+    expect(loadedCustom.ok).toBe(true);
 
-    const invalid = await registry.loadFocusExam('english-paper-final-2');
+    const invalid = await registry.loadCAExam('broken-json');
     expect(invalid.ok).toBe(false);
 
-    const missing = await registry.loadFocusExam('nonexistent-exam');
+    const missing = await registry.loadCAExam('nonexistent-exam');
     expect(missing.ok).toBe(false);
     if (!missing.ok) {
       expect(missing.issues[0].message).toMatch(/not found/i);
