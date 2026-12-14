@@ -1,19 +1,21 @@
 import { parseExamJson, validateExamData } from '../domain/parser';
 import type { ParseExamResult } from '../domain/types';
 
-export interface FocusExamMeta {
+export interface CAExamMeta {
   slug: string;
   label: string;
   subjectGroup: string;
   subjects: string[];
   questionCount?: number;
+  totalMarks?: number;
   durationMinutes?: number;
-  passageCount?: number;
+  exhibitCount?: number;
+  keyStatus?: 'official' | 'unofficial-ai';
 }
 
-export interface FocusExamRegistry {
-  exams: readonly FocusExamMeta[];
-  loadFocusExam: (slug: string) => Promise<ParseExamResult>;
+export interface CAExamRegistry {
+  exams: readonly CAExamMeta[];
+  loadCAExam: (slug: string) => Promise<ParseExamResult>;
 }
 
 interface StaticExamCatalogEntry {
@@ -21,73 +23,53 @@ interface StaticExamCatalogEntry {
   subjectGroup: string;
   subjects: string[];
   questionCount: number;
+  totalMarks: number;
   durationMinutes: number;
-  passageCount: number;
+  exhibitCount: number;
+  keyStatus: 'official' | 'unofficial-ai';
 }
 
-const KNOWN_FOCUS_CATALOG: Record<string, StaticExamCatalogEntry> = {
-  'bangla-paper-final-1': {
-    label: 'Focus Bangla Paper Final 01',
-    subjectGroup: 'Bangla',
-    subjects: ['Bangla'],
-    questionCount: 60,
-    durationMinutes: 45,
-    passageCount: 0,
+const KNOWN_CA_CATALOG: Record<string, StaticExamCatalogEntry> = {
+  'icab-accounting-sample': {
+    label: 'ICAB Accounting Sample Paper',
+    subjectGroup: 'Accounting',
+    subjects: ['Accounting'],
+    questionCount: 25,
+    totalMarks: 100,
+    durationMinutes: 90,
+    exhibitCount: 4,
+    keyStatus: 'unofficial-ai',
   },
-  'bangla-paper-final-2': {
-    label: 'Focus Bangla Paper Final 02',
-    subjectGroup: 'Bangla',
-    subjects: ['Bangla'],
-    questionCount: 60,
-    durationMinutes: 45,
-    passageCount: 0,
+  'icab-business-and-finance-sample': {
+    label: 'ICAB Business & Finance Sample Paper',
+    subjectGroup: 'Business, Technology & Finance',
+    subjects: ['Business, Technology & Finance'],
+    questionCount: 50,
+    totalMarks: 100,
+    durationMinutes: 90,
+    exhibitCount: 0,
+    keyStatus: 'unofficial-ai',
   },
-  'english-paper-final-1': {
-    label: 'Focus English Paper Final 01',
-    subjectGroup: 'English',
-    subjects: ['English'],
-    questionCount: 60,
-    durationMinutes: 45,
-    passageCount: 1,
-  },
-  'english-paper-final-2': {
-    label: 'Focus English Paper Final 02',
-    subjectGroup: 'English',
-    subjects: ['English'],
-    questionCount: 60,
-    durationMinutes: 45,
-    passageCount: 1,
-  },
-  'english-subject-final': {
-    label: 'Focus English Subject Final',
-    subjectGroup: 'English',
-    subjects: ['English'],
-    questionCount: 60,
-    durationMinutes: 45,
-    passageCount: 1,
-  },
-  'gk-paper-final-1': {
-    label: 'Focus GK Paper Final 01 (বাংলাদেশ বিষয়াবলি)',
-    subjectGroup: 'General Knowledge',
-    subjects: ['General Knowledge'],
-    questionCount: 100,
-    durationMinutes: 80,
-    passageCount: 0,
-  },
-  'gk-paper-final-2': {
-    label: 'Focus GK Paper Final 02 (আন্তর্জাতিক বিষয়াবলি)',
-    subjectGroup: 'General Knowledge',
-    subjects: ['General Knowledge'],
-    questionCount: 100,
-    durationMinutes: 80,
-    passageCount: 0,
+  'icab-information-technology-sample': {
+    label: 'ICAB Information Technology Sample Paper',
+    subjectGroup: 'Information Technology',
+    subjects: ['Information Technology'],
+    questionCount: 50,
+    totalMarks: 100,
+    durationMinutes: 90,
+    exhibitCount: 0,
+    keyStatus: 'unofficial-ai',
   },
 };
 
 const SUBJECT_ORDER: Record<string, number> = {
-  Bangla: 0,
-  English: 1,
-  'General Knowledge': 2,
+  Accounting: 0,
+  Assurance: 1,
+  'Business, Technology & Finance': 2,
+  'Information Technology': 3,
+  Law: 4,
+  'Management Information': 5,
+  'Principles of Taxation': 6,
 };
 
 function extractSlugFromPath(modulePath: string): string {
@@ -97,15 +79,19 @@ function extractSlugFromPath(modulePath: string): string {
 
 function inferSubjectGroup(slug: string): string {
   const lower = slug.toLowerCase();
-  if (lower.startsWith('bangla') || lower.includes('-bangla')) {
-    return 'Bangla';
+  if (lower.includes('accounting')) return 'Accounting';
+  if (lower.includes('assurance')) return 'Assurance';
+  if (lower.includes('business') || lower.includes('finance')) {
+    return 'Business, Technology & Finance';
   }
-  if (lower.startsWith('eng') || lower.includes('-eng')) {
-    return 'English';
+  if (lower.includes('information-technology') || lower.includes('it')) {
+    return 'Information Technology';
   }
-  if (lower.startsWith('gk') || lower.includes('general-knowledge')) {
-    return 'General Knowledge';
+  if (lower.includes('management-information') || lower.includes('mi')) {
+    return 'Management Information';
   }
+  if (lower.includes('tax')) return 'Principles of Taxation';
+  if (lower.includes('law')) return 'Law';
   return 'Other';
 }
 
@@ -115,15 +101,17 @@ function formatSlugLabel(slug: string): string {
     .filter(Boolean)
     .map((token) => {
       const lower = token.toLowerCase();
-      if (lower === 'gk') return 'GK';
-      if (lower === 'du') return 'DU';
-      if (lower === 'eng') return 'English';
+      if (lower === 'icab') return 'ICAB';
+      if (lower === 'icaew') return 'ICAEW';
+      if (lower === 'ca') return 'CA';
+      if (lower === 'it') return 'IT';
+      if (lower === 'bf') return 'B&F';
       return lower.charAt(0).toUpperCase() + lower.slice(1);
     })
     .join(' ');
 }
 
-function compareFocusExams(a: FocusExamMeta, b: FocusExamMeta): number {
+function compareCAExams(a: CAExamMeta, b: CAExamMeta): number {
   const rankA = SUBJECT_ORDER[a.subjectGroup] ?? 99;
   const rankB = SUBJECT_ORDER[b.subjectGroup] ?? 99;
   if (rankA !== rankB) return rankA - rankB;
@@ -133,18 +121,18 @@ function compareFocusExams(a: FocusExamMeta, b: FocusExamMeta): number {
   return a.slug.localeCompare(b.slug, undefined, { numeric: true });
 }
 
-export function createFocusExamRegistry(
+export function createCAExamRegistry(
   loaders: Record<string, () => Promise<unknown>>,
-): FocusExamRegistry {
+): CAExamRegistry {
   const loaderBySlug = new Map<string, () => Promise<unknown>>();
-  const metas: FocusExamMeta[] = [];
+  const metas: CAExamMeta[] = [];
 
   for (const [modulePath, loader] of Object.entries(loaders)) {
     const slug = extractSlugFromPath(modulePath);
     if (!slug || loaderBySlug.has(slug)) continue;
     loaderBySlug.set(slug, loader);
 
-    const known = KNOWN_FOCUS_CATALOG[slug];
+    const known = KNOWN_CA_CATALOG[slug];
     if (known) {
       metas.push({
         slug,
@@ -152,8 +140,10 @@ export function createFocusExamRegistry(
         subjectGroup: known.subjectGroup,
         subjects: known.subjects,
         questionCount: known.questionCount,
+        totalMarks: known.totalMarks,
         durationMinutes: known.durationMinutes,
-        passageCount: known.passageCount,
+        exhibitCount: known.exhibitCount,
+        keyStatus: known.keyStatus,
       });
     } else {
       const inferredGroup = inferSubjectGroup(slug);
@@ -166,9 +156,9 @@ export function createFocusExamRegistry(
     }
   }
 
-  metas.sort(compareFocusExams);
+  metas.sort(compareCAExams);
 
-  async function loadFocusExam(slug: string): Promise<ParseExamResult> {
+  async function loadCAExam(slug: string): Promise<ParseExamResult> {
     const loader = loaderBySlug.get(slug);
     if (!loader) {
       return {
@@ -176,7 +166,7 @@ export function createFocusExamRegistry(
         issues: [
           {
             path: 'root',
-            message: `Focus Exam "${slug}" was not found.`,
+            message: `CA Exam "${slug}" was not found.`,
           },
         ],
       };
@@ -192,7 +182,7 @@ export function createFocusExamRegistry(
         issues: [
           {
             path: 'root',
-            message: `Failed to load Focus Exam "${slug}": ${detail}`,
+            message: `Failed to load CA Exam "${slug}": ${detail}`,
           },
         ],
       };
@@ -220,7 +210,7 @@ export function createFocusExamRegistry(
 
   return {
     exams: metas,
-    loadFocusExam,
+    loadCAExam,
   };
 }
 
@@ -229,14 +219,14 @@ const discoveredExamLoaders = import.meta.glob('./exams/*.json', {
   import: 'default',
 });
 
-const defaultRegistry = createFocusExamRegistry(discoveredExamLoaders);
+const defaultRegistry = createCAExamRegistry(discoveredExamLoaders);
 
-export const FOCUS_EXAMS: readonly FocusExamMeta[] = defaultRegistry.exams;
+export const CA_EXAMS: readonly CAExamMeta[] = defaultRegistry.exams;
 
-export function getFocusExams(): readonly FocusExamMeta[] {
+export function getCAExams(): readonly CAExamMeta[] {
   return defaultRegistry.exams;
 }
 
-export async function loadFocusExam(slug: string): Promise<ParseExamResult> {
-  return defaultRegistry.loadFocusExam(slug);
+export async function loadCAExam(slug: string): Promise<ParseExamResult> {
+  return defaultRegistry.loadCAExam(slug);
 }
