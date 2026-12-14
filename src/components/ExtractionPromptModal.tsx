@@ -48,7 +48,7 @@ export function ExtractionPromptModal({ open, onClose }: ExtractionPromptModalPr
       open={open}
       onClose={onClose}
       title="Extraction Prompt"
-      description="Copy this prompt alongside a DU B-Unit coaching PDF into an LLM to generate a valid Exam JSON."
+      description="Copy this prompt alongside a CA Certificate Level (ICAB / ICAEW) exam PDF into an LLM to generate a valid Exam JSON."
       maxWidthClass="max-w-2xl"
       footer={
         <>

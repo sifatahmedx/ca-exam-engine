@@ -78,7 +78,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
       open={open}
       onClose={onClose}
       title="Add Exam"
-      description="Import a coaching Exam via .json file upload or raw JSON paste. Valid Exams are saved to your library."
+      description="Import a CA Certificate Level Exam via .json file upload or raw JSON paste. Valid Exams are saved to your library."
       maxWidthClass="max-w-xl"
       footer={
         <>
@@ -241,7 +241,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
               rows={8}
               value={rawJson}
               onChange={(e) => setRawJson(e.target.value)}
-              placeholder='{"examTitle": "...", "durationMinutes": 45, "negativeMark": 0.25, "questions": [...]}'
+              placeholder='{"examTitle": "ICAB Accounting Practice", "subject": "Accounting", "durationMinutes": 90, "passPercentage": 50, "questions": [...]}'
               className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
             />
             <p className="text-xs text-slate-500">
