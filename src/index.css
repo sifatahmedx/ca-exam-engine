@@ -28,7 +28,7 @@
     line-height: 1.75;
   }
 
-  /* Crisp, readable underline for DU B-Unit grammar/vocabulary cues */
+  /* Crisp, readable underline for inline emphasis cues */
   u {
     text-decoration-thickness: 2px;
     text-underline-offset: 0.24em;

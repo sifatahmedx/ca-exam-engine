@@ -59,7 +59,6 @@ describe('CA Exam Engine UI integration', () => {
     render(<App />);
 
     expect(screen.getByText('ICAB Certificate Level Practice')).toBeInTheDocument();
-    expect(screen.queryByText(/DU B-Unit/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Demo Exam/i)).not.toBeInTheDocument();
 
     const library = screen.getByRole('region', { name: /Exams Library/i });

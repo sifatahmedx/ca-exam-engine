@@ -12,5 +12,5 @@ An active Attempt persists an absolute wall-clock Deadline (`endsAt = startedAt 
 
 ## Consequences
 
-- Matches real timed DU B-Unit exam discipline and remains immune to browser `setInterval` throttling in background tabs.
+- Matches real timed ICAB CBT exam discipline and remains immune to browser `setInterval` throttling in background tabs.
 - Because reloads auto-resume straight into an active Attempt without an intermediate prompt, the Exam screen must provide a confirmed "Discard Attempt" action so accidental starts can be aborted without polluting History.
