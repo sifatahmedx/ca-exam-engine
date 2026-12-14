@@ -1,77 +1,129 @@
-# Exam Engine
+# CA Exam Engine
 
-A client-side timed MCQ practice environment tailored for Dhaka University B-Unit admission tests (Bangla, English, and General Knowledge).
+A client-side timed practice environment tailored for Chartered Accountancy (ICAB Certificate Level) examinations across Accounting, Business, Technology & Finance, Information Technology, and related subjects.
 
-## Language
+## Content & Structure
 
 **Exam**:
-An immutable set of Questions, optional Passages, and default timing and Negative Mark rules loaded for practice.
+An immutable set of Questions, optional Exhibits, timing rules, and a Pass Threshold loaded for practice.
 _Avoid_: Paper, mock test, quiz, exam JSON
 
 **Custom Exam**:
-An Exam imported by the student and persisted locally alongside the preloaded Focus Exams until explicitly deleted.
+An Exam imported by the candidate and persisted locally alongside the bundled CA Exams until explicitly deleted.
 _Avoid_: Uploaded exam, user paper
 
+**Subject**:
+The academic discipline assigned to an Exam or Question (such as Accounting, Business, Technology & Finance, or Information Technology), used for filtering and score breakdowns.
+_Avoid_: Topic, module, course
+
+**Section**:
+A structural grouping inside an Exam (such as Section A: Scenario or Section B: Short Questions) that organizes Questions and summarizes performance by part.
+_Avoid_: Unit, category, block
+
 **Question**:
-A single multiple-choice prompt belonging to one Subject, with two to five Options, one correct Option, and an optional Explanation.
-_Avoid_: Item, MCQ, problem
+A single assessable prompt carrying a Marks weight, optional Exhibits or Financial Tables, an optional post-submission rationale, and one of six interactive formats: Single-Choice, Multiple-Response, Multi-Part, Select-Blank, Numeric Entry, or Scenario.
+_Avoid_: Item, problem, task
+
+**Single-Choice**:
+A Question format where the candidate selects one Option from two to five choices.
+_Avoid_: Standard MCQ, radio question
+
+**Multiple-Response**:
+A Question format with two to six Options where the candidate selects a fixed required number of correct choices.
+_Avoid_: Multi-select, checkbox question
+
+**Multi-Part**:
+A Question composed of multiple independently graded Sub-parts sharing a single prompt and Marks budget.
+_Avoid_: Composite question, grouped item
+
+**Select-Blank**:
+A Question or Sub-part containing inline Blanks filled by selecting from per-blank Option dropdowns.
+_Avoid_: Cloze item, fill-in-the-blank
+
+**Numeric Entry**:
+A Question or Sub-part where the candidate types a plain number (with optional tolerance and unit labels) rather than choosing from Options.
+_Avoid_: Free-text number, calculation box
+
+**Scenario**:
+A long-form case Question pairing reference Exhibits with an interactive Pro-forma Statement whose lines are graded independently.
+_Avoid_: Case study, simulation, spreadsheet task
 
 **Option**:
-One selectable answer choice within a Question, labeled in Bangla (`ক–ঙ`) or Latin (`A–E`) letters.
-_Avoid_: Choice, answer choice, alternative
+One selectable answer choice within a Single-Choice, Multiple-Response, or Select-Blank prompt, labeled with Latin letters (`a–f`).
+_Avoid_: Choice, alternative, distractor
 
-**Passage**:
-A shared or standalone reading excerpt (such as an English comprehension text or Bangla stanza) referenced by one or more Questions.
-_Avoid_: Context, stimulus, comprehension block
+**Sub-part**:
+An individual Single-Choice, Select-Blank, or Numeric Entry item nested inside a Multi-Part Question.
+_Avoid_: Sub-question, child item
 
-**Subject**:
-The academic grouping attached to each Question (for example Bangla, English, or General Knowledge), used for filtering and score breakdowns.
-_Avoid_: Section, category, topic
+**Blank**:
+A named placeholder inside a Select-Blank prompt paired with its own Option list and single correct choice.
+_Avoid_: Gap, slot, token
 
-**Explanation**:
-Optional post-submission rationale clarifying why the correct Option is right.
-_Avoid_: Solution, hint, rationale
+**Exhibit**:
+A reference artifact—such as financial statements, background narrative, or additional information notes—displayed alongside one or more Questions.
+_Avoid_: Passage, stimulus, attachment
+
+**Financial Table**:
+A structured accounting schedule with explicit column headers and typed rows (headings, line items, subtotals, and totals) rendered with accounting indentation and ruling.
+_Avoid_: Markdown table, grid, HTML table
+
+**Pro-forma Statement**:
+An interactive financial statement template inside a Scenario Question containing read-only headers and independently graded numeric, subtotal, total, or dropdown rows.
+_Avoid_: Worksheet, spreadsheet, answer template
+
+## Attempt & Navigation
 
 **Attempt**:
-A single timed sitting of an Exam with its own active duration and Negative Mark overrides, Answers, Flags, Deadline, and final Net Score.
-_Avoid_: Session, run, active exam, test-taking
+A single timed sitting of an Exam with its own active duration and Pass Threshold overrides, Answers, Flags, Deadline, and final Score.
+_Avoid_: Session, run, active exam
 
 **Retry Attempt**:
-A focused Attempt derived from only the Wrong and Unanswered Questions of a completed Attempt, preloaded with a proportionally suggested duration editable before starting.
+A focused Attempt built from only the wrong, partially correct, and unanswered Questions of a completed Attempt, preloaded with a proportionally suggested duration editable before starting.
 _Avoid_: Practice drill, error retake
 
 **Answer**:
-The Option currently selected by the student for a Question during an Attempt, which may be cleared back to Unanswered before submission.
-_Avoid_: Response, pick, selection
+The candidate's current selection, chosen Blanks, numeric value, or Pro-forma Statement entries for a Question during an Attempt, which may be cleared before submission.
+_Avoid_: Response, submission, input
 
 **Flag**:
-A reversible review marker placed on a Question during an Attempt so the student can revisit it before submitting.
+A reversible review marker placed on a Question during an Attempt so the candidate can revisit it before submitting.
 _Avoid_: Bookmark, pin, mark for review
 
 **Deadline**:
 The wall-clock instant at which an active Attempt expires and is automatically submitted.
 _Avoid_: Remaining time, countdown, timer budget
 
-**Negative Mark**:
-The score penalty deducted for each Wrong Answer (default `0.25`; `0` disables penalties).
-_Avoid_: Penalty, deduction rate
-
-**Net Score**:
-The final numeric result of an Attempt: `Correct × 1 − Wrong × Negative Mark` (may be negative).
-_Avoid_: Total score, marks, grade
-
-**Accuracy**:
-The percentage of Attempted Questions answered correctly (`Correct / Attempted × 100`), undefined when zero Questions were Attempted.
-_Avoid_: Score percentage, hit rate
-
 **Answer Isolation**:
-The guarantee that correct Options and Explanations are never revealed to the student while an Attempt is in progress.
+The guarantee that correct answers, tolerances, and post-submission rationales are stripped before an Attempt begins and never revealed while it is in progress.
 _Avoid_: Anti-cheat, answer hiding
 
+## Scoring & Review
+
+**Marks**:
+The maximum credit assigned to a Question, Sub-part, Blank, or Pro-forma Statement line.
+_Avoid_: Points, weight
+
+**Partial Credit**:
+Pro-rata Marks awarded when a candidate answers some—but not all—Multiple-Response selections, Blanks, Sub-parts, or Pro-forma Statement lines correctly.
+_Avoid_: Split points, fractional credit
+
+**Score**:
+The total Marks earned across an Attempt together with the resulting percentage of total Marks.
+_Avoid_: Net score, grade, raw count
+
+**Pass Threshold**:
+The minimum Score percentage required to pass an Attempt (default `50%`).
+_Avoid_: Passing grade, cutoff, pass mark
+
+**Accuracy**:
+The percentage of Marks earned out of the maximum Marks of attempted Questions, undefined when zero Questions have been attempted.
+_Avoid_: Hit rate, score percentage
+
 **History Entry**:
-A completed Attempt preserved locally alongside its full Exam snapshot so the student can reopen its detailed review or launch a fresh Attempt from it.
+A completed Attempt preserved locally alongside its full Exam snapshot so the candidate can reopen its detailed review or launch a fresh Attempt from it.
 _Avoid_: Past result, log, archive record
 
 **Extraction Prompt**:
-The built-in instruction template a student copies into an LLM to convert coaching PDFs into a valid Exam.
+The built-in instruction template a candidate copies into a language model to convert CA or ICAB Certificate Level PDFs into a valid Custom Exam.
 _Avoid_: Converter prompt, PDF prompt
