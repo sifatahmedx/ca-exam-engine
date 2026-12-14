@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { HistoryEntry, SavedCustomExam } from '../domain/types';
+import { scoreAttempt } from '../domain/scoring';
+import type { AnswerValue, HistoryEntry, SavedCustomExam } from '../domain/types';
 import {
   clearCustomExams,
   deleteCustomExam,
@@ -14,15 +15,17 @@ function makeCustomExam(index: number, addedAt: number): SavedCustomExam {
     id: `custom-${index}`,
     addedAt,
     exam: {
-      examTitle: `Custom Exam #${index}`,
-      durationMinutes: 45,
-      negativeMark: 0.25,
+      examTitle: `Custom CA Exam #${index}`,
+      durationMinutes: 90,
+      passPercentage: 50,
       questions: [
         {
           id: 1,
-          subject: 'Bangla',
-          question: `প্রশ্ন ${index}`,
-          options: ['ক', 'খ', 'গ', 'ঘ'],
+          subject: 'Law',
+          kind: 'single-choice',
+          marks: 2,
+          question: `Question ${index}`,
+          options: ['A', 'B', 'C', 'D'],
           correctIndex: 0,
         },
       ],
@@ -31,43 +34,25 @@ function makeCustomExam(index: number, addedAt: number): SavedCustomExam {
 }
 
 function makeHistoryEntry(index: number, submittedAt: number): HistoryEntry {
+  const exam = makeCustomExam(index, submittedAt).exam;
+  const answers: Record<number, AnswerValue> = {
+    1: { kind: 'single-choice', selectedIndex: 0 },
+  };
   return {
     id: `hist-${index}`,
-    exam: makeCustomExam(index, submittedAt).exam,
-    answers: { 1: 0 },
+    exam,
+    answers,
     flaggedIds: [],
-    overrides: { durationMinutes: 45, negativeMark: 0.25 },
+    overrides: { durationMinutes: 90, passPercentage: 50 },
     startedAt: submittedAt - 60_000,
     submittedAt,
     timeTakenSeconds: 60,
     autoSubmittedReason: null,
-    result: {
-      correct: 1,
-      wrong: 0,
-      unanswered: 0,
-      attempted: 1,
-      total: 1,
-      negativeMarksDeducted: 0,
-      netScore: 1,
-      accuracy: 100,
-      bySubject: [
-        {
-          subject: 'Bangla',
-          correct: 1,
-          wrong: 0,
-          unanswered: 0,
-          attempted: 1,
-          total: 1,
-          negativeMarksDeducted: 0,
-          netScore: 1,
-          accuracy: 100,
-        },
-      ],
-    },
+    result: scoreAttempt(exam, answers),
   };
 }
 
-describe('customExamsDb IndexedDB persistence (ADR-0001 v2)', () => {
+describe('customExamsDb IndexedDB persistence (ADR-0001)', () => {
   const originalIndexedDB = globalThis.indexedDB;
 
   beforeEach(async () => {
@@ -110,11 +95,9 @@ describe('customExamsDb IndexedDB persistence (ADR-0001 v2)', () => {
       expect((await saveHistoryEntry(makeHistoryEntry(i, i * 1_000))).ok).toBe(true);
     }
 
-    // History capped at 15, Custom Exams uncapped (all 18 retained)
     expect((await listHistory()).entries).toHaveLength(15);
     expect((await listCustomExams()).exams).toHaveLength(18);
 
-    // Deleting a Custom Exam leaves History untouched
     await deleteCustomExam('custom-18');
     expect((await listCustomExams()).exams).toHaveLength(17);
     expect((await listHistory()).entries).toHaveLength(15);
