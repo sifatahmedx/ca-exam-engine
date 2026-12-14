@@ -1,142 +1,173 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_CA_EXAM } from '../test/fixtures';
 import {
   parseExamJson,
   stripAnswerSecrets,
   validateExamData,
 } from './parser';
 
-const validExamObject = {
-  examTitle: 'DU B-Unit Practice Test 1',
-  durationMinutes: 45,
-  negativeMark: 0.25,
-  passages: [
-    {
-      id: 'p1',
-      title: 'Reading Passage (Questions 1–2)',
-      text: 'Language shapes thought.\nIt also preserves culture.',
-    },
-  ],
-  questions: [
-    {
-      id: 1,
-      subject: 'English',
-      passageId: 'p1',
-      question: 'According to the passage, what does language shape?',
-      options: ['Thought', 'Weather', 'Geography', 'Currency'],
-      correctIndex: 0,
-      explanation: 'The first sentence states that language shapes thought.',
-    },
-    {
-      id: '2',
-      subject: 'Bangla',
-      passage: 'মোদের গরব, মোদের আশা',
-      question: 'চরণটির রচয়িতা কে?',
-      options: ['অতুলপ্রসাদ সেন', 'রবীন্দ্রনাথ ঠাকুর', 'কাজী নজরুল ইসলাম', 'জীবনানন্দ দাশ'],
-      correctIndex: 0,
-    },
-  ],
-};
-
-describe('parseExamJson', () => {
-  it('parses a valid Exam JSON string and coerces numeric string ids', () => {
-    const result = parseExamJson(JSON.stringify(validExamObject));
+describe('parseExamJson & validateExamData', () => {
+  it('parses a full CA Exam covering all 6 question kinds, exhibits, and tables', () => {
+    const result = parseExamJson(JSON.stringify(TEST_CA_EXAM));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
-    expect(result.exam.examTitle).toBe('DU B-Unit Practice Test 1');
-    expect(result.exam.durationMinutes).toBe(45);
-    expect(result.exam.negativeMark).toBe(0.25);
-    expect(result.exam.passages).toHaveLength(1);
-    expect(result.exam.questions).toHaveLength(2);
-    expect(result.exam.questions[1].id).toBe(2);
-    expect(result.exam.questions[1].explanation).toBeUndefined();
+    expect(result.exam.examTitle).toBe(TEST_CA_EXAM.examTitle);
+    expect(result.exam.passPercentage).toBe(50);
+    expect(result.exam.keyStatus).toBe('unofficial-ai');
+    expect(result.exam.exhibits).toHaveLength(1);
+    expect(result.exam.questions).toHaveLength(6);
   });
 
-  it('strips leading and trailing markdown code fences before parsing', () => {
-    const fenced = `\n\`\`\`json\n${JSON.stringify(validExamObject, null, 2)}\n\`\`\`\n`;
-    const result = parseExamJson(fenced);
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.exam.examTitle).toBe('DU B-Unit Practice Test 1');
-  });
-
-  it('strips plain markdown code fences without language tag', () => {
-    const fenced = `\`\`\`\n${JSON.stringify(validExamObject)}\n\`\`\``;
-    const result = parseExamJson(fenced);
-    expect(result.ok).toBe(true);
-  });
-
-  it('allows negativeMark of 0 and 2 to 5 options', () => {
-    const exam = {
-      examTitle: 'Zero Penalty Test',
-      durationMinutes: 10,
-      negativeMark: 0,
+  it('strips markdown code fences, coerces numeric string ids, and applies defaults', () => {
+    const raw = {
+      examTitle: 'Defaults Exam',
+      durationMinutes: 30,
       questions: [
         {
-          id: 1,
-          subject: 'General Knowledge',
-          question: 'True or False: Dhaka is the capital of Bangladesh.',
-          options: ['True', 'False'],
+          id: '10',
+          subject: 'Law',
+          kind: 'single-choice',
+          question: 'Pick one',
+          options: ['Yes', 'No'],
           correctIndex: 0,
         },
         {
-          id: 2,
-          subject: 'General Knowledge',
-          question: 'Pick E.',
-          options: ['A', 'B', 'C', 'D', 'E'],
-          correctIndex: 4,
+          id: 20,
+          subject: 'Assurance',
+          kind: 'multiple-response',
+          question: 'Pick two of six',
+          options: ['A', 'B', 'C', 'D', 'E', 'F'],
+          correctIndices: [1, 4],
         },
       ],
     };
-    const result = parseExamJson(JSON.stringify(exam));
+
+    const fenced = `\n\`\`\`json\n${JSON.stringify(raw)}\n\`\`\`\n`;
+    const result = parseExamJson(fenced);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.exam.negativeMark).toBe(0);
-    expect(result.exam.questions[1].correctIndex).toBe(4);
+
+    expect(result.exam.passPercentage).toBe(50);
+    expect(result.exam.keyStatus).toBeUndefined();
+    expect(result.exam.questions[0].id).toBe(10);
+    expect(result.exam.questions[0].marks).toBe(1);
+    expect(result.exam.questions[1].marks).toBe(1);
   });
 
-  it('returns a clear issue for malformed JSON syntax', () => {
-    const result = parseExamJson('{ "examTitle": "Broken" ');
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.issues).toHaveLength(1);
-    expect(result.issues[0].path).toBe('root');
-    expect(result.issues[0].message).toMatch(/invalid json/i);
-  });
-
-  it('collects ALL validation issues at once instead of stopping at the first', () => {
-    const broken = {
-      examTitle: '   ',
-      durationMinutes: 0,
-      negativeMark: -0.25,
-      passages: [
-        { id: '', text: '' },
-        { id: 'dup', text: 'First' },
-        { id: 'dup', text: 'Second' },
+  it('supports inline exhibits on scenario questions as well as exhibitIds references', () => {
+    const exam = {
+      examTitle: 'Inline & Multi-Exhibit Scenario',
+      durationMinutes: 90,
+      exhibits: [
+        { id: 'ex-1', title: 'Exhibit A', text: 'Shared note A' },
+        { id: 'ex-2', title: 'Exhibit B', text: 'Shared note B' },
       ],
       questions: [
         {
           id: 1,
-          subject: '',
-          question: '  ',
-          options: ['Only one'],
-          correctIndex: 3,
-          passageId: 'missing-passage',
-          explanation: 123,
+          subject: 'Accounting',
+          kind: 'scenario',
+          marks: 20,
+          question: 'Prepare cash flows.',
+          exhibits: [
+            { id: 'inline-1', title: 'SOFP', text: 'Statement of Financial Position' },
+          ],
+          exhibitIds: ['ex-1', 'ex-2'],
+          proForma: {
+            title: 'Statement of Cash Flows',
+            rows: [
+              { id: 'h1', kind: 'section-header', label: 'Operating' },
+              {
+                id: 'n1',
+                kind: 'dropdown-numeric',
+                label: 'Profit adjustment',
+                options: ['Add', 'Less'],
+                correctIndex: 0,
+                correctValue: 50000,
+              },
+            ],
+          },
         },
+      ],
+    };
+
+    const result = validateExamData(exam);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.exam.questions[0].kind).toBe('scenario');
+    if (result.exam.questions[0].kind === 'scenario') {
+      expect(result.exam.questions[0].exhibits).toHaveLength(1);
+      expect(result.exam.questions[0].exhibitIds).toEqual(['ex-1', 'ex-2']);
+    }
+  });
+
+  it('returns clear syntax issue for malformed JSON or empty input', () => {
+    const empty = parseExamJson('   ');
+    expect(empty.ok).toBe(false);
+    if (!empty.ok) expect(empty.issues[0].path).toBe('root');
+
+    const bad = parseExamJson('{ "examTitle": ');
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.issues[0].message).toMatch(/invalid json/i);
+  });
+
+  it('validates FinancialTable columns/values, SelectBlank placeholders, and collects all issues', () => {
+    const broken = {
+      examTitle: ' ',
+      durationMinutes: 0,
+      passPercentage: 150,
+      keyStatus: 'verified',
+      exhibits: [{ id: 'e1' }],
+      questions: [
         {
           id: 1,
-          subject: 'English',
-          question: 'Duplicate id and too many options',
-          options: ['1', '2', '3', '4', '5', '6'],
-          correctIndex: 1.5,
+          subject: 'Accounting',
+          kind: 'single-choice',
+          marks: 0,
+          question: 'Bad table and options',
+          tables: [
+            {
+              columns: ['OnlyOne'],
+              rows: [{ label: 'Row', values: ['1', '2'], kind: 'line' }],
+            },
+            {
+              columns: ['Item', '2020', '2019'],
+              rows: [{ label: 'Mismatch', values: ['100'], kind: 'subtotal' }],
+            },
+          ],
+          options: ['OnlyOne'],
+          correctIndex: 2,
+          exhibitId: 'missing-exhibit',
         },
         {
-          id: 'not-a-number',
-          subject: 'Bangla',
-          question: 'Empty option inside list',
-          options: ['Valid', '   '],
-          correctIndex: 0,
+          id: 2,
+          subject: 'Assurance',
+          kind: 'multiple-response',
+          question: 'Bad multi-response',
+          options: ['A', 'B', 'C'],
+          correctIndices: [1, 1],
+        },
+        {
+          id: 3,
+          subject: 'Law',
+          kind: 'select-blank',
+          question: 'Fill blanks',
+          template: 'The contract is {{b1}} and {{unknown}}.',
+          blanks: [
+            { id: 'b1', options: ['valid', 'void'], correctIndex: 0 },
+            { id: 'missing', options: ['x', 'y'], correctIndex: 5 },
+          ],
+        },
+        {
+          id: 4,
+          subject: 'Accounting',
+          kind: 'scenario',
+          question: 'Scenario without exhibits or interactive rows',
+          proForma: {
+            title: 'Empty ProForma',
+            rows: [{ id: 'sec', kind: 'section-header', label: 'Header only' }],
+          },
         },
       ],
     };
@@ -145,59 +176,161 @@ describe('parseExamJson', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
 
-    const paths = result.issues.map((issue) => issue.path);
+    const paths = result.issues.map((i) => i.path);
     expect(paths).toContain('examTitle');
     expect(paths).toContain('durationMinutes');
-    expect(paths).toContain('negativeMark');
-    expect(paths).toContain('passages[0].id');
-    expect(paths).toContain('passages[0].text');
-    expect(paths).toContain('passages[2].id');
-    expect(paths).toContain('questions[0].subject');
-    expect(paths).toContain('questions[0].question');
+    expect(paths).toContain('passPercentage');
+    expect(paths).toContain('keyStatus');
+    expect(paths).toContain('exhibits[0]');
+    expect(paths).toContain('questions[0].marks');
+    expect(paths).toContain('questions[0].tables[0].columns');
+    expect(paths).toContain('questions[0].tables[1].rows[0].values');
     expect(paths).toContain('questions[0].options');
     expect(paths).toContain('questions[0].correctIndex');
-    expect(paths).toContain('questions[0].passageId');
-    expect(paths).toContain('questions[0].explanation');
-    expect(paths).toContain('questions[1].id');
-    expect(paths).toContain('questions[1].options');
-    expect(paths).toContain('questions[1].correctIndex');
-    expect(paths).toContain('questions[2].id');
-    expect(paths).toContain('questions[2].options[1]');
-  });
-
-  it('rejects empty questions array', () => {
-    const result = validateExamData({
-      examTitle: 'Empty Exam',
-      durationMinutes: 30,
-      negativeMark: 0.25,
-      questions: [],
-    });
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.issues.some((i) => i.path === 'questions')).toBe(true);
+    expect(paths).toContain('questions[0].exhibitId');
+    expect(paths).toContain('questions[1].correctIndices[1]');
+    expect(paths).toContain('questions[2].template');
+    expect(paths).toContain('questions[2].blanks[1].id');
+    expect(paths).toContain('questions[2].blanks[1].correctIndex');
+    expect(paths).toContain('questions[3].proForma.rows');
+    expect(paths).toContain('questions[3].exhibits');
   });
 });
 
 describe('stripAnswerSecrets', () => {
-  it('removes correctIndex and explanation from every Question without mutating the source Exam', () => {
-    const parsed = validateExamData(validExamObject);
-    expect(parsed.ok).toBe(true);
-    if (!parsed.ok) return;
+  it('strips answer keys, tolerances, and explanations at every level without mutating source', () => {
+    const examWithDeepSecrets = {
+      ...TEST_CA_EXAM,
+      questions: [
+        ...TEST_CA_EXAM.questions,
+        {
+          id: 7,
+          subject: 'Accounting',
+          marks: 4,
+          kind: 'multi-part' as const,
+          question: 'Multi-part with select-blank and numeric',
+          explanation: 'Parent explanation',
+          parts: [
+            {
+              id: 'p1',
+              kind: 'select-blank' as const,
+              template: 'Choose {{b1}}',
+              blanks: [{ id: 'b1', options: ['Dr', 'Cr'], correctIndex: 0 }],
+              explanation: 'Part 1 explanation',
+            },
+            {
+              id: 'p2',
+              kind: 'numeric' as const,
+              correctValue: 500,
+              tolerance: 5,
+              explanation: 'Part 2 explanation',
+            },
+          ],
+        },
+        {
+          id: 8,
+          subject: 'Accounting',
+          marks: 4,
+          kind: 'scenario' as const,
+          question: 'Dropdown numeric scenario',
+          exhibits: [{ id: 'ex-inline', text: 'Details' }],
+          proForma: {
+            title: 'Extract',
+            rows: [
+              {
+                id: 'dn',
+                kind: 'dropdown-numeric' as const,
+                label: 'Movement',
+                options: ['Increase', 'Decrease'],
+                correctIndex: 1,
+                correctValue: -1000,
+                tolerance: 10,
+                explanation: 'Row secret',
+              },
+            ],
+          },
+        },
+      ],
+    };
 
-    const safeExam = stripAnswerSecrets(parsed.exam);
-    expect(safeExam.examTitle).toBe(parsed.exam.examTitle);
-    expect(safeExam.passages).toEqual(parsed.exam.passages);
-    expect(safeExam.questions).toHaveLength(2);
+    const safe = stripAnswerSecrets(examWithDeepSecrets);
+    expect(safe.questions).toHaveLength(8);
 
-    for (const q of safeExam.questions) {
-      expect('correctIndex' in q).toBe(false);
-      expect('explanation' in q).toBe(false);
+    // Q1 scenario
+    const q1 = safe.questions[0];
+    expect('explanation' in q1).toBe(false);
+    if (q1.kind === 'scenario') {
+      for (const row of q1.proForma.rows) {
+        expect('correctValue' in row).toBe(false);
+        expect('correctIndex' in row).toBe(false);
+        expect('tolerance' in row).toBe(false);
+        expect('explanation' in row).toBe(false);
+      }
     }
 
-    // Source Exam must remain intact
-    expect(parsed.exam.questions[0].correctIndex).toBe(0);
-    expect(parsed.exam.questions[0].explanation).toBe(
-      'The first sentence states that language shapes thought.',
-    );
+    // Q2 single-choice
+    const q2 = safe.questions[1];
+    expect('correctIndex' in q2).toBe(false);
+    expect('explanation' in q2).toBe(false);
+
+    // Q3 multiple-response
+    const q3 = safe.questions[2];
+    expect('correctIndices' in q3).toBe(false);
+    expect('explanation' in q3).toBe(false);
+    if (q3.kind === 'multiple-response') {
+      expect(q3.requiredSelections).toBe(2);
+    }
+
+    // Q4 multi-part
+    const q4 = safe.questions[3];
+    if (q4.kind === 'multi-part') {
+      for (const part of q4.parts) {
+        expect('correctIndex' in part).toBe(false);
+        expect('correctValue' in part).toBe(false);
+        expect('tolerance' in part).toBe(false);
+        expect('explanation' in part).toBe(false);
+      }
+    }
+
+    // Q5 select-blank
+    const q5 = safe.questions[4];
+    if (q5.kind === 'select-blank') {
+      for (const blank of q5.blanks) {
+        expect('correctIndex' in blank).toBe(false);
+      }
+    }
+
+    // Q6 numeric
+    const q6 = safe.questions[5];
+    expect('correctValue' in q6).toBe(false);
+    expect('tolerance' in q6).toBe(false);
+
+    // Q7 multi-part select-blank + numeric
+    const q7 = safe.questions[6];
+    expect('explanation' in q7).toBe(false);
+    if (q7.kind === 'multi-part' && q7.parts[0].kind === 'select-blank') {
+      expect('correctIndex' in q7.parts[0].blanks[0]).toBe(false);
+      expect('explanation' in q7.parts[0]).toBe(false);
+    }
+
+    // Q8 dropdown-numeric
+    const q8 = safe.questions[7];
+    if (q8.kind === 'scenario') {
+      const row = q8.proForma.rows[0];
+      expect('correctIndex' in row).toBe(false);
+      expect('correctValue' in row).toBe(false);
+      expect('tolerance' in row).toBe(false);
+      expect('explanation' in row).toBe(false);
+    }
+
+    // Source Exam remains completely intact
+    const srcQ2 = TEST_CA_EXAM.questions[1];
+    if (srcQ2.kind === 'single-choice') {
+      expect(srcQ2.correctIndex).toBe(1);
+    }
+    const srcQ3 = TEST_CA_EXAM.questions[2];
+    if (srcQ3.kind === 'multiple-response') {
+      expect(srcQ3.correctIndices).toEqual([0, 2]);
+    }
   });
 });
