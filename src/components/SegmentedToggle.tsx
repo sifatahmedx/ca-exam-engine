@@ -264,7 +264,7 @@ export function SegmentedToggle<T extends string>({
         style={{
           transform: `translateX(${thumbProgress * 100}%) scale(${thumbScale})`,
         }}
-        className={`icab-glass-toggle-thumb pointer-events-none absolute z-0 rounded-full ${
+        className={`icab-glass-toggle-thumb pointer-events-none absolute z-[1] rounded-full ${
           isSmall
             ? 'inset-y-0.5 left-0.5 w-[calc(50%-2px)]'
             : 'inset-y-1 left-1 w-[calc(50%-4px)]'
