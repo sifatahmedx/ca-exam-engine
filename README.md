@@ -3,7 +3,7 @@
 CA Exam Engine is a timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across all seven subjects: **Accounting**, **Assurance**, **Business, Technology & Finance**, **Business Law**, **Information Technology**, **Management Information (MGT)**, and **Principles of Taxation** — backed by **Cloudflare Workers + D1 SQLite** for the shared live Leaderboard and added Custom Exams.
 
 **Live sites:**
-- **Cloudflare:** https://ca-exam-engine.ca-exam-engine.workers.dev/
+- **Cloudflare:** https://caexam.sifatahmed.workers.dev/
 - **GitHub Pages:** https://sifatahmedx.github.io/ca-exam-engine/
 
 ## Features
