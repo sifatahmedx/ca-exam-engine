@@ -4,7 +4,7 @@ status: accepted
 
 # Client-only split storage: localStorage for active Attempt, IndexedDB for History Entries and Custom Exams
 
-> **Amendment:** The Leaderboard and shared Custom Exams now live in Cloudflare D1 (see `docs/cloudflare-d1-backend.md`). The active Attempt and personal History Entries remain client-side as described below; IndexedDB now also acts as an offline cache of shared Custom Exams.
+> **Amendment:** The Leaderboard and shared Custom Exams now live in a hosted backend. The active Attempt and personal History Entries remain client-side as described below; IndexedDB now also acts as an offline cache of shared Custom Exams.
 
 This application runs with zero backend, database, or authentication. We store the active Attempt (`ca-exam-engine:active-attempt:v1`) and current Result view pointer (`ca-exam-engine:active-result:v1`) synchronously in `localStorage` for instant, flicker-free reload recovery, while storing up to 15 full-snapshot History Entries (`history` object store) and user-added Custom Exams (`custom_exams` object store) in IndexedDB (`ca-exam-engine-db` v1) so large CA Exams with Exhibits, Financial Tables, and Pro-forma Scenarios never threaten `localStorage`'s ~5 MB quota.
 

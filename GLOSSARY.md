@@ -1,4 +1,4 @@
-# CA Exam Engine
+﻿# CA Exam Engine
 
 A client-side timed practice environment tailored for Chartered Accountancy (ICAB Certificate Level) examinations across Accounting, Assurance, Business, Technology & Finance, Business Law, Information Technology, Management Information, and Principles of Taxation.
 
@@ -9,7 +9,7 @@ An immutable set of Questions, optional Exhibits, timing rules, and a Pass Thres
 _Avoid_: Paper, mock test, quiz, exam JSON
 
 **Custom Exam**:
-An Exam imported by a named contributor via **+ Add Exam**, tagged with `Added by <Name>`, and synced to Cloudflare D1 (`custom_exams`) alongside the bundled CA Exams (moderated only by the administrator in D1).
+An Exam imported by a named contributor via **+ Add Exam**, tagged with `Added by <Name>`, and shared with all users alongside the bundled CA Exams (moderated only by the administrator).
 _Avoid_: Uploaded exam, user paper
 
 **Subject**:
@@ -49,7 +49,7 @@ A long-form case Question pairing reference Exhibits with an interactive Pro-for
 _Avoid_: Case study, simulation, spreadsheet task
 
 **Option**:
-One selectable answer choice within a Single-Choice, Multiple-Response, or Select-Blank prompt, labeled with Latin letters (`a–f`).
+One selectable answer choice within a Single-Choice, Multiple-Response, or Select-Blank prompt, labeled with Latin letters (`aâ€“f`).
 _Avoid_: Choice, alternative, distractor
 
 **Sub-part**:
@@ -61,7 +61,7 @@ A named placeholder inside a Select-Blank prompt paired with its own Option list
 _Avoid_: Gap, slot, token
 
 **Exhibit**:
-A reference artifact—such as financial statements, background narrative, or additional information notes—displayed alongside one or more Questions.
+A reference artifactâ€”such as financial statements, background narrative, or additional information notesâ€”displayed alongside one or more Questions.
 _Avoid_: Passage, stimulus, attachment
 
 **Financial Table**:
@@ -105,7 +105,7 @@ The maximum credit assigned to a Question, Sub-part, Blank, or Pro-forma Stateme
 _Avoid_: Points, weight
 
 **Partial Credit**:
-Pro-rata Marks awarded when a candidate answers some—but not all—Multiple-Response selections, Blanks, Sub-parts, or Pro-forma Statement lines correctly.
+Pro-rata Marks awarded when a candidate answers someâ€”but not allâ€”Multiple-Response selections, Blanks, Sub-parts, or Pro-forma Statement lines correctly.
 _Avoid_: Split points, fractional credit
 
 **Score**:
@@ -125,9 +125,9 @@ A completed Attempt preserved locally alongside its full Exam snapshot so the ca
 _Avoid_: Past result, log, archive record
 
 **Leaderboard**:
-The 7-course live ranking view driven by Cloudflare D1 (`leaderboard_courses` + `leaderboard_entries`) that tracks each named candidate's best qualifying server-graded Attempt (**33%+** of total allocated Marks) per bundled ICAB course.
+The 7-course live ranking view hosted on Cloudflare that tracks each named candidate's best qualifying server-graded Attempt (**33%+** of total allocated Marks) per bundled ICAB course.
 _Avoid_: Global scoreboard, public spreadsheet
 
 **Extraction Prompt**:
-The built-in instruction template inside **Add Exam**—offered in two modes (**Question Paper Only** with AI-generated answers, and **Question Paper + Answer Sheet** for official keys)—that a candidate copies into Google Gemini to convert CA or ICAB Certificate Level PDFs into a valid Custom Exam.
+The built-in instruction template inside **Add Exam**â€”offered in two modes (**Question Paper Only** with AI-generated answers, and **Question Paper + Answer Sheet** for official keys)â€”that a candidate copies into Google Gemini to convert CA or ICAB Certificate Level PDFs into a valid Custom Exam.
 _Avoid_: Converter prompt, PDF prompt
