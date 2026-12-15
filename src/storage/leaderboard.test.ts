@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   LEADERBOARD_MIN_PERCENTAGE,
   OFFICIAL_LEADERBOARD_COURSES,
 } from '../config/leaderboard';
 import {
+  fetchLeaderboard,
   loadLocalLeaderboard,
   loadSavedStudentName,
   normalizeStudentName,
@@ -14,6 +15,10 @@ import {
 describe('Leaderboard storage & 33% qualification rules', () => {
   beforeEach(() => {
     window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('normalizes and persists student names across sessions', () => {
@@ -129,5 +134,153 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     });
     expect(customRes.status).toBe('ineligible');
     expect(loadLocalLeaderboard()['icab-accounting-sample']).toHaveLength(0);
+  });
+
+  it('fetches live leaderboard with cache-busting query and returns online rankings', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        courses: {
+          'icab-accounting-sample': [
+            {
+              courseSlug: 'icab-accounting-sample',
+              studentKey: 'nadia islam',
+              studentName: 'Nadia Islam',
+              earnedMarks: 82,
+              totalMarks: 100,
+              percentage: 82,
+              timeTakenSeconds: 1200,
+              submittedAt: 5000,
+            },
+          ],
+        },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await fetchLeaderboard('https://example.test/exec');
+    expect(result.mode).toBe('online');
+    expect(result.error).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(
+      /^https:\/\/example\.test\/exec\?_t=\d+$/,
+    );
+    expect(result.data['icab-accounting-sample']).toHaveLength(1);
+    expect(result.data['icab-accounting-sample'][0].studentName).toBe('Nadia Islam');
+  });
+
+  it('submits score online via text/plain POST and computes live rank & kept-better status', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          status: 'updated',
+          courses: {
+            'icab-accounting-sample': [
+              {
+                courseSlug: 'icab-accounting-sample',
+                studentKey: 'nadia islam',
+                studentName: 'Nadia Islam',
+                earnedMarks: 90,
+                totalMarks: 100,
+                percentage: 90,
+                timeTakenSeconds: 1000,
+                submittedAt: 1000,
+              },
+              {
+                courseSlug: 'icab-accounting-sample',
+                studentKey: 'sifat ahmed',
+                studentName: 'Sifat Ahmed',
+                earnedMarks: 75,
+                totalMarks: 100,
+                percentage: 75,
+                timeTakenSeconds: 1400,
+                submittedAt: 2000,
+              },
+            ],
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          status: 'kept-better',
+          courses: {
+            'icab-accounting-sample': [
+              {
+                courseSlug: 'icab-accounting-sample',
+                studentKey: 'nadia islam',
+                studentName: 'Nadia Islam',
+                earnedMarks: 90,
+                totalMarks: 100,
+                percentage: 90,
+                timeTakenSeconds: 1000,
+                submittedAt: 1000,
+              },
+              {
+                courseSlug: 'icab-accounting-sample',
+                studentKey: 'sifat ahmed',
+                studentName: 'Sifat Ahmed',
+                earnedMarks: 75,
+                totalMarks: 100,
+                percentage: 75,
+                timeTakenSeconds: 1400,
+                submittedAt: 2000,
+              },
+            ],
+          },
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const updated = await submitLeaderboardScore(
+      {
+        courseSlug: 'icab-accounting-sample',
+        studentName: 'Sifat Ahmed',
+        earnedMarks: 75,
+        totalMarks: 100,
+        percentage: 75,
+        timeTakenSeconds: 1400,
+        submittedAt: 2000,
+      },
+      'https://example.test/exec',
+    );
+    expect(updated.mode).toBe('online');
+    expect(updated.status).toBe('updated');
+    expect(updated.rank).toBe(2);
+    expect(updated.totalRanked).toBe(2);
+    expect(updated.message).toContain('Ranked #2 of 2');
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    });
+
+    const keptBetter = await submitLeaderboardScore(
+      {
+        courseSlug: 'icab-accounting-sample',
+        studentName: 'Sifat Ahmed',
+        earnedMarks: 60,
+        totalMarks: 100,
+        percentage: 60,
+        timeTakenSeconds: 1500,
+        submittedAt: 3000,
+      },
+      'https://example.test/exec',
+    );
+    expect(keptBetter.status).toBe('kept-better');
+    expect(keptBetter.rank).toBe(2);
+    expect(keptBetter.message).toContain('#2 of 2');
+  });
+
+  it('falls back cleanly to cached local leaderboard when network fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network down')));
+
+    const fetchRes = await fetchLeaderboard('https://example.test/exec');
+    expect(fetchRes.mode).toBe('local');
+    expect(fetchRes.error).toContain('temporarily unreachable');
   });
 });

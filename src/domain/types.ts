@@ -418,6 +418,8 @@ export interface LeaderboardSubmitOutcome {
     | 'error';
   mode: 'online' | 'local';
   message: string;
+  rank?: number;
+  totalRanked?: number;
 }
 
 export interface SavedCustomExam {

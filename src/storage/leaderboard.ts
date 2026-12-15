@@ -240,19 +240,36 @@ export function upsertLocalLeaderboardEntry(entry: LeaderboardEntry): {
   return { updated, data };
 }
 
+export function findStudentRank(
+  data: LeaderboardData,
+  courseSlug: string,
+  studentKey: string,
+): { rank?: number; totalRanked: number } {
+  const list = data[courseSlug] ?? [];
+  const idx = list.findIndex((item) => item.studentKey === studentKey);
+  return {
+    rank: idx >= 0 ? idx + 1 : undefined,
+    totalRanked: list.length,
+  };
+}
+
 export interface FetchLeaderboardResult {
   data: LeaderboardData;
   mode: 'online' | 'local';
   error?: string;
 }
 
-export async function fetchLeaderboard(): Promise<FetchLeaderboardResult> {
-  if (!LEADERBOARD_API_URL) {
+export async function fetchLeaderboard(
+  apiUrlOverride?: string,
+): Promise<FetchLeaderboardResult> {
+  const apiUrl = (apiUrlOverride ?? LEADERBOARD_API_URL).trim();
+  if (!apiUrl) {
     return { data: loadLocalLeaderboard(), mode: 'local' };
   }
 
   try {
-    const response = await fetch(LEADERBOARD_API_URL, {
+    const separator = apiUrl.includes('?') ? '&' : '?';
+    const response = await fetch(`${apiUrl}${separator}_t=${Date.now()}`, {
       method: 'GET',
       cache: 'no-store',
     });
@@ -266,8 +283,8 @@ export async function fetchLeaderboard(): Promise<FetchLeaderboardResult> {
   } catch (error) {
     const message =
       error instanceof Error
-        ? `Could not reach shared Google Sheet (${error.message}). Showing local scores.`
-        : 'Could not reach shared Google Sheet. Showing local scores.';
+        ? `Live leaderboard is temporarily unreachable (${error.message}). Showing cached scores on this device.`
+        : 'Live leaderboard is temporarily unreachable. Showing cached scores on this device.';
     return {
       data: loadLocalLeaderboard(),
       mode: 'local',
@@ -289,7 +306,9 @@ export interface SubmitLeaderboardScoreParams {
 
 export async function submitLeaderboardScore(
   params: SubmitLeaderboardScoreParams,
+  apiUrlOverride?: string,
 ): Promise<LeaderboardSubmitOutcome> {
+  const apiUrl = (apiUrlOverride ?? LEADERBOARD_API_URL).trim();
   const normalizedName = normalizeStudentName(params.studentName ?? '');
   if (
     params.isRetryAttempt ||
@@ -298,7 +317,7 @@ export async function submitLeaderboardScore(
   ) {
     return {
       status: 'ineligible',
-      mode: LEADERBOARD_API_URL ? 'online' : 'local',
+      mode: apiUrl ? 'online' : 'local',
       message: '',
     };
   }
@@ -311,7 +330,7 @@ export async function submitLeaderboardScore(
   if (params.percentage < LEADERBOARD_MIN_PERCENTAGE) {
     return {
       status: 'below-threshold',
-      mode: LEADERBOARD_API_URL ? 'online' : 'local',
+      mode: apiUrl ? 'online' : 'local',
       message: `Score at least ${LEADERBOARD_MIN_PERCENTAGE}% of total allocated marks to qualify for the ${courseTitle} Leaderboard.`,
     };
   }
@@ -328,19 +347,26 @@ export async function submitLeaderboardScore(
   };
 
   const localResult = upsertLocalLeaderboardEntry(entry);
+  const localRank = findStudentRank(
+    localResult.data,
+    entry.courseSlug,
+    entry.studentKey,
+  );
 
-  if (!LEADERBOARD_API_URL) {
+  if (!apiUrl) {
     return {
       status: 'local-only',
       mode: 'local',
+      rank: localRank.rank,
+      totalRanked: localRank.totalRanked,
       message: localResult.updated
-        ? `${courseTitle} Leaderboard updated locally for ${normalizedName} (33%+ qualified). Connect Google Sheets to rank online across all students.`
-        : `${courseTitle} score qualified (33%+), keeping your higher personal best locally.`,
+        ? `${courseTitle} Leaderboard updated locally for ${normalizedName}${localRank.rank ? ` (#${localRank.rank} of ${localRank.totalRanked})` : ''}.`
+        : `${courseTitle} score qualified (33%+); kept your higher personal best locally${localRank.rank ? ` (#${localRank.rank} of ${localRank.totalRanked})` : ''}.`,
     };
   }
 
   try {
-    const response = await fetch(LEADERBOARD_API_URL, {
+    const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         // text/plain avoids CORS preflight on Google Apps Script Web Apps
@@ -356,26 +382,41 @@ export async function submitLeaderboardScore(
       status?: string;
       courses?: unknown;
     };
+    const normalized = payload.courses
+      ? normalizeLeaderboardPayload(payload)
+      : localResult.data;
     if (payload.courses) {
-      saveLocalLeaderboard(normalizeLeaderboardPayload(payload));
+      saveLocalLeaderboard(normalized);
     }
+    const onlineRank = findStudentRank(
+      normalized,
+      entry.courseSlug,
+      entry.studentKey,
+    );
+
     if (payload.status === 'kept-better') {
       return {
         status: 'kept-better',
         mode: 'online',
-        message: `Your ${courseTitle} score qualified (33%+); kept your higher existing rank on the Leaderboard.`,
+        rank: onlineRank.rank,
+        totalRanked: onlineRank.totalRanked,
+        message: `Your ${courseTitle} score qualified (33%+); kept your higher personal best${onlineRank.rank ? ` (#${onlineRank.rank} of ${onlineRank.totalRanked})` : ' on the Leaderboard'}.`,
       };
     }
     return {
       status: 'updated',
       mode: 'online',
-      message: `${courseTitle} Leaderboard updated for ${normalizedName}!`,
+      rank: onlineRank.rank,
+      totalRanked: onlineRank.totalRanked,
+      message: `${courseTitle} Leaderboard updated for ${normalizedName}${onlineRank.rank ? ` — Ranked #${onlineRank.rank} of ${onlineRank.totalRanked}!` : '!'}`,
     };
   } catch {
     return {
       status: 'local-only',
       mode: 'local',
-      message: `${courseTitle} personal best saved on this device (shared Google Sheet sync unavailable right now).`,
+      rank: localRank.rank,
+      totalRanked: localRank.totalRanked,
+      message: `${courseTitle} personal best saved on this device (live sync unavailable right now).`,
     };
   }
 }

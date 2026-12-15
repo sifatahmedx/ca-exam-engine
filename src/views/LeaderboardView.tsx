@@ -53,6 +53,16 @@ function getRankBadgeClass(rank: number): string {
   }
 }
 
+const AUTO_REFRESH_INTERVAL_MS = 15_000;
+
+function formatSyncTime(ts: number): string {
+  return new Date(ts).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
 export function LeaderboardView({
   onBackToExams,
   onSelectCourseExam,
@@ -65,22 +75,54 @@ export function LeaderboardView({
   );
   const [loading, setLoading] = useState(true);
   const [syncError, setSyncError] = useState<string | undefined>(undefined);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
 
   const savedName = useMemo(() => loadSavedStudentName(), []);
   const savedStudentKey = savedName ? toStudentKey(savedName) : '';
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  const refresh = useCallback(async (options?: { silent?: boolean }) => {
+    const silent = options?.silent ?? false;
+    if (!silent) {
+      setLoading(true);
+    }
     const res = await fetchLeaderboard();
     setData(res.data);
     setMode(res.mode);
     setSyncError(res.error);
-    setLoading(false);
+    if (res.mode === 'online' && !res.error) {
+      setLastSyncedAt(Date.now());
+    }
+    if (!silent) {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!LEADERBOARD_API_URL) return;
+
+    const triggerVisibleSync = () => {
+      if (document.visibilityState === 'visible') {
+        void refresh({ silent: true });
+      }
+    };
+
+    const intervalId = window.setInterval(
+      triggerVisibleSync,
+      AUTO_REFRESH_INTERVAL_MS,
+    );
+    window.addEventListener('focus', triggerVisibleSync);
+    document.addEventListener('visibilitychange', triggerVisibleSync);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', triggerVisibleSync);
+      document.removeEventListener('visibilitychange', triggerVisibleSync);
+    };
   }, [refresh]);
 
   const visibleCourses = useMemo(() => {
@@ -114,8 +156,8 @@ export function LeaderboardView({
                 Course Leaderboards
               </h2>
               <p className="text-xs text-white/85">
-                7 separate ICAB course rankings · Auto-updates at {LEADERBOARD_MIN_PERCENTAGE}%+
-                of allocated marks
+                7 separate ICAB course rankings · Auto-updates live at{' '}
+                {LEADERBOARD_MIN_PERCENTAGE}%+ of allocated marks
               </p>
             </div>
           </div>
@@ -125,19 +167,19 @@ export function LeaderboardView({
               className="icab-glass-dark inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-white"
               title={
                 mode === 'online'
-                  ? 'Synced across all devices via Google Sheets'
-                  : 'Stored locally in this browser until Google Sheets is connected'
+                  ? 'Live shared rankings across all students · Auto-refreshes every 15s'
+                  : 'Showing locally cached scores on this device'
               }
             >
               {mode === 'online' ? (
                 <>
                   <Cloud className="h-3.5 w-3.5 text-emerald-200" aria-hidden="true" />
-                  Live · Google Sheets
+                  Live Rankings
                 </>
               ) : (
                 <>
                   <HardDrive className="h-3.5 w-3.5 text-sky-100" aria-hidden="true" />
-                  Device Ranking
+                  Local Cache
                 </>
               )}
             </span>
@@ -172,11 +214,18 @@ export function LeaderboardView({
               Ranks each student&apos;s best full attempt per course (faster time breaks
               ties). Partial Retry &amp; custom exams are excluded.
             </span>
-            <span className="rounded-full border border-white/80 bg-white/65 px-2.5 py-0.5 font-semibold text-[#004F81] tabular-nums">
-              {totalRankedStudents}{' '}
-              {totalRankedStudents === 1 ? 'ranked entry' : 'ranked entries'} across 7
-              courses
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {mode === 'online' && lastSyncedAt !== null && (
+                <span className="rounded-full border border-emerald-200/90 bg-emerald-50/75 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900 tabular-nums">
+                  Auto-syncs · Updated {formatSyncTime(lastSyncedAt)}
+                </span>
+              )}
+              <span className="rounded-full border border-white/80 bg-white/65 px-2.5 py-0.5 font-semibold text-[#004F81] tabular-nums">
+                {totalRankedStudents}{' '}
+                {totalRankedStudents === 1 ? 'ranked entry' : 'ranked entries'} across 7
+                courses
+              </span>
+            </div>
           </div>
 
           {syncError && (
@@ -186,30 +235,6 @@ export function LeaderboardView({
             >
               {syncError}
             </div>
-          )}
-
-          {mode === 'local' && !syncError && (
-            <details className="rounded-xl border border-white/80 bg-white/60 px-3.5 py-2 text-xs text-slate-700">
-              <summary className="cursor-pointer font-medium text-[#004F81] select-none">
-                Want to rank students across all devices with a free Google Sheet?
-              </summary>
-              <p className="mt-1.5 leading-relaxed text-slate-600">
-                Currently saving rankings on this browser with zero backend. To share
-                live rankings across every student&apos;s device without a database, deploy{' '}
-                <code className="rounded bg-white/80 px-1 py-0.5 font-mono text-[11px]">
-                  docs/apps-script/leaderboard.gs
-                </code>{' '}
-                in a free Google Sheet (see{' '}
-                <code className="rounded bg-white/80 px-1 py-0.5 font-mono text-[11px]">
-                  docs/leaderboard-google-sheets.md
-                </code>
-                ) and paste the Web App URL into{' '}
-                <code className="rounded bg-white/80 px-1 py-0.5 font-mono text-[11px]">
-                  src/config/leaderboard.ts
-                </code>
-                .
-              </p>
-            </details>
           )}
 
           {/* Frosted Course Focus Pills */}

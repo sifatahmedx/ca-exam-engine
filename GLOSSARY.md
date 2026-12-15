@@ -124,6 +124,10 @@ _Avoid_: Hit rate, score percentage
 A completed Attempt preserved locally alongside its full Exam snapshot so the candidate can reopen its detailed review or launch a fresh Attempt from it.
 _Avoid_: Past result, log, archive record
 
+**Leaderboard**:
+The 7-course live ranking view that tracks each named candidate's best qualifying full Attempt (**33%+** of total allocated Marks) per bundled ICAB course via sanitized JSON endpoints while keeping any backing spreadsheet strictly private to the owner.
+_Avoid_: Global scoreboard, public spreadsheet
+
 **Extraction Prompt**:
 The built-in instruction template inside **Add Exam**—offered in two modes (**Question Paper Only** with AI-generated answers, and **Question Paper + Answer Sheet** for official keys)—that a candidate copies into Google Gemini to convert CA or ICAB Certificate Level PDFs into a valid Custom Exam.
 _Avoid_: Converter prompt, PDF prompt

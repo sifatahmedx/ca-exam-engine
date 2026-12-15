@@ -1,13 +1,19 @@
 /**
- * Shared Course Leaderboard configuration (Google Sheets + Apps Script Web App).
+ * Shared Course Leaderboard configuration (Google Apps Script JSON endpoint).
  *
- * To connect your free shared online Google Sheet leaderboard across all students:
- * 1. Follow `docs/leaderboard-google-sheets.md` to deploy `docs/apps-script/leaderboard.gs`.
- * 2. Paste the deployed `https://script.google.com/macros/s/.../exec` Web App URL below
- *    (or set `VITE_LEADERBOARD_API_URL` at build time).
+ * The backing Google Sheet remains strictly private (Restricted — Owner only)
+ * so end users never see or access the spreadsheet itself; they only read and
+ * write sanitized course ranking JSON through this public Web App endpoint.
+ *
+ * Automated tests (`MODE === 'test'`) default to offline mode unless
+ * `VITE_LEADERBOARD_API_URL` is explicitly provided.
  */
+export const DEFAULT_LEADERBOARD_API_URL =
+  'https://script.google.com/macros/s/AKfycbzq9v3ev2GEquO4Ljw8ndUGe8MR4Z4gyNYLpQUB9ypH8s_mh2xdNiIG-40JGNBP3jRi/exec';
+
 export const LEADERBOARD_API_URL = (
-  import.meta.env.VITE_LEADERBOARD_API_URL ?? ''
+  import.meta.env.VITE_LEADERBOARD_API_URL ??
+  (import.meta.env.MODE === 'test' ? '' : DEFAULT_LEADERBOARD_API_URL)
 ).trim();
 
 /** Minimum percentage of total allocated marks required to appear on a course leaderboard. */
