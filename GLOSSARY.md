@@ -125,7 +125,7 @@ A completed Attempt preserved locally alongside its full Exam snapshot so the ca
 _Avoid_: Past result, log, archive record
 
 **Leaderboard**:
-The 7-course live ranking view driven by Cloudflare D1 (`leaderboard_courses` + `leaderboard_entries`) that tracks each named candidate's best qualifying server-graded Attempt (**33%+** of total allocated Marks) per bundled ICAB course via one-time attempt tokens while keeping answer keys and the database private to the owner.
+The 7-course live ranking view driven by Cloudflare D1 (`leaderboard_courses` + `leaderboard_entries`) that tracks each named candidate's best qualifying server-graded Attempt (**33%+** of total allocated Marks) per bundled ICAB course.
 _Avoid_: Global scoreboard, public spreadsheet
 
 **Extraction Prompt**:
