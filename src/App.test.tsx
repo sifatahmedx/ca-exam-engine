@@ -119,8 +119,24 @@ describe('CA Exam Engine UI integration', () => {
       'https://github.com/sifatahmedx',
     );
 
-    // Filter pills by CA subject
+    // Filter pills by CA subject (sorted alphabetically after All)
     const filters = screen.getByRole('group', { name: /Filter Exams by Subject/i });
+    const pillLabels = within(filters)
+      .getAllByRole('button')
+      .map((btn) =>
+        (btn.textContent ?? '').replace(/\s*\d+\s*$/, '').trim(),
+      );
+    expect(pillLabels).toEqual([
+      'All',
+      'Accounting',
+      'Assurance',
+      'Business, Technology & Finance',
+      'Information Technology',
+      'Law',
+      'Management Information',
+      'Principles of Taxation',
+    ]);
+
     await user.click(within(filters).getByRole('button', { name: /^Accounting/i }));
     expect(within(library).getByText('ICAB Accounting Sample Paper')).toBeInTheDocument();
     expect(
@@ -177,9 +193,15 @@ describe('CA Exam Engine UI integration', () => {
     expect(within(library).getByText('Added by Sifat Ahmed')).toBeInTheDocument();
 
     const filters = screen.getByRole('group', { name: /Filter Exams by Subject/i });
-    await user.click(within(filters).getByRole('button', { name: /^Custom/i }));
+    expect(
+      within(filters).queryByRole('button', { name: /^Custom/i }),
+    ).not.toBeInTheDocument();
+    await user.click(within(filters).getByRole('button', { name: /^Accounting/i }));
     expect(within(library).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
-    expect(within(library).queryByText('ICAB Accounting Sample Paper')).not.toBeInTheDocument();
+    expect(within(library).getByText('ICAB Accounting Sample Paper')).toBeInTheDocument();
+    expect(
+      within(library).queryByText('ICAB Information Technology Sample Paper'),
+    ).not.toBeInTheDocument();
 
     // Persisted across reload
     firstRender.unmount();

@@ -99,15 +99,6 @@ interface ExamCardItem {
   customEntry?: SavedCustomExam;
 }
 
-const CANONICAL_FILTER_ORDER = [
-  'Accounting',
-  'Business, Technology & Finance',
-  'Information Technology',
-  'Assurance',
-  'Law',
-  'Management Information',
-  'Principles of Taxation',
-];
 
 function countCustomExamExhibits(exam: Exam): number {
   const topIds = new Set((exam.exhibits ?? []).map((ex) => ex.id));
@@ -197,21 +188,16 @@ export function SetupView({
   }, [customExams, caExams]);
 
   const filterPills = useMemo(() => {
-    const discoveredSubjects = new Set<string>(CANONICAL_FILTER_ORDER);
+    const discoveredSubjects = new Set<string>();
     for (const card of allExamCards) {
       for (const subject of card.subjects) {
         discoveredSubjects.add(subject);
       }
     }
 
-    const orderedSubjects = Array.from(discoveredSubjects).sort((a, b) => {
-      const idxA = CANONICAL_FILTER_ORDER.indexOf(a);
-      const idxB = CANONICAL_FILTER_ORDER.indexOf(b);
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-      if (idxA !== -1) return -1;
-      if (idxB !== -1) return 1;
-      return a.localeCompare(b);
-    });
+    const orderedSubjects = Array.from(discoveredSubjects).sort((a, b) =>
+      a.localeCompare(b),
+    );
 
     const pills: Array<{ id: string; label: string; count: number }> = [
       { id: 'All', label: 'All', count: allExamCards.length },
@@ -226,12 +212,8 @@ export function SetupView({
       }
     }
 
-    if (customExams.length > 0) {
-      pills.push({ id: '__custom__', label: 'Custom', count: customExams.length });
-    }
-
     return pills;
-  }, [allExamCards, customExams.length]);
+  }, [allExamCards]);
 
   const effectiveFilter = filterPills.some((p) => p.id === subjectFilter)
     ? subjectFilter
@@ -239,9 +221,6 @@ export function SetupView({
 
   const visibleExamCards = useMemo(() => {
     if (effectiveFilter === 'All') return allExamCards;
-    if (effectiveFilter === '__custom__') {
-      return allExamCards.filter((card) => card.kind === 'custom');
-    }
     return allExamCards.filter((card) => card.subjects.includes(effectiveFilter));
   }, [allExamCards, effectiveFilter]);
 
