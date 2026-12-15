@@ -35,8 +35,6 @@ CA Exam Engine is a timed practice application tailored for Chartered Accountanc
 │   ├── adr/                             # Architecture Decision Records (0001–0005)
 │   ├── agents/                          # Repository workflow conventions
 │   ├── cloudflare-d1-backend.md         # Cloudflare D1 + Workers schema, routes & privacy guide
-│   ├── apps-script/leaderboard.gs       # Legacy Google Apps Script endpoint (archived reference)
-│   ├── leaderboard-google-sheets.md     # Legacy Google Sheets setup guide (archived reference)
 │   └── sample-answer-keys.md            # Answer keys & verification notes for bundled papers
 ├── GLOSSARY.md                          # Canonical domain vocabulary
 └── src/
