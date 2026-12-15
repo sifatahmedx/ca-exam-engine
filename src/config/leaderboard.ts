@@ -66,7 +66,7 @@ export const OFFICIAL_LEADERBOARD_COURSES: readonly OfficialLeaderboardCourse[] 
   {
     slug: 'icab-management-information-sample',
     courseName: 'Management Information',
-    shortLabel: 'Mgmt Info',
+    shortLabel: 'MGT',
     subject: 'Management Information',
     totalMarks: 100,
   },

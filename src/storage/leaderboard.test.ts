@@ -5,11 +5,13 @@ import {
 } from '../config/leaderboard';
 import {
   fetchLeaderboard,
+  isCodeName,
   loadLocalLeaderboard,
   loadSavedStudentName,
   normalizeStudentName,
   saveStudentName,
   submitLeaderboardScore,
+  toStudentKey,
 } from './leaderboard';
 
 describe('Leaderboard storage & 33% qualification rules', () => {
@@ -27,12 +29,88 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     expect(loadSavedStudentName()).toBe('Sifat Ahmed');
   });
 
-  it('initializes all 7 official ICAB courses cleanly', () => {
+  it('initializes all 7 official ICAB courses cleanly and uses MGT short label', () => {
     const data = loadLocalLeaderboard();
     expect(OFFICIAL_LEADERBOARD_COURSES).toHaveLength(7);
     for (const course of OFFICIAL_LEADERBOARD_COURSES) {
       expect(data[course.slug]).toEqual([]);
+      expect(course.shortLabel).not.toMatch(/mgmt/i);
     }
+    const mgt = OFFICIAL_LEADERBOARD_COURSES.find(
+      (c) => c.slug === 'icab-management-information-sample',
+    );
+    expect(mgt?.shortLabel).toBe('MGT');
+  });
+
+  it('merges syntax variants of regular human names while keeping code names separate', async () => {
+    const baseKey = toStudentKey('Sifat Ahmed');
+    expect(toStudentKey('sifat-ahmed')).toBe(baseKey);
+    expect(toStudentKey('Sifat_Ahmed')).toBe(baseKey);
+    expect(toStudentKey('Sifat. Ahmed')).toBe(baseKey);
+    expect(toStudentKey('SifatAhmed')).toBe(baseKey);
+    expect(toStudentKey('SIFAT  AHMED')).toBe(baseKey);
+
+    expect(isCodeName('Agent_007')).toBe(true);
+    expect(isCodeName('Agent-007')).toBe(true);
+    expect(isCodeName('@Gemini')).toBe(true);
+    expect(isCodeName('_gemini_')).toBe(true);
+    expect(isCodeName('x_x')).toBe(true);
+    expect(isCodeName('CA-01')).toBe(true);
+    expect(isCodeName('Sifat Ahmed')).toBe(false);
+
+    expect(toStudentKey('Agent_007')).not.toBe(toStudentKey('Agent-007'));
+    expect(toStudentKey('Agent-007')).not.toBe(toStudentKey('Agent007'));
+    expect(toStudentKey('@Gemini')).not.toBe(toStudentKey('Gemini'));
+    expect(toStudentKey('_gemini_')).not.toBe(toStudentKey('Gemini'));
+    expect(toStudentKey('x_x')).not.toBe(toStudentKey('x-x'));
+
+    await submitLeaderboardScore({
+      courseSlug: 'icab-management-information-sample',
+      studentName: 'Sifat Ahmed',
+      earnedMarks: 60,
+      totalMarks: 100,
+      percentage: 60,
+      timeTakenSeconds: 1800,
+      submittedAt: 1000,
+    });
+    const mergedRes = await submitLeaderboardScore({
+      courseSlug: 'icab-management-information-sample',
+      studentName: 'Sifat-Ahmed',
+      earnedMarks: 78,
+      totalMarks: 100,
+      percentage: 78,
+      timeTakenSeconds: 1400,
+      submittedAt: 2000,
+    });
+    expect(mergedRes.message).toContain('MGT Leaderboard updated');
+
+    await submitLeaderboardScore({
+      courseSlug: 'icab-management-information-sample',
+      studentName: 'Agent_007',
+      earnedMarks: 70,
+      totalMarks: 100,
+      percentage: 70,
+      timeTakenSeconds: 1200,
+      submittedAt: 3000,
+    });
+    await submitLeaderboardScore({
+      courseSlug: 'icab-management-information-sample',
+      studentName: 'Agent-007',
+      earnedMarks: 65,
+      totalMarks: 100,
+      percentage: 65,
+      timeTakenSeconds: 1100,
+      submittedAt: 4000,
+    });
+
+    const board = loadLocalLeaderboard()['icab-management-information-sample'];
+    expect(board).toHaveLength(3);
+    expect(board.map((e) => e.studentName)).toEqual([
+      'Sifat-Ahmed',
+      'Agent_007',
+      'Agent-007',
+    ]);
+    expect(board[0].percentage).toBe(78);
   });
 
   it('requires at least 33% of total marks to update the course leaderboard', async () => {

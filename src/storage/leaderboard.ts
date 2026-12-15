@@ -29,8 +29,42 @@ export function normalizeStudentName(raw: string): string {
   return raw.trim().replace(/\s+/g, ' ').slice(0, MAX_STUDENT_NAME_LENGTH);
 }
 
+function stripDiacritics(value: string): string {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+}
+
+/**
+ * Distinguishes stylized code names / handles (e.g. `Agent_007`, `@Gemini`, `_neo_`, `x_x`)
+ * from regular human names so code names keep distinct syntax while human name variants merge.
+ */
+export function isCodeName(raw: string): boolean {
+  const name = normalizeStudentName(raw);
+  if (!name) return false;
+  if (/\d/.test(name)) return true;
+
+  const asciiFolded = stripDiacritics(name);
+  if (/[^a-zA-Z\u0980-\u09FF\s.'\-_,]/.test(asciiFolded)) return true;
+  if (/^[_-]|[_-]$/.test(name)) return true;
+
+  const tokens = name.split(/[\s.'\-_,]+/).filter(Boolean);
+  if (tokens.length >= 2 && tokens.every((token) => token.length === 1)) {
+    return true;
+  }
+
+  return false;
+}
+
 export function toStudentKey(name: string): string {
-  return normalizeStudentName(name).toLowerCase();
+  const normalized = normalizeStudentName(name);
+  if (!normalized) return '';
+  if (isCodeName(normalized)) {
+    return `code:${normalized}`;
+  }
+
+  const collapsed = stripDiacritics(normalized)
+    .toLowerCase()
+    .replace(/[\s.'\-_,]+/g, '');
+  return collapsed ? `name:${collapsed}` : `code:${normalized}`;
 }
 
 export function loadSavedStudentName(): string {
@@ -116,10 +150,8 @@ function sanitizeLeaderboardEntry(raw: unknown): LeaderboardEntry | null {
       : '';
   if (!studentName) return null;
 
-  const studentKey =
-    typeof record.studentKey === 'string' && record.studentKey.trim().length > 0
-      ? record.studentKey.trim().toLowerCase()
-      : toStudentKey(studentName);
+  const studentKey = toStudentKey(studentName);
+  if (!studentKey) return null;
 
   const earnedMarks = Number(record.earnedMarks);
   const totalMarks = Number(record.totalMarks);
@@ -218,22 +250,31 @@ export function upsertLocalLeaderboardEntry(entry: LeaderboardEntry): {
     return { updated: false, data };
   }
 
-  const courseEntries = [...(data[entry.courseSlug] ?? [])];
+  const canonicalKey = toStudentKey(entry.studentName);
+  if (!canonicalKey) {
+    return { updated: false, data };
+  }
+  const normalizedEntry: LeaderboardEntry =
+    entry.studentKey === canonicalKey
+      ? entry
+      : { ...entry, studentKey: canonicalKey };
+
+  const courseEntries = [...(data[normalizedEntry.courseSlug] ?? [])];
   const existingIdx = courseEntries.findIndex(
-    (item) => item.studentKey === entry.studentKey,
+    (item) => item.studentKey === canonicalKey,
   );
 
   let updated = false;
   if (existingIdx === -1) {
-    courseEntries.push(entry);
+    courseEntries.push(normalizedEntry);
     updated = true;
-  } else if (isBetterLeaderboardEntry(entry, courseEntries[existingIdx])) {
-    courseEntries[existingIdx] = entry;
+  } else if (isBetterLeaderboardEntry(normalizedEntry, courseEntries[existingIdx])) {
+    courseEntries[existingIdx] = normalizedEntry;
     updated = true;
   }
 
   if (updated) {
-    data[entry.courseSlug] = sortLeaderboardEntries(courseEntries);
+    data[normalizedEntry.courseSlug] = sortLeaderboardEntries(courseEntries);
     saveLocalLeaderboard(data);
   }
 
