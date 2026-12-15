@@ -1,0 +1,381 @@
+import {
+  LEADERBOARD_API_URL,
+  LEADERBOARD_MIN_PERCENTAGE,
+  OFFICIAL_LEADERBOARD_COURSES,
+  isOfficialLeaderboardCourse,
+} from '../config/leaderboard';
+import type {
+  LeaderboardData,
+  LeaderboardEntry,
+  LeaderboardSubmitOutcome,
+} from '../domain/types';
+
+export const STUDENT_NAME_STORAGE_KEY = 'ca_exam_engine:student_name:v1';
+export const LEADERBOARD_LOCAL_STORAGE_KEY = 'ca_exam_engine:leaderboard_local:v1';
+const MAX_STUDENT_NAME_LENGTH = 40;
+
+function getStorage(): Storage | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return null;
+    }
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeStudentName(raw: string): string {
+  return raw.trim().replace(/\s+/g, ' ').slice(0, MAX_STUDENT_NAME_LENGTH);
+}
+
+export function toStudentKey(name: string): string {
+  return normalizeStudentName(name).toLowerCase();
+}
+
+export function loadSavedStudentName(): string {
+  const storage = getStorage();
+  if (!storage) return '';
+  try {
+    const raw = storage.getItem(STUDENT_NAME_STORAGE_KEY);
+    return typeof raw === 'string' ? normalizeStudentName(raw) : '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveStudentName(rawName: string): void {
+  const storage = getStorage();
+  if (!storage) return;
+  const normalized = normalizeStudentName(rawName);
+  try {
+    if (normalized.length > 0) {
+      storage.setItem(STUDENT_NAME_STORAGE_KEY, normalized);
+    }
+  } catch {
+    // Ignore storage quota / security errors
+  }
+}
+
+export function createEmptyLeaderboardData(): LeaderboardData {
+  const data: LeaderboardData = {};
+  for (const course of OFFICIAL_LEADERBOARD_COURSES) {
+    data[course.slug] = [];
+  }
+  return data;
+}
+
+export function isBetterLeaderboardEntry(
+  candidate: LeaderboardEntry,
+  existing: LeaderboardEntry,
+): boolean {
+  const pctDiff = candidate.percentage - existing.percentage;
+  if (Math.abs(pctDiff) > 1e-9) {
+    return pctDiff > 0;
+  }
+
+  const marksDiff = candidate.earnedMarks - existing.earnedMarks;
+  if (Math.abs(marksDiff) > 1e-9) {
+    return marksDiff > 0;
+  }
+
+  if (candidate.timeTakenSeconds !== existing.timeTakenSeconds) {
+    return candidate.timeTakenSeconds < existing.timeTakenSeconds;
+  }
+
+  return candidate.submittedAt < existing.submittedAt;
+}
+
+export function sortLeaderboardEntries(
+  entries: readonly LeaderboardEntry[],
+): LeaderboardEntry[] {
+  return [...entries].sort((a, b) => {
+    const pctDiff = b.percentage - a.percentage;
+    if (Math.abs(pctDiff) > 1e-9) return pctDiff;
+
+    const marksDiff = b.earnedMarks - a.earnedMarks;
+    if (Math.abs(marksDiff) > 1e-9) return marksDiff;
+
+    if (a.timeTakenSeconds !== b.timeTakenSeconds) {
+      return a.timeTakenSeconds - b.timeTakenSeconds;
+    }
+
+    return a.submittedAt - b.submittedAt;
+  });
+}
+
+function sanitizeLeaderboardEntry(raw: unknown): LeaderboardEntry | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const record = raw as Record<string, unknown>;
+  const courseSlug = typeof record.courseSlug === 'string' ? record.courseSlug : '';
+  if (!isOfficialLeaderboardCourse(courseSlug)) return null;
+
+  const studentName =
+    typeof record.studentName === 'string'
+      ? normalizeStudentName(record.studentName)
+      : '';
+  if (!studentName) return null;
+
+  const studentKey =
+    typeof record.studentKey === 'string' && record.studentKey.trim().length > 0
+      ? record.studentKey.trim().toLowerCase()
+      : toStudentKey(studentName);
+
+  const earnedMarks = Number(record.earnedMarks);
+  const totalMarks = Number(record.totalMarks);
+  const percentage = Number(record.percentage);
+  const timeTakenSeconds = Number(record.timeTakenSeconds);
+  const submittedAt = Number(record.submittedAt);
+
+  if (
+    !Number.isFinite(earnedMarks) ||
+    !Number.isFinite(totalMarks) ||
+    !Number.isFinite(percentage) ||
+    !Number.isFinite(timeTakenSeconds) ||
+    !Number.isFinite(submittedAt) ||
+    totalMarks <= 0 ||
+    percentage < LEADERBOARD_MIN_PERCENTAGE ||
+    timeTakenSeconds < 0
+  ) {
+    return null;
+  }
+
+  return {
+    courseSlug,
+    studentName,
+    studentKey,
+    earnedMarks,
+    totalMarks,
+    percentage,
+    timeTakenSeconds,
+    submittedAt,
+  };
+}
+
+function normalizeLeaderboardPayload(raw: unknown): LeaderboardData {
+  const result = createEmptyLeaderboardData();
+  if (typeof raw !== 'object' || raw === null) return result;
+  const record = raw as Record<string, unknown>;
+  const coursesObj =
+    typeof record.courses === 'object' && record.courses !== null
+      ? (record.courses as Record<string, unknown>)
+      : record;
+
+  for (const course of OFFICIAL_LEADERBOARD_COURSES) {
+    const rawList = coursesObj[course.slug];
+    if (!Array.isArray(rawList)) continue;
+
+    const bestByStudent = new Map<string, LeaderboardEntry>();
+    for (const item of rawList) {
+      const sanitized = sanitizeLeaderboardEntry(item);
+      if (!sanitized || sanitized.courseSlug !== course.slug) continue;
+      const existing = bestByStudent.get(sanitized.studentKey);
+      if (!existing || isBetterLeaderboardEntry(sanitized, existing)) {
+        bestByStudent.set(sanitized.studentKey, sanitized);
+      }
+    }
+    result[course.slug] = sortLeaderboardEntries(Array.from(bestByStudent.values()));
+  }
+
+  return result;
+}
+
+export function loadLocalLeaderboard(): LeaderboardData {
+  const storage = getStorage();
+  if (!storage) return createEmptyLeaderboardData();
+  try {
+    const raw = storage.getItem(LEADERBOARD_LOCAL_STORAGE_KEY);
+    if (!raw) return createEmptyLeaderboardData();
+    return normalizeLeaderboardPayload(JSON.parse(raw));
+  } catch {
+    return createEmptyLeaderboardData();
+  }
+}
+
+export function saveLocalLeaderboard(data: LeaderboardData): void {
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(
+      LEADERBOARD_LOCAL_STORAGE_KEY,
+      JSON.stringify(normalizeLeaderboardPayload(data)),
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function upsertLocalLeaderboardEntry(entry: LeaderboardEntry): {
+  updated: boolean;
+  data: LeaderboardData;
+} {
+  const data = loadLocalLeaderboard();
+  if (
+    !isOfficialLeaderboardCourse(entry.courseSlug) ||
+    entry.percentage < LEADERBOARD_MIN_PERCENTAGE ||
+    !entry.studentName
+  ) {
+    return { updated: false, data };
+  }
+
+  const courseEntries = [...(data[entry.courseSlug] ?? [])];
+  const existingIdx = courseEntries.findIndex(
+    (item) => item.studentKey === entry.studentKey,
+  );
+
+  let updated = false;
+  if (existingIdx === -1) {
+    courseEntries.push(entry);
+    updated = true;
+  } else if (isBetterLeaderboardEntry(entry, courseEntries[existingIdx])) {
+    courseEntries[existingIdx] = entry;
+    updated = true;
+  }
+
+  if (updated) {
+    data[entry.courseSlug] = sortLeaderboardEntries(courseEntries);
+    saveLocalLeaderboard(data);
+  }
+
+  return { updated, data };
+}
+
+export interface FetchLeaderboardResult {
+  data: LeaderboardData;
+  mode: 'online' | 'local';
+  error?: string;
+}
+
+export async function fetchLeaderboard(): Promise<FetchLeaderboardResult> {
+  if (!LEADERBOARD_API_URL) {
+    return { data: loadLocalLeaderboard(), mode: 'local' };
+  }
+
+  try {
+    const response = await fetch(LEADERBOARD_API_URL, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const payload: unknown = await response.json();
+    const normalized = normalizeLeaderboardPayload(payload);
+    saveLocalLeaderboard(normalized);
+    return { data: normalized, mode: 'online' };
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? `Could not reach shared Google Sheet (${error.message}). Showing local scores.`
+        : 'Could not reach shared Google Sheet. Showing local scores.';
+    return {
+      data: loadLocalLeaderboard(),
+      mode: 'local',
+      error: message,
+    };
+  }
+}
+
+export interface SubmitLeaderboardScoreParams {
+  courseSlug?: string;
+  studentName?: string;
+  earnedMarks: number;
+  totalMarks: number;
+  percentage: number;
+  timeTakenSeconds: number;
+  submittedAt: number;
+  isRetryAttempt?: boolean;
+}
+
+export async function submitLeaderboardScore(
+  params: SubmitLeaderboardScoreParams,
+): Promise<LeaderboardSubmitOutcome> {
+  const normalizedName = normalizeStudentName(params.studentName ?? '');
+  if (
+    params.isRetryAttempt ||
+    !isOfficialLeaderboardCourse(params.courseSlug) ||
+    normalizedName.length === 0
+  ) {
+    return {
+      status: 'ineligible',
+      mode: LEADERBOARD_API_URL ? 'online' : 'local',
+      message: '',
+    };
+  }
+
+  const course = OFFICIAL_LEADERBOARD_COURSES.find(
+    (c) => c.slug === params.courseSlug,
+  );
+  const courseTitle = course?.shortLabel ?? 'this course';
+
+  if (params.percentage < LEADERBOARD_MIN_PERCENTAGE) {
+    return {
+      status: 'below-threshold',
+      mode: LEADERBOARD_API_URL ? 'online' : 'local',
+      message: `Score at least ${LEADERBOARD_MIN_PERCENTAGE}% of total allocated marks to qualify for the ${courseTitle} Leaderboard.`,
+    };
+  }
+
+  const entry: LeaderboardEntry = {
+    courseSlug: params.courseSlug,
+    studentName: normalizedName,
+    studentKey: toStudentKey(normalizedName),
+    earnedMarks: params.earnedMarks,
+    totalMarks: params.totalMarks,
+    percentage: params.percentage,
+    timeTakenSeconds: Math.max(0, Math.round(params.timeTakenSeconds)),
+    submittedAt: params.submittedAt,
+  };
+
+  const localResult = upsertLocalLeaderboardEntry(entry);
+
+  if (!LEADERBOARD_API_URL) {
+    return {
+      status: 'local-only',
+      mode: 'local',
+      message: localResult.updated
+        ? `${courseTitle} Leaderboard updated locally for ${normalizedName} (33%+ qualified). Connect Google Sheets to rank online across all students.`
+        : `${courseTitle} score qualified (33%+), keeping your higher personal best locally.`,
+    };
+  }
+
+  try {
+    const response = await fetch(LEADERBOARD_API_URL, {
+      method: 'POST',
+      headers: {
+        // text/plain avoids CORS preflight on Google Apps Script Web Apps
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body: JSON.stringify(entry),
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const payload = (await response.json()) as {
+      ok?: boolean;
+      status?: string;
+      courses?: unknown;
+    };
+    if (payload.courses) {
+      saveLocalLeaderboard(normalizeLeaderboardPayload(payload));
+    }
+    if (payload.status === 'kept-better') {
+      return {
+        status: 'kept-better',
+        mode: 'online',
+        message: `Your ${courseTitle} score qualified (33%+); kept your higher existing rank on the Leaderboard.`,
+      };
+    }
+    return {
+      status: 'updated',
+      mode: 'online',
+      message: `${courseTitle} Leaderboard updated for ${normalizedName}!`,
+    };
+  } catch {
+    return {
+      status: 'local-only',
+      mode: 'local',
+      message: `${courseTitle} personal best saved on this device (shared Google Sheet sync unavailable right now).`,
+    };
+  }
+}

@@ -37,8 +37,22 @@ async function importTestExamViaModal(
   return await screen.findByRole('dialog', { name: /Start Exam/i });
 }
 
+async function startModalWithName(
+  user: ReturnType<typeof userEvent.setup>,
+  startModal: HTMLElement,
+  studentName = 'Sifat Ahmed',
+) {
+  const nameInput = within(startModal).getByLabelText(/Your Name/i);
+  if ((nameInput as HTMLInputElement).value !== studentName) {
+    await user.clear(nameInput);
+    await user.type(nameInput, studentName);
+  }
+  await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
+}
+
 describe('CA Exam Engine UI integration', () => {
   beforeEach(async () => {
+    vi.useRealTimers();
     window.localStorage.clear();
     clearActiveAttempt();
     clearActiveResult();
@@ -188,7 +202,7 @@ describe('CA Exam Engine UI integration', () => {
     const { container } = render(<App />);
 
     const startModal = await importTestExamViaModal(user);
-    await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
+    await startModalWithName(user, startModal);
 
     // STRICT ANSWER ISOLATION during Attempt
     expect(screen.getByRole('heading', { name: TEST_CA_EXAM.examTitle })).toBeInTheDocument();
@@ -434,7 +448,7 @@ describe('CA Exam Engine UI integration', () => {
     const firstRender = render(<App />);
 
     const startModal = await importTestExamViaModal(user);
-    await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
+    await startModalWithName(user, startModal);
 
     await user.click(screen.getByRole('button', { name: /Next page/i }));
     const q2 = screen.getByRole('article', { name: 'Question 2' });
@@ -535,7 +549,7 @@ describe('CA Exam Engine UI integration', () => {
 
     // Start valid exam then discard
     const startModal = await importTestExamViaModal(user);
-    await user.click(within(startModal).getByRole('button', { name: /Start Exam/i }));
+    await startModalWithName(user, startModal);
     await user.click(screen.getByRole('button', { name: /^Discard$/i }));
     await user.click(screen.getByRole('button', { name: /Discard Attempt/i }));
 
@@ -545,8 +559,120 @@ describe('CA Exam Engine UI integration', () => {
     expect(history.entries).toHaveLength(0);
   });
 
+  it('shows 7 separate course leaderboards beside Add Exam and auto-updates only at 33%+', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Open Leaderboard via glassy button beside Add Exam
+    await user.click(screen.getByRole('button', { name: /^Leaderboard$/i }));
+    const boardsRegion = screen.getByRole('region', { name: /Course Leaderboards/i });
+    expect(
+      within(boardsRegion).getByRole('article', { name: 'Accounting Leaderboard' }),
+    ).toBeInTheDocument();
+    expect(
+      within(boardsRegion).getByRole('article', { name: 'Assurance Leaderboard' }),
+    ).toBeInTheDocument();
+    expect(
+      within(boardsRegion).getByRole('article', {
+        name: 'Business, Technology & Finance Leaderboard',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(boardsRegion).getByRole('article', { name: 'Business Law Leaderboard' }),
+    ).toBeInTheDocument();
+    expect(
+      within(boardsRegion).getByRole('article', {
+        name: 'Information Technology Leaderboard',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(boardsRegion).getByRole('article', {
+        name: 'Management Information Leaderboard',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(boardsRegion).getByRole('article', {
+        name: 'Principles of Taxation Leaderboard',
+      }),
+    ).toBeInTheDocument();
+
+    // Back to Exams -> take Business Law paper, score 0% (< 33%) -> must NOT rank
+    await user.click(within(boardsRegion).getByRole('button', { name: /Back to Exams/i }));
+    const library = screen.getByRole('region', { name: /Exams Library/i });
+    await user.click(
+      within(library).getByRole('button', { name: /ICAB Business Law Sample Paper/i }),
+    );
+    const startModalLow = await screen.findByRole('dialog', { name: /Start Exam/i });
+    await startModalWithName(user, startModalLow, 'Nadia Islam');
+
+    await user.click(screen.getByRole('button', { name: /^Finish attempt$/i }));
+    await user.click(await screen.findByRole('button', { name: /Submit all and finish/i }));
+    const submitDialogLow = await screen.findByRole('dialog', { name: /Confirmation/i });
+    await user.click(
+      within(submitDialogLow).getByRole('button', { name: /Submit all and finish/i }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('status', { name: /Course Leaderboard status/i }),
+      ).toHaveTextContent(/at least 33%/i);
+    });
+
+    await user.click(screen.getByRole('button', { name: /View Leaderboard/i }));
+    const lawBoardAfterLow = screen.getByRole('article', {
+      name: 'Business Law Leaderboard',
+    });
+    expect(within(lawBoardAfterLow).getByText(/No qualifying attempts yet/i)).toBeInTheDocument();
+
+    // Official Accounting attempt scoring 47.62% (>= 33%) via manual submit updates leaderboard
+    await user.click(screen.getByRole('button', { name: /Back to Exams/i }));
+    const now = Date.now();
+    saveActiveAttempt({
+      attemptId: 'official-accounting-qualify',
+      exam: TEST_CA_EXAM,
+      examSlug: 'icab-accounting-sample',
+      studentName: 'Nadia Islam',
+      overrides: { durationMinutes: 10, passPercentage: 50 },
+      startedAt: now - 300_000,
+      endsAt: now + 300_000,
+      answers: {
+        1: {
+          kind: 'scenario',
+          rows: {
+            'r-dep': { kind: 'numeric', raw: '100000' },
+            'r-dir': { kind: 'dropdown', selectedIndex: 0 },
+            'r-end': { kind: 'numeric', raw: '200000' },
+          },
+        },
+        2: { kind: 'single-choice', selectedIndex: 1 },
+        6: { kind: 'numeric', raw: '330000' },
+      },
+      flaggedIds: [],
+    });
+
+    cleanup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /^Finish attempt$/i }));
+    await user.click(await screen.findByRole('button', { name: /Submit all and finish/i }));
+    const submitDialogHigh = await screen.findByRole('dialog', { name: /Confirmation/i });
+    await user.click(
+      within(submitDialogHigh).getByRole('button', { name: /Submit all and finish/i }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('status', { name: /Course Leaderboard status/i }),
+      ).toHaveTextContent(/Accounting Leaderboard updated/i);
+    });
+
+    await user.click(screen.getByRole('button', { name: /View Leaderboard/i }));
+    const accBoard = screen.getByRole('article', { name: 'Accounting Leaderboard' });
+    expect(within(accBoard).getByText('Nadia Islam')).toBeInTheDocument();
+    expect(within(accBoard).getByText('47.62%')).toBeInTheDocument();
+  });
+
   it('auto-submits when live timer reaches 00:00', async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     const baseTime = new Date('2026-12-15T12:00:00Z').getTime();
     vi.setSystemTime(baseTime);
 

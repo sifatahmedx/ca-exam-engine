@@ -10,6 +10,7 @@ import type {
   Exam,
   ExamOverrides,
   HistoryEntry,
+  LeaderboardSubmitOutcome,
   SavedCustomExam,
   ValidationIssue,
 } from './domain/types';
@@ -32,9 +33,13 @@ import {
   listHistory,
   saveHistoryEntry,
 } from './storage/historyDb';
+import {
+  loadSavedStudentName,
+  submitLeaderboardScore,
+} from './storage/leaderboard';
 import { ExamView } from './views/ExamView';
 import { ResultView } from './views/ResultView';
-import { SetupView, type StagedExamState } from './views/SetupView';
+import { SetupView, type HomeTab, type StagedExamState } from './views/SetupView';
 
 function createUniqueId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -72,6 +77,8 @@ function buildHistoryEntryFromAttempt(
   const entry: HistoryEntry = {
     id: attempt.attemptId,
     exam: attempt.exam,
+    ...(attempt.examSlug ? { examSlug: attempt.examSlug } : {}),
+    ...(attempt.studentName ? { studentName: attempt.studentName } : {}),
     answers: { ...attempt.answers },
     flaggedIds: [...attempt.flaggedIds],
     overrides: { ...attempt.overrides },
@@ -152,6 +159,9 @@ export function App() {
     bootState.activeResult,
   );
   const [stagedExam, setStagedExam] = useState<StagedExamState | null>(null);
+  const [setupViewTab, setSetupViewTab] = useState<HomeTab>('exams');
+  const [leaderboardOutcome, setLeaderboardOutcome] =
+    useState<LeaderboardSubmitOutcome | null>(null);
 
   const [customExams, setCustomExams] = useState<SavedCustomExam[]>([]);
   const [customExamsLoading, setCustomExamsLoading] = useState(true);
@@ -248,9 +258,15 @@ export function App() {
   );
 
   const stageLoadedExam = useCallback(
-    (exam: Exam, overrides?: Partial<ExamOverrides>, isRetry = false) => {
+    (
+      exam: Exam,
+      overrides?: Partial<ExamOverrides>,
+      isRetry = false,
+      examSlug?: string,
+    ) => {
       setStagedExam({
         exam,
+        ...(examSlug ? { examSlug } : {}),
         overrides: resolveOverrides(exam, overrides),
         isRetryAttempt: isRetry,
       });
@@ -270,7 +286,7 @@ export function App() {
       setCustomExamSaveWarning(null);
       const result = await loadCAExam(slug);
       if (result.ok) {
-        stageLoadedExam(result.exam);
+        stageLoadedExam(result.exam, undefined, false, slug);
         return [];
       }
       return result.issues;
@@ -308,12 +324,20 @@ export function App() {
   );
 
   const startFreshAttempt = useCallback(
-    (exam: Exam, overrides: ExamOverrides, isRetryAttempt?: boolean) => {
+    (
+      exam: Exam,
+      overrides: ExamOverrides,
+      isRetryAttempt?: boolean,
+      meta?: { examSlug?: string; studentName?: string },
+    ) => {
       const startedAt = Date.now();
       const normalizedOverrides = resolveOverrides(exam, overrides);
+      const studentName = meta?.studentName ?? (loadSavedStudentName() || undefined);
       const attempt: ActiveAttempt = {
         attemptId: createUniqueId('attempt'),
         exam,
+        ...(meta?.examSlug ? { examSlug: meta.examSlug } : {}),
+        ...(studentName ? { studentName } : {}),
         overrides: normalizedOverrides,
         startedAt,
         endsAt: createDeadline(startedAt, normalizedOverrides.durationMinutes),
@@ -327,6 +351,7 @@ export function App() {
       saveActiveAttempt(attempt);
       activeAttemptRef.current = attempt;
       setActiveResult(null);
+      setLeaderboardOutcome(null);
       setHistorySaveWarning(null);
       setCustomExamSaveWarning(null);
       setStagedExam(null);
@@ -418,6 +443,19 @@ export function App() {
       setHistorySaveWarning(null);
       scrollToTopInstant();
       void persistHistoryEntry(entry);
+
+      void submitLeaderboardScore({
+        courseSlug: entry.examSlug,
+        studentName: entry.studentName,
+        earnedMarks: entry.result.earnedMarks,
+        totalMarks: entry.result.totalMarks,
+        percentage: entry.result.percentage,
+        timeTakenSeconds: entry.timeTakenSeconds,
+        submittedAt: entry.submittedAt,
+        isRetryAttempt: entry.isRetryAttempt,
+      }).then((outcome) => {
+        setLeaderboardOutcome(outcome);
+      });
     },
     [persistHistoryEntry],
   );
@@ -435,6 +473,7 @@ export function App() {
     activeAttemptRef.current = null;
     setActiveAttempt(null);
     setActiveResult(null);
+    setLeaderboardOutcome(null);
     setHistorySaveWarning(null);
     scrollToTopInstant();
     void refreshHistory();
@@ -444,6 +483,7 @@ export function App() {
   const handleReviewHistory = useCallback((entry: HistoryEntry) => {
     saveActiveResult(entry);
     setActiveResult(entry);
+    setLeaderboardOutcome(null);
     setHistorySaveWarning(null);
     scrollToTopInstant();
   }, []);
@@ -463,7 +503,10 @@ export function App() {
 
   const handleRetakeFromResult = useCallback(
     (entry: HistoryEntry) => {
-      startFreshAttempt(entry.exam, entry.overrides, entry.isRetryAttempt);
+      startFreshAttempt(entry.exam, entry.overrides, entry.isRetryAttempt, {
+        examSlug: entry.examSlug,
+        studentName: entry.studentName,
+      });
     },
     [startFreshAttempt],
   );
@@ -479,6 +522,7 @@ export function App() {
 
       clearActiveResult();
       setActiveResult(null);
+      setLeaderboardOutcome(null);
       setHistorySaveWarning(null);
       setCustomExamSaveWarning(null);
       setStagedExam({
@@ -498,7 +542,22 @@ export function App() {
   const handleLoadNewExam = useCallback(() => {
     clearActiveResult();
     setActiveResult(null);
+    setLeaderboardOutcome(null);
     setStagedExam(null);
+    setSetupViewTab('exams');
+    setHistorySaveWarning(null);
+    setCustomExamSaveWarning(null);
+    void refreshHistory();
+    void refreshCustomExams();
+    scrollToTopInstant();
+  }, [refreshCustomExams, refreshHistory]);
+
+  const handleOpenLeaderboardFromResult = useCallback(() => {
+    clearActiveResult();
+    setActiveResult(null);
+    setLeaderboardOutcome(null);
+    setStagedExam(null);
+    setSetupViewTab('leaderboard');
     setHistorySaveWarning(null);
     setCustomExamSaveWarning(null);
     void refreshHistory();
@@ -532,15 +591,19 @@ export function App() {
       <ResultView
         entry={activeResult}
         historySaveWarning={historySaveWarning}
+        leaderboardOutcome={leaderboardOutcome}
         onRetakeExam={handleRetakeFromResult}
         onPracticeWrongUnanswered={handlePracticeWrongUnanswered}
         onLoadNewExam={handleLoadNewExam}
+        onViewLeaderboard={handleOpenLeaderboardFromResult}
       />
     );
   }
 
   return (
     <SetupView
+      activeTab={setupViewTab}
+      onChangeTab={setSetupViewTab}
       stagedExam={stagedExam}
       onStageExam={handleStageExam}
       onStartExam={startFreshAttempt}

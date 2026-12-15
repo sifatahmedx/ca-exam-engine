@@ -1,21 +1,37 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Info, Play } from 'lucide-react';
+import { Info, Play, User } from 'lucide-react';
 import type { Exam, ExamOverrides } from '../domain/types';
+import {
+  loadSavedStudentName,
+  normalizeStudentName,
+  saveStudentName,
+} from '../storage/leaderboard';
 import { formatScore, getSubjectCounts } from '../utils/format';
 import { getSubjectBadgeClass } from '../utils/subjects';
 import { ModalDialog } from './ModalDialog';
 
 export interface StagedExamState {
   exam: Exam;
+  examSlug?: string;
   overrides: ExamOverrides;
   isRetryAttempt?: boolean;
+}
+
+export interface StartExamMeta {
+  examSlug?: string;
+  studentName?: string;
 }
 
 export interface StartExamModalProps {
   stagedExam: StagedExamState | null;
   saveWarning?: string | null;
   onClose: () => void;
-  onStartExam: (exam: Exam, overrides: ExamOverrides, isRetryAttempt?: boolean) => void;
+  onStartExam: (
+    exam: Exam,
+    overrides: ExamOverrides,
+    isRetryAttempt?: boolean,
+    meta?: StartExamMeta,
+  ) => void;
 }
 
 export function StartExamModal({
@@ -24,13 +40,18 @@ export function StartExamModal({
   onClose,
   onStartExam,
 }: StartExamModalProps) {
+  const [nameInput, setNameInput] = useState('');
+  const [nameTouched, setNameTouched] = useState(false);
   const [durationInput, setDurationInput] = useState('');
 
+  const nameInputId = useId();
   const durationInputId = useId();
   const formId = useId();
 
   useEffect(() => {
     if (stagedExam) {
+      setNameInput(loadSavedStudentName());
+      setNameTouched(false);
       setDurationInput(String(stagedExam.overrides.durationMinutes));
     }
   }, [stagedExam]);
@@ -68,6 +89,9 @@ export function StartExamModal({
     ? (stagedExam.overrides.passPercentage ?? stagedExam.exam.passPercentage ?? 50)
     : 50;
 
+  const normalizedName = normalizeStudentName(nameInput);
+  const isNameValid = normalizedName.length > 0;
+
   const parsedDuration = Number(durationInput);
   const isDurationValid =
     durationInput.trim() !== '' &&
@@ -77,7 +101,10 @@ export function StartExamModal({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!stagedExam || !isDurationValid) return;
+    setNameTouched(true);
+    if (!stagedExam || !isDurationValid || !isNameValid) return;
+
+    saveStudentName(normalizedName);
     onStartExam(
       stagedExam.exam,
       {
@@ -85,6 +112,10 @@ export function StartExamModal({
         durationMinutes: parsedDuration,
       },
       stagedExam.isRetryAttempt,
+      {
+        examSlug: stagedExam.examSlug,
+        studentName: normalizedName,
+      },
     );
   }
 
@@ -99,15 +130,15 @@ export function StartExamModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+            className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
           >
             Cancel
           </button>
           <button
             type="submit"
             form={formId}
-            disabled={!isDurationValid}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f6cbf] px-5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0c589c] disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf]"
+            disabled={!isDurationValid || !isNameValid}
+            className="icab-btn-dynamic icab-glass-blue inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
           >
             <Play className="h-4 w-4 fill-current" aria-hidden="true" />
             Start Exam
@@ -195,9 +226,41 @@ export function StartExamModal({
           <form
             id={formId}
             onSubmit={handleSubmit}
-            className="border-t border-slate-200 pt-4"
+            className="grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2"
           >
-            <div className="max-w-xs">
+            <div>
+              <label
+                htmlFor={nameInputId}
+                className="flex items-center gap-1.5 text-sm font-medium text-slate-800"
+              >
+                <User className="h-3.5 w-3.5 text-[#00629E]" aria-hidden="true" />
+                <span>
+                  Your Name <span className="text-[#9E0B0F]">*</span>
+                </span>
+              </label>
+              <input
+                id={nameInputId}
+                type="text"
+                required
+                maxLength={40}
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                onBlur={() => setNameTouched(true)}
+                placeholder="e.g. Sifat Ahmed"
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
+              />
+              {!isNameValid && nameTouched ? (
+                <p className="mt-1 text-xs text-rose-600">
+                  Enter your name to begin (used for 33%+ Leaderboard ranking).
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-slate-500">
+                  Auto-updates the course Leaderboard when you score 33%+.
+                </p>
+              )}
+            </div>
+
+            <div>
               <label
                 htmlFor={durationInputId}
                 className="block text-sm font-medium text-slate-800"

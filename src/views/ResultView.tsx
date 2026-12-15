@@ -16,6 +16,7 @@ import {
   RefreshCw,
   RotateCcw,
   Target,
+  Trophy,
   XCircle,
 } from 'lucide-react';
 import { AppFooter } from '../components/AppFooter';
@@ -29,6 +30,7 @@ import type {
   Exhibit,
   GroupBreakdown,
   HistoryEntry,
+  LeaderboardSubmitOutcome,
   MultiPartQuestion,
   NumericQuestion,
   ProFormaRowScoreDetail,
@@ -52,9 +54,11 @@ import { getSubjectBadgeClass } from '../utils/subjects';
 export interface ResultViewProps {
   entry: HistoryEntry;
   historySaveWarning?: string | null;
+  leaderboardOutcome?: LeaderboardSubmitOutcome | null;
   onRetakeExam: (entry: HistoryEntry) => void;
   onPracticeWrongUnanswered: (entry: HistoryEntry) => void;
   onLoadNewExam: () => void;
+  onViewLeaderboard?: () => void;
 }
 
 type ReviewFilter = 'all' | 'wrong' | 'partial' | 'unanswered' | 'flagged' | 'correct';
@@ -881,9 +885,11 @@ function renderNumericQuestionReview(
 export function ResultView({
   entry,
   historySaveWarning,
+  leaderboardOutcome,
   onRetakeExam,
   onPracticeWrongUnanswered,
   onLoadNewExam,
+  onViewLeaderboard,
 }: ResultViewProps) {
   const [filter, setFilter] = useState<ReviewFilter>('all');
 
@@ -1044,6 +1050,41 @@ export function ResultView({
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
             <span>{historySaveWarning}</span>
+          </div>
+        )}
+
+        {/* Leaderboard Qualification / Rank Update Notice */}
+        {leaderboardOutcome && leaderboardOutcome.status !== 'ineligible' && (
+          <div
+            role="status"
+            aria-label="Course Leaderboard status"
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs sm:text-sm ${
+              leaderboardOutcome.status === 'below-threshold'
+                ? 'border-slate-200 bg-white text-slate-700'
+                : 'border-emerald-200 bg-emerald-50/80 text-emerald-950'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Trophy
+                className={`h-4 w-4 shrink-0 ${
+                  leaderboardOutcome.status === 'below-threshold'
+                    ? 'text-slate-400'
+                    : 'text-emerald-700'
+                }`}
+                aria-hidden="true"
+              />
+              <span>{leaderboardOutcome.message}</span>
+            </div>
+            {onViewLeaderboard && (
+              <button
+                type="button"
+                onClick={onViewLeaderboard}
+                className="icab-btn-dynamic icab-glass-blue inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white"
+              >
+                <Trophy className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
+                View Leaderboard
+              </button>
+            )}
           </div>
         )}
 

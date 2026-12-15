@@ -7,6 +7,7 @@ Zero-backend, client-side timed practice application tailored for Chartered Acco
 ## Features
 
 - **Bundled ICAB Certificate Level Sample Papers**: Preloaded papers across all 7 Certificate Level subjects — **Accounting** (100 marks: 40-mark IAS 7 Cash Flow Scenario + 24 × 2.5-mark short questions), **Assurance** (100 marks: 50 × 2-mark questions), **Business, Technology & Finance** (100 marks: 50 × 2-mark questions), **Information Technology** (50 marks: 50 × 1-mark questions), **Business Law** (94 marks: 47 × 2-mark questions), **Management Information** (100 marks: 20-mark Budgeted Income Statement & Balance Sheet Scenario + 32 × 2.5-mark short questions), and **Principles of Taxation** (100 marks: two 10-mark multi-part tax cases + 40 × 2-mark questions) — all with a 90-minute default timer, lazy-loaded for every visitor.
+- **7-Course Frosted-Glass Leaderboard**: Click **Leaderboard** beside **+ Add Exam** in the header to open 7 separate frosted-glass course leaderboards. Requires a student name before starting an Attempt, auto-updates when a student scores **33%+** of total marks on an official paper (keeping best score per course with faster completion time tie-breaking), and supports a zero-database shared Google Sheets backend (`docs/leaderboard-google-sheets.md`).
 - **Adaptive ICAB CBT Exam Window**: Responsive computer-based testing interface with ICAB blue/red frosted-glass headers, Apple UI chrome typography paired with `Inter` + `Noto Sans Bengali` reading fonts for questions, a pinned `Time left` countdown pill, touch-ready **Exams / History** and **One by one / All** slide toggles, section filter pills, collapsible/sticky Quiz navigation, floating calculator, and always-visible clickable **Flagged** question quick-jump pills on iPad, tablet, mobile, and desktop.
 - **Six CA Question Formats**: Supports Single-Choice, selection-capped Multiple-Response ("Select N"), Multi-Part (including True/False & sub-calculations), Select-Blank dropdowns, strict Numeric Entry, and full Scenario Pro-forma Statements (numeric and dropdown Add/Less rows).
 - **Scenario Split-Pane & Built-in Calculator**: Long-form Scenarios display Exhibits (Statements of Financial Position, Profit or Loss, Additional Information tables, and Notes) alongside an interactive Pro-forma Statement (split side-by-side on desktop, tabbed on tablet/mobile) and a floating scratchpad calculator.
@@ -26,11 +27,15 @@ Zero-backend, client-side timed practice application tailored for Chartered Acco
 ├── docs/
 │   ├── adr/                             # Architecture Decision Records (0001–0005)
 │   ├── agents/                          # Repository workflow conventions
+│   ├── apps-script/leaderboard.gs       # Free Google Apps Script endpoint for shared rankings
+│   ├── leaderboard-google-sheets.md     # 2-minute Google Sheet Leaderboard setup guide
 │   └── sample-answer-keys.md            # Answer keys & verification notes for bundled papers
 ├── GLOSSARY.md                          # Canonical domain vocabulary
 └── src/
     ├── App.tsx                          # Top-level state machine, Answer Isolation & IndexedDB sync
     ├── index.css                        # Tailwind v4 tokens, Apple UI vs reading fonts, frosted glass
+    ├── config/
+    │   └── leaderboard.ts               # 7 official courses, 33% threshold & optional Web App URL
     ├── components/
     │   ├── AddExamModal.tsx             # 2-step Custom Exam import modal (Gemini prompt + paste/upload)
     │   ├── GeminiPromptPicker.tsx       # 2-mode Google Gemini prompt selector, copy & dropdown preview
@@ -44,18 +49,19 @@ Zero-backend, client-side timed practice application tailored for Chartered Acco
     │   ├── RichText.tsx                 # Safe inline markup parser (__underline__, **bold**, *italic*)
     │   ├── ScenarioWorkspace.tsx        # Split-pane Scenario Exhibits & interactive Pro-forma Statement
     │   ├── SegmentedToggle.tsx          # Touch & pointer frosted-glass sliding 2-option toggle
-    │   └── StartExamModal.tsx           # Pre-attempt summary, duration/pass overrides & section overview
+    │   └── StartExamModal.tsx           # Required Student Name, duration/pass overrides & section summary
     ├── data/
     │   ├── caExams.ts                   # Static catalog + lazy loader (import.meta.glob)
     │   ├── extractionPrompt.ts          # Gemini prompts for Question-Only (AI) & Official Answer Sheet JSON
     │   └── exams/                       # 7 bundled ICAB Certificate Level sample paper JSONs
     ├── domain/                          # Pure validation/parsing, strict numeric parsing, scoring & timer logic
-    ├── storage/                         # IndexedDB (History + Custom Exams) & localStorage (active Attempt/Result)
+    ├── storage/                         # IndexedDB (History + Custom Exams) & localStorage (Attempt/Leaderboard)
     ├── utils/                           # Formatting helpers & CA subject badge styles
     └── views/
-        ├── SetupView.tsx                # Homepage Exams library, subject filters, History tab & Add Exam trigger
+        ├── SetupView.tsx                # Homepage Exams library, subject filters, History, Leaderboard & Add Exam
+        ├── LeaderboardView.tsx          # All-glassy 7-course ranking view (33%+ qualification)
         ├── ExamView.tsx                 # Live CBT exam window, Quiz navigation, mobile/iPad bar & Summary
-        └── ResultView.tsx               # Post-submission Score, Breakdowns, AI key notices & Question review
+        └── ResultView.tsx               # Post-submission Score, Breakdowns, Leaderboard status & Question review
 ```
 
 ## Local Development

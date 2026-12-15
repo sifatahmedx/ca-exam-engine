@@ -10,6 +10,7 @@ import {
   Plus,
   RotateCcw,
   Trash2,
+  Trophy,
   X,
 } from 'lucide-react';
 import { getCAExams } from '../data/caExams';
@@ -27,7 +28,12 @@ import { AppFooter } from '../components/AppFooter';
 import { IcabBrandMark } from '../components/IcabBrandMark';
 import { ModalDialog } from '../components/ModalDialog';
 import { SegmentedToggle } from '../components/SegmentedToggle';
-import { StartExamModal, type StagedExamState } from '../components/StartExamModal';
+import {
+  StartExamModal,
+  type StartExamMeta,
+  type StagedExamState,
+} from '../components/StartExamModal';
+import { LeaderboardView } from './LeaderboardView';
 import {
   formatAccuracy,
   formatPercentage,
@@ -40,9 +46,16 @@ import { getSubjectBadgeClass } from '../utils/subjects';
 export type { StagedExamState };
 
 export interface SetupViewProps {
+  activeTab?: HomeTab;
+  onChangeTab?: (tab: HomeTab) => void;
   stagedExam: StagedExamState | null;
   onStageExam: (staged: StagedExamState | null) => void;
-  onStartExam: (exam: Exam, overrides: ExamOverrides, isRetryAttempt?: boolean) => void;
+  onStartExam: (
+    exam: Exam,
+    overrides: ExamOverrides,
+    isRetryAttempt?: boolean,
+    meta?: StartExamMeta,
+  ) => void;
   customExams: SavedCustomExam[];
   customExamsLoading: boolean;
   customExamSaveWarning?: string | null;
@@ -58,7 +71,7 @@ export interface SetupViewProps {
   onClearHistory: () => void;
 }
 
-type HomeTab = 'exams' | 'history';
+export type HomeTab = 'exams' | 'history' | 'leaderboard';
 
 interface ExamCardItem {
   key: string;
@@ -100,6 +113,8 @@ function countCustomExamExhibits(exam: Exam): number {
 }
 
 export function SetupView({
+  activeTab: controlledTab,
+  onChangeTab,
   stagedExam,
   onStageExam,
   onStartExam,
@@ -119,7 +134,12 @@ export function SetupView({
 }: SetupViewProps) {
   const caExams = useMemo(() => getCAExams(), []);
 
-  const [activeTab, setActiveTab] = useState<HomeTab>('exams');
+  const [uncontrolledTab, setUncontrolledTab] = useState<HomeTab>('exams');
+  const activeTab = controlledTab ?? uncontrolledTab;
+  const setActiveTab = (next: HomeTab) => {
+    setUncontrolledTab(next);
+    onChangeTab?.(next);
+  };
   const [subjectFilter, setSubjectFilter] = useState<string>('All');
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
   const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>([]);
@@ -208,11 +228,17 @@ export function SetupView({
     return allExamCards.filter((card) => card.subjects.includes(effectiveFilter));
   }, [allExamCards, effectiveFilter]);
 
-  function stageExam(exam: Exam, overrides?: Partial<ExamOverrides>, isRetry = false) {
+  function stageExam(
+    exam: Exam,
+    overrides?: Partial<ExamOverrides>,
+    isRetry = false,
+    examSlug?: string,
+  ) {
     setValidationIssues([]);
     const passPercentage = overrides?.passPercentage ?? exam.passPercentage;
     onStageExam({
       exam,
+      ...(examSlug ? { examSlug } : {}),
       overrides: {
         durationMinutes: overrides?.durationMinutes ?? exam.durationMinutes,
         ...(passPercentage !== undefined ? { passPercentage } : {}),
@@ -248,7 +274,11 @@ export function SetupView({
   }
 
   return (
-    <div className="icab-page-canvas flex min-h-screen flex-col text-[#212529]">
+    <div
+      className={`flex min-h-screen flex-col text-[#212529] ${
+        activeTab === 'leaderboard' ? 'icab-leaderboard-canvas' : 'icab-page-canvas'
+      }`}
+    >
       {/* Top ICAB Red Utility Ribbon */}
       <div className="icab-red-banner hidden border-b border-black/15 text-white sm:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5 text-[11px] font-medium tracking-wide sm:px-6">
@@ -279,10 +309,10 @@ export function SetupView({
             </div>
 
             <nav aria-label="Main sections">
-              <SegmentedToggle<HomeTab>
+              <SegmentedToggle<'exams' | 'history'>
                 ariaLabel="Workspace sections"
-                value={activeTab}
-                onChange={setActiveTab}
+                value={activeTab as 'exams' | 'history'}
+                onChange={(next) => setActiveTab(next)}
                 options={[
                   {
                     value: 'exams',
@@ -301,6 +331,26 @@ export function SetupView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={activeTab === 'leaderboard'}
+              onClick={() =>
+                setActiveTab(activeTab === 'leaderboard' ? 'exams' : 'leaderboard')
+              }
+              className={`icab-btn-dynamic inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                activeTab === 'leaderboard'
+                  ? 'icab-glass-tab-active font-semibold text-[#004F81]'
+                  : 'icab-glass-header-cta font-semibold text-white'
+              }`}
+            >
+              <Trophy
+                className={`h-4 w-4 ${
+                  activeTab === 'leaderboard' ? 'text-[#9E0B0F]' : 'text-amber-200'
+                }`}
+                aria-hidden="true"
+              />
+              Leaderboard
+            </button>
             <button
               type="button"
               onClick={() => setAddExamModalOpen(true)}
@@ -523,7 +573,7 @@ export function SetupView({
               </div>
             )}
           </section>
-        ) : (
+        ) : activeTab === 'history' ? (
           /* Full-Width History Tab */
           <section
             aria-label="Recent History"
@@ -646,6 +696,7 @@ export function SetupView({
                             entry.exam,
                             entry.overrides,
                             Boolean(entry.isRetryAttempt),
+                            entry.examSlug,
                           )
                         }
                         className="icab-glass-light inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium text-[#212529] transition-all duration-150 hover:-translate-y-px active:translate-y-0"
@@ -669,6 +720,13 @@ export function SetupView({
             )}
             </div>
           </section>
+        ) : (
+          <LeaderboardView
+            onBackToExams={() => setActiveTab('exams')}
+            onSelectCourseExam={(slug) => {
+              void onSelectCAExam(slug);
+            }}
+          />
         )}
       </main>
 

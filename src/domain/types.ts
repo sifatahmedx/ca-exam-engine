@@ -274,6 +274,8 @@ export type AutoSubmittedReason = 'deadline-expired' | 'expired-on-reload';
 export interface ActiveAttempt {
   attemptId: string;
   exam: Exam;
+  examSlug?: string;
+  studentName?: string;
   overrides: ExamOverrides;
   startedAt: number;
   /** Wall-clock Deadline (ms since epoch) per ADR-0002. */
@@ -380,6 +382,8 @@ export interface AttemptResult {
 export interface HistoryEntry {
   id: string;
   exam: Exam;
+  examSlug?: string;
+  studentName?: string;
   answers: Record<number, AnswerValue>;
   flaggedIds: number[];
   overrides: ExamOverrides;
@@ -389,6 +393,31 @@ export interface HistoryEntry {
   autoSubmittedReason: AutoSubmittedReason | null;
   result: AttemptResult;
   isRetryAttempt?: boolean;
+}
+
+export interface LeaderboardEntry {
+  courseSlug: string;
+  studentName: string;
+  studentKey: string;
+  earnedMarks: number;
+  totalMarks: number;
+  percentage: number;
+  timeTakenSeconds: number;
+  submittedAt: number;
+}
+
+export type LeaderboardData = Record<string, LeaderboardEntry[]>;
+
+export interface LeaderboardSubmitOutcome {
+  status:
+    | 'updated'
+    | 'kept-better'
+    | 'below-threshold'
+    | 'ineligible'
+    | 'local-only'
+    | 'error';
+  mode: 'online' | 'local';
+  message: string;
 }
 
 export interface SavedCustomExam {
