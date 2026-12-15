@@ -1,19 +1,21 @@
+import {
+  CLOUDFLARE_API_BASE_URL,
+  DEFAULT_CLOUDFLARE_API_BASE_URL,
+} from './api';
+
 /**
- * Shared Course Leaderboard configuration (Google Apps Script JSON endpoint).
+ * Shared Course Leaderboard configuration (Cloudflare D1 + Workers API).
  *
- * The backing Google Sheet remains strictly private (Restricted — Owner only)
- * so end users never see or access the spreadsheet itself; they only read and
- * write sanitized course ranking JSON through this public Web App endpoint.
- *
- * Automated tests (`MODE === 'test'`) default to offline mode unless
- * `VITE_LEADERBOARD_API_URL` is explicitly provided.
+ * Course definitions (`leaderboard_courses`) and student scores (`leaderboard_entries`)
+ * live in a private Cloudflare D1 SQLite database accessed solely through the Worker
+ * JSON API. Automated tests (`MODE === 'test'`) default to offline mode unless
+ * `VITE_LEADERBOARD_API_URL` or `VITE_API_BASE_URL` is explicitly provided.
  */
-export const DEFAULT_LEADERBOARD_API_URL =
-  'https://script.google.com/macros/s/AKfycbzq9v3ev2GEquO4Ljw8ndUGe8MR4Z4gyNYLpQUB9ypH8s_mh2xdNiIG-40JGNBP3jRi/exec';
+export const DEFAULT_LEADERBOARD_API_URL = `${DEFAULT_CLOUDFLARE_API_BASE_URL}/api/leaderboard`;
 
 export const LEADERBOARD_API_URL = (
   import.meta.env.VITE_LEADERBOARD_API_URL ??
-  (import.meta.env.MODE === 'test' ? '' : DEFAULT_LEADERBOARD_API_URL)
+  (CLOUDFLARE_API_BASE_URL ? `${CLOUDFLARE_API_BASE_URL}/api/leaderboard` : '')
 ).trim();
 
 /** Minimum percentage of total allocated marks required to appear on a course leaderboard. */

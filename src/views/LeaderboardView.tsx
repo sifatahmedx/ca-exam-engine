@@ -13,6 +13,7 @@ import {
   LEADERBOARD_API_URL,
   LEADERBOARD_MIN_PERCENTAGE,
   OFFICIAL_LEADERBOARD_COURSES,
+  type OfficialLeaderboardCourse,
 } from '../config/leaderboard';
 import type { LeaderboardData, LeaderboardEntry } from '../domain/types';
 import {
@@ -67,6 +68,9 @@ export function LeaderboardView({
   onBackToExams,
   onSelectCourseExam,
 }: LeaderboardViewProps) {
+  const [courses, setCourses] = useState<readonly OfficialLeaderboardCourse[]>(
+    OFFICIAL_LEADERBOARD_COURSES,
+  );
   const [data, setData] = useState<LeaderboardData>(() =>
     createEmptyLeaderboardData(),
   );
@@ -87,6 +91,9 @@ export function LeaderboardView({
       setLoading(true);
     }
     const res = await fetchLeaderboard();
+    if (res.courseDefinitions && res.courseDefinitions.length > 0) {
+      setCourses(res.courseDefinitions);
+    }
     setData(res.data);
     setMode(res.mode);
     setSyncError(res.error);
@@ -126,17 +133,17 @@ export function LeaderboardView({
   }, [refresh]);
 
   const visibleCourses = useMemo(() => {
-    if (selectedSlug === 'all') return OFFICIAL_LEADERBOARD_COURSES;
-    return OFFICIAL_LEADERBOARD_COURSES.filter((c) => c.slug === selectedSlug);
-  }, [selectedSlug]);
+    if (selectedSlug === 'all') return courses;
+    return courses.filter((c) => c.slug === selectedSlug);
+  }, [courses, selectedSlug]);
 
   const totalRankedStudents = useMemo(
     () =>
-      OFFICIAL_LEADERBOARD_COURSES.reduce(
+      courses.reduce(
         (sum, c) => sum + (data[c.slug]?.length ?? 0),
         0,
       ),
-    [data],
+    [courses, data],
   );
 
   return (
@@ -222,8 +229,8 @@ export function LeaderboardView({
               )}
               <span className="rounded-full border border-white/80 bg-white/65 px-2.5 py-0.5 font-semibold text-[#004F81] tabular-nums">
                 {totalRankedStudents}{' '}
-                {totalRankedStudents === 1 ? 'ranked entry' : 'ranked entries'} across 7
-                courses
+                {totalRankedStudents === 1 ? 'ranked entry' : 'ranked entries'} across{' '}
+                {courses.length} courses
               </span>
             </div>
           </div>
@@ -253,7 +260,7 @@ export function LeaderboardView({
                   : 'icab-glass-light text-slate-700'
               }`}
             >
-              <span>All 7 Courses</span>
+              <span>All {courses.length} Courses</span>
               <span
                 className={`rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
                   selectedSlug === 'all'
@@ -261,11 +268,11 @@ export function LeaderboardView({
                     : 'bg-slate-200/80 text-slate-700'
                 }`}
               >
-                7
+                {courses.length}
               </span>
             </button>
 
-            {OFFICIAL_LEADERBOARD_COURSES.map((course) => {
+            {courses.map((course) => {
               const count = data[course.slug]?.length ?? 0;
               const active = selectedSlug === course.slug;
               return (

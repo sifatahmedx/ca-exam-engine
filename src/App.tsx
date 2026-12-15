@@ -307,7 +307,7 @@ export function App() {
         await refreshCustomExams();
       } else {
         setCustomExamSaveWarning(
-          'Could not save this Custom Exam permanently (IndexedDB unavailable). You can still start this one-off Attempt now.',
+          'Could not save this Custom Exam permanently (Cloudflare D1 and local storage unavailable). You can still start this one-off Attempt now.',
         );
       }
       stageLoadedExam(exam);

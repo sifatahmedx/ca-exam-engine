@@ -9,7 +9,7 @@ An immutable set of Questions, optional Exhibits, timing rules, and a Pass Thres
 _Avoid_: Paper, mock test, quiz, exam JSON
 
 **Custom Exam**:
-An Exam imported by the candidate and persisted locally alongside the bundled CA Exams until explicitly deleted.
+An Exam imported by the candidate via **+ Add Exam** and synced to Cloudflare D1 (`custom_exams`) with an IndexedDB offline cache alongside the bundled CA Exams until explicitly deleted.
 _Avoid_: Uploaded exam, user paper
 
 **Subject**:
@@ -125,7 +125,7 @@ A completed Attempt preserved locally alongside its full Exam snapshot so the ca
 _Avoid_: Past result, log, archive record
 
 **Leaderboard**:
-The 7-course live ranking view that tracks each named candidate's best qualifying full Attempt (**33%+** of total allocated Marks) per bundled ICAB course via sanitized JSON endpoints while keeping any backing spreadsheet strictly private to the owner.
+The 7-course live ranking view driven by Cloudflare D1 (`leaderboard_courses` + `leaderboard_entries`) that tracks each named candidate's best qualifying full Attempt (**33%+** of total allocated Marks) per bundled ICAB course via the Cloudflare Worker JSON API while keeping the underlying database private to the owner.
 _Avoid_: Global scoreboard, public spreadsheet
 
 **Extraction Prompt**:

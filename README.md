@@ -1,19 +1,19 @@
 # CA Exam Engine
 
-Zero-backend, client-side timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across all seven subjects: **Accounting**, **Assurance**, **Business, Technology & Finance**, **Business Law**, **Information Technology**, **Management Information**, and **Principles of Taxation**.
+CA Exam Engine is a timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across all seven subjects: **Accounting**, **Assurance**, **Business, Technology & Finance**, **Business Law**, **Information Technology**, **Management Information (MGT)**, and **Principles of Taxation** — backed by **Cloudflare Workers + D1 SQLite** for the shared live Leaderboard and added Custom Exams.
 
 **Live site:** https://sifatahmedx.github.io/ca-exam-engine/
 
 ## Features
 
 - **Bundled ICAB Certificate Level Sample Papers**: Preloaded papers across all 7 Certificate Level subjects — **Accounting** (100 marks: 40-mark IAS 7 Cash Flow Scenario + 24 × 2.5-mark short questions), **Assurance** (100 marks: 50 × 2-mark questions), **Business, Technology & Finance** (100 marks: 50 × 2-mark questions), **Information Technology** (50 marks: 50 × 1-mark questions), **Business Law** (94 marks: 47 × 2-mark questions), **Management Information** (100 marks: 20-mark Budgeted Income Statement & Balance Sheet Scenario + 32 × 2.5-mark short questions), and **Principles of Taxation** (100 marks: two 10-mark multi-part tax cases + 40 × 2-mark questions) — all with a 90-minute default timer, lazy-loaded for every visitor.
-- **7-Course Frosted-Glass Leaderboard**: Click **Leaderboard** beside **+ Add Exam** in the header to open 7 separate frosted-glass course leaderboards (`Accounting`, `Assurance`, `Business & Finance`, `Business Law`, `Info Tech`, `MGT`, `Taxation`). Requires a student name before starting an Attempt, immediately calculates and submits qualifying **33%+** full attempts to the shared live rankings (showing `#rank of N` right on the Result screen), auto-refreshes every 15 seconds and on tab focus so new scores from other students appear automatically, merges formatting/syntax variants of the same human name into each student's best score per course while keeping stylized code names separate, and keeps the backing Google Sheet strictly private to the repository owner so end users only access sanitized JSON ranking data.
+- **7-Course Frosted-Glass Live Leaderboard (Cloudflare D1)**: Click **Leaderboard** beside **+ Add Exam** in the header to open 7 separate frosted-glass course leaderboards (`Accounting`, `Assurance`, `Business & Finance`, `Business Law`, `Info Tech`, `MGT`, `Taxation`). Both the course definitions/design and student scores live in a private Cloudflare D1 SQLite database served through a Cloudflare Worker JSON API ([`docs/cloudflare-d1-backend.md`](docs/cloudflare-d1-backend.md)). Requires a student name before starting an Attempt, immediately calculates and submits qualifying **33%+** full attempts (showing `#rank of N` right on the Result screen), auto-refreshes every 15 seconds and on tab focus, and merges formatting/syntax variants of the same human name into each student's best score per course while keeping stylized code names separate.
 - **Adaptive ICAB CBT Exam Window**: Responsive computer-based testing interface with ICAB blue/red frosted-glass headers, Apple UI chrome typography paired with `Inter` + `Noto Sans Bengali` reading fonts for questions, a pinned `Time left` countdown pill, touch-ready **Exams / History** and **One by one / All** slide toggles, section filter pills, collapsible/sticky Quiz navigation, floating calculator, and always-visible clickable **Flagged** question quick-jump pills on iPad, tablet, mobile, and desktop.
 - **Six CA Question Formats**: Supports Single-Choice, selection-capped Multiple-Response ("Select N"), Multi-Part (including True/False & sub-calculations), Select-Blank dropdowns, strict Numeric Entry, and full Scenario Pro-forma Statements (numeric and dropdown Add/Less rows).
 - **Scenario Split-Pane & Built-in Calculator**: Long-form Scenarios display Exhibits (Statements of Financial Position, Profit or Loss, Additional Information tables, and Notes) alongside an interactive Pro-forma Statement (split side-by-side on desktop, tabbed on tablet/mobile) and a floating scratchpad calculator.
 - **Add Custom Exams (Google Gemini Workflow)**: Click **+ Add Exam** in the header bar to open the unified modal:
   - Choose between two built-in Google Gemini prompts — **Question Paper Only** (`AI Answers`, Gemini solves and keys `"keyStatus": "unofficial-ai"`) or **Question Paper + Answer Sheet** (`Official Answers`, Gemini transcribes `"keyStatus": "official"`).
-  - Copy directly with **Copy Prompt** or inspect/expand via the **Show prompt** dropdown, then paste Gemini's reply or upload a `.json` file (saved locally in IndexedDB).
+  - Copy directly with **Copy Prompt** or inspect/expand via the **Show prompt** dropdown, then paste Gemini's reply or upload a `.json` file (synced to **Cloudflare D1** so added exams persist across sessions/devices with local IndexedDB fallback).
 - **Exam Discipline & Deferred AI Key Notice**: Wall-clock countdown timer (`endsAt`), automatic submission on expiration, strict Answer Isolation until submission, reversible Question Flags, and refresh-safe progress recovery. AI-generated key warnings stay hidden during the Attempt and appear prominently on the **Result & Solution** page.
 - **Detailed Review & Retry**: Marks & Score percentage against configurable Pass Threshold, Section and Subject Breakdowns, marks-weighted Accuracy, filterable explanations (`All`, `Correct`, `Partial`, `Wrong`, `Unanswered`, `Flagged`), local Attempt History (last 15), and **Practice Wrong, Partial & Unanswered**.
 
@@ -24,18 +24,23 @@ Zero-backend, client-side timed practice application tailored for Chartered Acco
 ├── public/
 │   ├── favicon.png                      # 64×64 transparent ICAB crest tab icon
 │   └── apple-touch-icon.png             # 180×180 transparent ICAB crest home-screen icon
+├── cloudflare/
+│   ├── schema.sql                       # Cloudflare D1 SQLite schema & 7 seeded courses
+│   └── worker.js                        # Cloudflare Worker REST API (Leaderboard + Custom Exams)
 ├── docs/
 │   ├── adr/                             # Architecture Decision Records (0001–0005)
 │   ├── agents/                          # Repository workflow conventions
-│   ├── apps-script/leaderboard.gs       # Apps Script endpoint (reads/writes private Sheet; returns JSON only)
-│   ├── leaderboard-google-sheets.md     # Architecture, privacy model & self-hosting setup guide
+│   ├── cloudflare-d1-backend.md         # Cloudflare D1 + Workers schema, routes & privacy guide
+│   ├── apps-script/leaderboard.gs       # Legacy Google Apps Script endpoint (archived reference)
+│   ├── leaderboard-google-sheets.md     # Legacy Google Sheets setup guide (archived reference)
 │   └── sample-answer-keys.md            # Answer keys & verification notes for bundled papers
 ├── GLOSSARY.md                          # Canonical domain vocabulary
 └── src/
     ├── App.tsx                          # Top-level state machine, Answer Isolation & IndexedDB sync
     ├── index.css                        # Tailwind v4 tokens, Apple UI vs reading fonts, frosted glass
     ├── config/
-    │   └── leaderboard.ts               # 7 official courses, 33% threshold & public Web App data endpoint
+    │   ├── api.ts                       # Cloudflare Worker API base URL & offline test isolation
+    │   └── leaderboard.ts               # 7 official fallback courses, 33% threshold & leaderboard route
     ├── components/
     │   ├── AddExamModal.tsx             # 2-step Custom Exam import modal (Gemini prompt + paste/upload)
     │   ├── GeminiPromptPicker.tsx       # 2-mode Google Gemini prompt selector, copy & dropdown preview

@@ -214,16 +214,32 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     expect(loadLocalLeaderboard()['icab-accounting-sample']).toHaveLength(0);
   });
 
-  it('fetches live leaderboard with cache-busting query and returns online rankings', async () => {
+  it('fetches live leaderboard with cache-busting query, D1 courseDefinitions, and returns online rankings', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
         ok: true,
+        courseDefinitions: [
+          {
+            slug: 'icab-accounting-sample',
+            courseName: 'Accounting',
+            shortLabel: 'Accounting',
+            subject: 'Accounting',
+            totalMarks: 100,
+          },
+          {
+            slug: 'icab-management-information-sample',
+            courseName: 'Management Information',
+            shortLabel: 'MGT',
+            subject: 'Management Information',
+            totalMarks: 100,
+          },
+        ],
         courses: {
           'icab-accounting-sample': [
             {
               courseSlug: 'icab-accounting-sample',
-              studentKey: 'nadia islam',
+              studentKey: 'name:nadiaislam',
               studentName: 'Nadia Islam',
               earnedMarks: 82,
               totalMarks: 100,
@@ -237,18 +253,20 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const result = await fetchLeaderboard('https://example.test/exec');
+    const result = await fetchLeaderboard('https://example.test/api/leaderboard');
     expect(result.mode).toBe('online');
     expect(result.error).toBeUndefined();
+    expect(result.courseDefinitions).toHaveLength(2);
+    expect(result.courseDefinitions?.[1].shortLabel).toBe('MGT');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0][0])).toMatch(
-      /^https:\/\/example\.test\/exec\?_t=\d+$/,
+      /^https:\/\/example\.test\/api\/leaderboard\?_t=\d+$/,
     );
     expect(result.data['icab-accounting-sample']).toHaveLength(1);
     expect(result.data['icab-accounting-sample'][0].studentName).toBe('Nadia Islam');
   });
 
-  it('submits score online via text/plain POST and computes live rank & kept-better status', async () => {
+  it('submits score online via application/json POST and computes live rank & kept-better status', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({
@@ -325,7 +343,7 @@ describe('Leaderboard storage & 33% qualification rules', () => {
         timeTakenSeconds: 1400,
         submittedAt: 2000,
       },
-      'https://example.test/exec',
+      'https://example.test/api/leaderboard',
     );
     expect(updated.mode).toBe('online');
     expect(updated.status).toBe('updated');
@@ -334,7 +352,7 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     expect(updated.message).toContain('Ranked #2 of 2');
     expect(fetchMock.mock.calls[0][1]).toMatchObject({
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      headers: { 'Content-Type': 'application/json' },
     });
 
     const keptBetter = await submitLeaderboardScore(

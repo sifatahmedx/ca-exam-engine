@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { scoreAttempt } from '../domain/scoring';
 import type { AnswerValue, HistoryEntry, SavedCustomExam } from '../domain/types';
 import {
@@ -61,6 +61,7 @@ describe('customExamsDb IndexedDB persistence (ADR-0001)', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     Object.defineProperty(globalThis, 'indexedDB', {
       value: originalIndexedDB,
       configurable: true,
@@ -123,5 +124,51 @@ describe('customExamsDb IndexedDB persistence (ADR-0001)', () => {
     const deleted = await deleteCustomExam('custom-1');
     expect(deleted.ok).toBe(false);
     expect(deleted.available).toBe(false);
+  });
+
+  it('syncs Custom Exams with Cloudflare D1 API and falls back to IndexedDB when offline', async () => {
+    const cloudExam = makeCustomExam(10, 9_000);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ok: true, id: cloudExam.id, addedAt: cloudExam.addedAt }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          exams: [{ id: cloudExam.id, addedAt: cloudExam.addedAt, exam: cloudExam.exam }],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ok: true, deletedId: cloudExam.id }),
+      })
+      .mockRejectedValueOnce(new Error('Network down'));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const saved = await saveCustomExam(cloudExam, 'https://example.test');
+    expect(saved.ok).toBe(true);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://example.test/api/exams');
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    const listedCloud = await listCustomExams('https://example.test');
+    expect(listedCloud.source).toBe('cloud');
+    expect(listedCloud.exams.map((e) => e.id)).toEqual(['custom-10']);
+
+    const deleted = await deleteCustomExam(cloudExam.id, 'https://example.test');
+    expect(deleted.ok).toBe(true);
+    expect(fetchMock.mock.calls[2][0]).toBe('https://example.test/api/exams/custom-10');
+    expect(fetchMock.mock.calls[2][1]).toMatchObject({ method: 'DELETE' });
+
+    await saveCustomExam(makeCustomExam(11, 10_000));
+    const listedFallback = await listCustomExams('https://example.test');
+    expect(listedFallback.source).toBe('local');
+    expect(listedFallback.exams.map((e) => e.id)).toEqual(['custom-11']);
   });
 });

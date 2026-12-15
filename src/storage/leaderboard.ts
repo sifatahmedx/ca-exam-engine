@@ -3,6 +3,7 @@ import {
   LEADERBOARD_MIN_PERCENTAGE,
   OFFICIAL_LEADERBOARD_COURSES,
   isOfficialLeaderboardCourse,
+  type OfficialLeaderboardCourse,
 } from '../config/leaderboard';
 import type {
   LeaderboardData,
@@ -138,11 +139,17 @@ export function sortLeaderboardEntries(
   });
 }
 
-function sanitizeLeaderboardEntry(raw: unknown): LeaderboardEntry | null {
+function sanitizeLeaderboardEntry(
+  raw: unknown,
+  allowedSlugs?: ReadonlySet<string>,
+): LeaderboardEntry | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const record = raw as Record<string, unknown>;
   const courseSlug = typeof record.courseSlug === 'string' ? record.courseSlug : '';
-  if (!isOfficialLeaderboardCourse(courseSlug)) return null;
+  const slugAllowed = allowedSlugs
+    ? allowedSlugs.has(courseSlug)
+    : isOfficialLeaderboardCourse(courseSlug);
+  if (!slugAllowed) return null;
 
   const studentName =
     typeof record.studentName === 'string'
@@ -184,8 +191,52 @@ function sanitizeLeaderboardEntry(raw: unknown): LeaderboardEntry | null {
   };
 }
 
-function normalizeLeaderboardPayload(raw: unknown): LeaderboardData {
-  const result = createEmptyLeaderboardData();
+function parseCourseDefinitions(
+  raw: unknown,
+): OfficialLeaderboardCourse[] | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const record = raw as Record<string, unknown>;
+  if (!Array.isArray(record.courseDefinitions)) return undefined;
+
+  const parsed: OfficialLeaderboardCourse[] = [];
+  for (const item of record.courseDefinitions) {
+    if (typeof item !== 'object' || item === null) continue;
+    const def = item as Record<string, unknown>;
+    const slug = typeof def.slug === 'string' ? def.slug.trim() : '';
+    const courseName =
+      typeof def.courseName === 'string' ? def.courseName.trim() : '';
+    const shortLabel =
+      typeof def.shortLabel === 'string' ? def.shortLabel.trim() : '';
+    const subject = typeof def.subject === 'string' ? def.subject.trim() : '';
+    const totalMarks = Number(def.totalMarks);
+
+    if (
+      !slug ||
+      !courseName ||
+      !shortLabel ||
+      !subject ||
+      !Number.isFinite(totalMarks) ||
+      totalMarks <= 0
+    ) {
+      continue;
+    }
+
+    parsed.push({ slug, courseName, shortLabel, subject, totalMarks });
+  }
+
+  return parsed.length > 0 ? parsed : undefined;
+}
+
+function normalizeLeaderboardPayload(
+  raw: unknown,
+  courseList: readonly OfficialLeaderboardCourse[] = OFFICIAL_LEADERBOARD_COURSES,
+): LeaderboardData {
+  const result: LeaderboardData = {};
+  const allowedSlugs = new Set(courseList.map((course) => course.slug));
+  for (const course of courseList) {
+    result[course.slug] = [];
+  }
+
   if (typeof raw !== 'object' || raw === null) return result;
   const record = raw as Record<string, unknown>;
   const coursesObj =
@@ -193,13 +244,13 @@ function normalizeLeaderboardPayload(raw: unknown): LeaderboardData {
       ? (record.courses as Record<string, unknown>)
       : record;
 
-  for (const course of OFFICIAL_LEADERBOARD_COURSES) {
+  for (const course of courseList) {
     const rawList = coursesObj[course.slug];
     if (!Array.isArray(rawList)) continue;
 
     const bestByStudent = new Map<string, LeaderboardEntry>();
     for (const item of rawList) {
-      const sanitized = sanitizeLeaderboardEntry(item);
+      const sanitized = sanitizeLeaderboardEntry(item, allowedSlugs);
       if (!sanitized || sanitized.courseSlug !== course.slug) continue;
       const existing = bestByStudent.get(sanitized.studentKey);
       if (!existing || isBetterLeaderboardEntry(sanitized, existing)) {
@@ -296,6 +347,7 @@ export function findStudentRank(
 
 export interface FetchLeaderboardResult {
   data: LeaderboardData;
+  courseDefinitions?: OfficialLeaderboardCourse[];
   mode: 'online' | 'local';
   error?: string;
 }
@@ -318,9 +370,17 @@ export async function fetchLeaderboard(
       throw new Error(`HTTP ${response.status}`);
     }
     const payload: unknown = await response.json();
-    const normalized = normalizeLeaderboardPayload(payload);
+    const courseDefinitions = parseCourseDefinitions(payload);
+    const normalized = normalizeLeaderboardPayload(
+      payload,
+      courseDefinitions ?? OFFICIAL_LEADERBOARD_COURSES,
+    );
     saveLocalLeaderboard(normalized);
-    return { data: normalized, mode: 'online' };
+    return {
+      data: normalized,
+      ...(courseDefinitions ? { courseDefinitions } : {}),
+      mode: 'online',
+    };
   } catch (error) {
     const message =
       error instanceof Error
@@ -410,8 +470,7 @@ export async function submitLeaderboardScore(
     const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
-        // text/plain avoids CORS preflight on Google Apps Script Web Apps
-        'Content-Type': 'text/plain;charset=utf-8',
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify(entry),
     });
@@ -421,10 +480,15 @@ export async function submitLeaderboardScore(
     const payload = (await response.json()) as {
       ok?: boolean;
       status?: string;
+      courseDefinitions?: unknown;
       courses?: unknown;
     };
+    const courseDefinitions = parseCourseDefinitions(payload);
     const normalized = payload.courses
-      ? normalizeLeaderboardPayload(payload)
+      ? normalizeLeaderboardPayload(
+          payload,
+          courseDefinitions ?? OFFICIAL_LEADERBOARD_COURSES,
+        )
       : localResult.data;
     if (payload.courses) {
       saveLocalLeaderboard(normalized);
