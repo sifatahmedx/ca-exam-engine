@@ -66,16 +66,28 @@ describe('EXTRACTION_PROMPT', () => {
     expect(EXTRACTION_PROMPT).not.toContain('passageId');
   });
 
-  it('provides dedicated Gemini prompts for AI-solved exams and official-answer-sheet exams with ICAB & flexible scenario patterns', () => {
-    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('Google Gemini');
-    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('"keyStatus": "unofficial-ai"');
-    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('40+ short questions');
-    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('Statement of Financial Position');
+  it('provides dedicated Gemini prompts for AI-solved exams and official-answer-sheet exams with ICAB 2025 & question-bank curation rules', () => {
+    for (const prompt of [EXTRACTION_PROMPT_AI_ANSWERS, EXTRACTION_PROMPT_WITH_ANSWERS]) {
+      expect(prompt).toContain('Google Gemini');
+      expect(prompt).toContain('ICAEW, Kaplan, BPP');
+      expect(prompt).toContain('moderately hard');
+      expect(prompt).toContain('complex');
+      expect(prompt).toContain('40+ short questions');
+      expect(prompt).toContain('Statement of Financial Position');
+      expect(prompt).toContain('CRITICAL NUMBER-PRESERVATION RULE');
+      expect(prompt).toContain('Public Financial Management');
+      expect(prompt).toContain('Income Tax Act 2023');
+      expect(prompt).toContain('Customs Act 2023');
+      expect(prompt).toContain('Companies Act 1994');
+      expect(prompt).toContain('Negotiable Instruments Act 1881');
+      expect(prompt).toContain('Building Information Systems');
+      expect(prompt).toContain('OPTIONAL USER OVERRIDES');
+    }
 
-    expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('Google Gemini');
+    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('"keyStatus": "unofficial-ai"');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('official answer sheet');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('"keyStatus": "official"');
-    expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('40+ short questions');
+    expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('[ICAB 2025 Synthesis]');
   });
 });
 

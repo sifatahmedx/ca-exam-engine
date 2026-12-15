@@ -1,6 +1,7 @@
 import { CLOUDFLARE_API_BASE_URL } from '../config/api';
+import { inferCourseSlugFromSubject } from '../config/leaderboard';
 import { validateExamData } from '../domain/parser';
-import type { SavedCustomExam } from '../domain/types';
+import type { Exam, SavedCustomExam } from '../domain/types';
 import { normalizeStudentName } from './leaderboard';
 import {
   CUSTOM_EXAMS_STORE_NAME,
@@ -22,7 +23,28 @@ export interface CustomExamListResult {
 export interface CustomExamMutationResult {
   ok: boolean;
   available: boolean;
+  savedEntry?: SavedCustomExam;
   error?: string;
+}
+
+function getExamPrimarySubject(exam: Exam): string | undefined {
+  if (typeof exam.subject === 'string' && exam.subject.trim()) {
+    return exam.subject.trim();
+  }
+  const counts = new Map<string, number>();
+  for (const q of exam.questions) {
+    const s = q.subject?.trim();
+    if (s) counts.set(s, (counts.get(s) ?? 0) + 1);
+  }
+  let top: string | undefined;
+  let topCount = -1;
+  for (const [s, count] of counts.entries()) {
+    if (count > topCount) {
+      top = s;
+      topCount = count;
+    }
+  }
+  return top;
 }
 
 function normalizeApiBase(apiBaseUrlOverride?: string): string {
@@ -51,6 +73,13 @@ async function listLocalCustomExams(): Promise<CustomExamListResult> {
     const normalized = raw.map((item) => ({
       ...item,
       ...(item.source ? {} : { source: 'local' as const }),
+      ...(item.courseSlug !== undefined
+        ? {}
+        : {
+            courseSlug: inferCourseSlugFromSubject(
+              getExamPrimarySubject(item.exam),
+            ),
+          }),
     }));
     return {
       exams: sortNewestFirst(normalized),
@@ -105,11 +134,17 @@ function parseRemoteCustomExams(raw: unknown): SavedCustomExam[] {
     if (!id || !Number.isFinite(addedAt)) continue;
     const validation = validateExamData(obj.exam);
     if (!validation.ok) continue;
+    const courseSlug =
+      typeof obj.courseSlug === 'string' && obj.courseSlug.trim().length > 0
+        ? obj.courseSlug.trim()
+        : inferCourseSlugFromSubject(getExamPrimarySubject(validation.exam));
     valid.push({
       id,
       addedAt,
       ...(addedBy ? { addedBy } : {}),
       source: 'cloud',
+      courseSlug,
+      isOfficial: Boolean(obj.isOfficial),
       exam: validation.exam,
     });
   }
@@ -152,27 +187,17 @@ export async function saveCustomExam(
 ): Promise<CustomExamMutationResult> {
   const apiBase = normalizeApiBase(apiBaseUrlOverride);
   const addedBy = normalizeStudentName(entry.addedBy ?? '');
-  const entryWithMeta: SavedCustomExam = {
+  const inferredCourseSlug =
+    entry.courseSlug !== undefined
+      ? entry.courseSlug
+      : inferCourseSlugFromSubject(getExamPrimarySubject(entry.exam));
+  let entryWithMeta: SavedCustomExam = {
     ...entry,
     ...(addedBy ? { addedBy } : {}),
     source: apiBase ? 'cloud' : 'local',
+    courseSlug: inferredCourseSlug,
+    isOfficial: Boolean(entry.isOfficial),
   };
-
-  let localOk = false;
-  let localError: string | undefined;
-  let db: IDBDatabase | null = null;
-  try {
-    db = await openAppDb();
-    const tx = db.transaction(CUSTOM_EXAMS_STORE_NAME, 'readwrite');
-    const store = tx.objectStore(CUSTOM_EXAMS_STORE_NAME);
-    await requestToPromise(store.put(entryWithMeta));
-    await waitForTransaction(tx);
-    localOk = true;
-  } catch (error) {
-    localError = formatError(error);
-  } finally {
-    db?.close();
-  }
 
   let cloudOk = false;
   let cloudError: string | undefined;
@@ -193,16 +218,63 @@ export async function saveCustomExam(
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
+      const payload = (await response.json()) as {
+        id?: unknown;
+        addedAt?: unknown;
+        courseSlug?: unknown;
+        isOfficial?: unknown;
+      };
+      const canonicalId =
+        typeof payload.id === 'string' && payload.id.trim().length > 0
+          ? payload.id.trim()
+          : entryWithMeta.id;
+      const canonicalAddedAt =
+        typeof payload.addedAt === 'number' && Number.isFinite(payload.addedAt)
+          ? payload.addedAt
+          : entryWithMeta.addedAt;
+      const canonicalCourseSlug =
+        typeof payload.courseSlug === 'string' && payload.courseSlug.trim().length > 0
+          ? payload.courseSlug.trim()
+          : payload.courseSlug === null
+            ? null
+            : entryWithMeta.courseSlug;
+      entryWithMeta = {
+        ...entryWithMeta,
+        id: canonicalId,
+        addedAt: canonicalAddedAt,
+        courseSlug: canonicalCourseSlug,
+        isOfficial:
+          typeof payload.isOfficial === 'boolean'
+            ? payload.isOfficial
+            : entryWithMeta.isOfficial,
+      };
       cloudOk = true;
     } catch (error) {
       cloudError = formatError(error);
     }
   }
 
+  let localOk = false;
+  let localError: string | undefined;
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openAppDb();
+    const tx = db.transaction(CUSTOM_EXAMS_STORE_NAME, 'readwrite');
+    const store = tx.objectStore(CUSTOM_EXAMS_STORE_NAME);
+    await requestToPromise(store.put(entryWithMeta));
+    await waitForTransaction(tx);
+    localOk = true;
+  } catch (error) {
+    localError = formatError(error);
+  } finally {
+    db?.close();
+  }
+
   if (cloudOk || localOk) {
     return {
       ok: true,
       available: true,
+      savedEntry: entryWithMeta,
     };
   }
 

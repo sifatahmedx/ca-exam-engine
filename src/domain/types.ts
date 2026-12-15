@@ -276,6 +276,10 @@ export interface ActiveAttempt {
   serverAttemptToken?: string;
   exam: Exam;
   examSlug?: string;
+  examId?: string;
+  examKind?: 'official' | 'custom';
+  courseSlug?: string | null;
+  isOfficialExam?: boolean;
   studentName?: string;
   overrides: ExamOverrides;
   startedAt: number;
@@ -384,6 +388,10 @@ export interface HistoryEntry {
   id: string;
   exam: Exam;
   examSlug?: string;
+  examId?: string;
+  examKind?: 'official' | 'custom';
+  courseSlug?: string | null;
+  isOfficialExam?: boolean;
   studentName?: string;
   answers: Record<number, AnswerValue>;
   flaggedIds: number[];
@@ -396,18 +404,34 @@ export interface HistoryEntry {
   isRetryAttempt?: boolean;
 }
 
+export interface LeaderboardExamDefinition {
+  examId: string;
+  courseSlug: string | null;
+  title: string;
+  subject: string;
+  totalMarks: number;
+  examKind: 'official' | 'custom';
+  isOfficial: boolean;
+  addedBy?: string;
+}
+
 export interface LeaderboardEntry {
   courseSlug: string;
+  examId?: string;
   studentName: string;
   studentKey: string;
   earnedMarks: number;
   totalMarks: number;
   percentage: number;
+  averagePercentage?: number;
+  examsCompleted?: number;
+  totalOfficialExams?: number;
   timeTakenSeconds: number;
   submittedAt: number;
 }
 
 export type LeaderboardData = Record<string, LeaderboardEntry[]>;
+export type ExamLeaderboardData = Record<string, LeaderboardEntry[]>;
 
 export interface LeaderboardSubmitOutcome {
   status:
@@ -421,6 +445,11 @@ export interface LeaderboardSubmitOutcome {
   message: string;
   rank?: number;
   totalRanked?: number;
+  examId?: string;
+  courseSlug?: string | null;
+  isOfficial?: boolean;
+  examRank?: number;
+  examTotalRanked?: number;
 }
 
 export interface SavedCustomExam {
@@ -429,6 +458,8 @@ export interface SavedCustomExam {
   addedAt: number;
   addedBy?: string;
   source?: 'cloud' | 'local';
+  courseSlug?: string | null;
+  isOfficial?: boolean;
 }
 
 export interface ValidationIssue {

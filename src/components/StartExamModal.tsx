@@ -1,5 +1,9 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Info, Play, User } from 'lucide-react';
+import {
+  MAX_EXAM_DURATION_MINUTES,
+  clampExamDurationMinutes,
+} from '../domain/timer';
 import type { Exam, ExamOverrides } from '../domain/types';
 import {
   loadSavedStudentName,
@@ -13,12 +17,20 @@ import { ModalDialog } from './ModalDialog';
 export interface StagedExamState {
   exam: Exam;
   examSlug?: string;
+  examId?: string;
+  examKind?: 'official' | 'custom';
+  courseSlug?: string | null;
+  isOfficialExam?: boolean;
   overrides: ExamOverrides;
   isRetryAttempt?: boolean;
 }
 
 export interface StartExamMeta {
   examSlug?: string;
+  examId?: string;
+  examKind?: 'official' | 'custom';
+  courseSlug?: string | null;
+  isOfficialExam?: boolean;
   studentName?: string;
 }
 
@@ -52,7 +64,13 @@ export function StartExamModal({
     if (stagedExam) {
       setNameInput(loadSavedStudentName());
       setNameTouched(false);
-      setDurationInput(String(stagedExam.overrides.durationMinutes));
+      setDurationInput(
+        String(
+          Math.round(
+            clampExamDurationMinutes(stagedExam.overrides.durationMinutes),
+          ),
+        ),
+      );
     }
   }, [stagedExam]);
 
@@ -97,7 +115,8 @@ export function StartExamModal({
     durationInput.trim() !== '' &&
     Number.isFinite(parsedDuration) &&
     Number.isInteger(parsedDuration) &&
-    parsedDuration >= 1;
+    parsedDuration >= 1 &&
+    parsedDuration <= MAX_EXAM_DURATION_MINUTES;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -114,6 +133,10 @@ export function StartExamModal({
       stagedExam.isRetryAttempt,
       {
         examSlug: stagedExam.examSlug,
+        examId: stagedExam.examId,
+        examKind: stagedExam.examKind,
+        courseSlug: stagedExam.courseSlug,
+        isOfficialExam: stagedExam.isOfficialExam,
         studentName: normalizedName,
       },
     );
@@ -271,6 +294,7 @@ export function StartExamModal({
                 id={durationInputId}
                 type="number"
                 min={1}
+                max={MAX_EXAM_DURATION_MINUTES}
                 step={1}
                 value={durationInput}
                 onChange={(e) => setDurationInput(e.target.value)}
@@ -278,11 +302,12 @@ export function StartExamModal({
               />
               {!isDurationValid ? (
                 <p className="mt-1 text-xs text-rose-600">
-                  Enter a whole number of minutes (at least 1).
+                  Enter a whole number of minutes (1–{MAX_EXAM_DURATION_MINUTES}).
                 </p>
               ) : (
                 <p className="mt-1 text-xs text-slate-500">
-                  Sets the wall-clock Deadline for this Attempt.
+                  Sets the wall-clock Deadline for this Attempt (max{' '}
+                  {MAX_EXAM_DURATION_MINUTES} min).
                 </p>
               )}
             </div>

@@ -22,15 +22,15 @@ const PROMPT_OPTIONS: readonly {
 }[] = [
   {
     id: 'ai-answers',
-    title: 'Question Paper Only',
-    subtitle: 'Gemini solves the paper and generates the answers.',
+    title: 'Without Answers',
+    subtitle: 'Exam paper or question bank — auto-curates to ICAB 2025 & solves.',
     badge: 'AI Answers',
     prompt: EXTRACTION_PROMPT_AI_ANSWERS,
   },
   {
     id: 'with-answers',
-    title: 'Question Paper + Answer Sheet',
-    subtitle: 'Attach both (or a marked paper) — Gemini uses your official answers.',
+    title: 'With Answers',
+    subtitle: 'Paper or question bank with key — auto-curates using official answers.',
     badge: 'Official Answers',
     prompt: EXTRACTION_PROMPT_WITH_ANSWERS,
   },

@@ -1,4 +1,71 @@
-const SHARED_SCHEMA_AND_RULES = `OUTPUT FORMAT
+const SHARED_SCHEMA_AND_RULES = `SOURCE MODE AUTO-DETECTION (EXAM PAPER VS. QUESTION BANK)
+Inspect the uploaded file(s) automatically and choose the matching workflow without waiting for user clarification:
+- MODE 1 — SINGLE EXAM PAPER / MOCK TEST: If the source is a single ICAB or CA exam paper, extract the situational question (if any) and every short question faithfully without skipping items or misnumbering across sections. Preserve the paper's printed marks and duration (applying ICAB Certificate Level defaults below only where omitted), and normalize wording to clean IAS/IFRS & Bangladeshi terminology without altering any figures.
+- MODE 2 — QUESTION BANK / STUDY KIT / LARGE MCQ POOL (e.g., ICAEW, Kaplan, BPP): Curate, localize, filter, and assemble ONE complete, balanced, exam-standard ICAB Certificate Level mock exam strictly following the ICAB Syllabus 2025 Specification Grids, Default Subject Blueprints, Difficulty Profile, Localization & Number-Preservation Rules, and Out-of-Syllabus Exclusions below.
+  * If the uploaded chapter/extract contains fewer valid in-syllabus questions than a full exam blueprint requires, scale the question count cleanly to the available material (maintaining topic proportions and clean integer/half marks) rather than padding with repetitive or off-syllabus filler.
+
+DIFFICULTY & QUESTION-TYPE CALIBRATION (QUESTION BANK MODE)
+- Difficulty mix (by default moderately hard and leaning toward complex, matching ICAB CBT rigor):
+  * ~20% standard/foundational conceptual or straightforward application questions.
+  * ~50% moderately hard (applied scenarios, multi-step calculations, standard/rule comparisons).
+  * ~30% complex/tricky (multi-adjustment accounting/tax problems, edge-case standard applications, plausible distractors testing common traps).
+  * Skip trivial one-line definition recall unless needed for syllabus breadth.
+- Format diversity: Build a realistic ICAB CBT mix across all 6 supported engine formats ("single-choice" including True/False and Yes/No, "multiple-response" for "Which TWO/THREE..." items, "multi-part" for 2-part or paired sub-questions, "select-blank" for inline dropdown completions, "numeric" for direct calculation entry, and "scenario" for interactive Pro-forma Statement tasks where applicable).
+
+LOCALIZATION, NUMBER PRESERVATION & EXCLUSION POLICY
+1. CRITICAL NUMBER-PRESERVATION RULE: NEVER alter the numerical figures, rates, percentages, or arithmetic of adapted UK/US source questions so calculations and official answer keys stay 100% intact.
+   - Convert foreign currency symbols (£, $, p) directly to "Tk." or "BDT" keeping the exact numerical amount (e.g., £4,800 -> Tk. 4,800).
+   - If a source calculation uses a foreign statutory rate (e.g., UK 20% VAT), keep all numbers and calculations unchanged and state the assumption explicitly in local phrasing inside the prompt (e.g., "VAT (standard rate in Bangladesh is 15%; assumed at 20% for this question as given)") so students clearly see local practice while the math stays exact.
+2. BANGLADESHI & IAS/IFRS CONTEXT:
+   - Replace UK/US company, person, and location names with realistic Bangladeshi ones (e.g., Padma Textiles Ltd, Jamuna Trading Ltd, Meghna Ltd, Rahman, Farhana, Dhaka, Chattogram).
+   - Align accounting terms strictly with IAS/IFRS (e.g., Statement of Profit or Loss, Statement of Financial Position, Inventories, Trade Receivables, Revenue, Cost of Sales).
+   - Map aligned institutions/terms cleanly where concepts match (HMRC -> NBR, Companies House -> RJSC, FCA/PRA -> BSEC/Bangladesh Bank/FRC, sales tax -> VAT, UK Corporate Governance Code -> BSEC Corporate Governance Code).
+3. EXCLUSIONS & ICAB 2025 SYNTHESIS:
+   - EXCLUDE all UK-only/US-only topics (e.g., UK FRS 102/105, US GAAP/LIFO, UK PAYE/NIC/CGT/IHT/ATED/Stamp Duty/ISAs/EIS/SEIS/VCT, English Tort, UK Companies Act 2006 / Insolvency / Employment / Bribery Act specifics) and any Professional/Advanced Level topics beyond ICAB Certificate Level 2025.
+   - SYNTHESIZE exam-standard ICAB 2025 questions for mandatory ICAB-only syllabus areas missing from a foreign question bank (such as Public Financial Management/IPSAS 5% in Accounting, BD FRC & BSEC Corporate Governance Code in BTF, or Bangladesh ITA 2023 / VAT & SD Act 2012 / Customs Act 2023 / Companies Act 1994 / Partnership Act 1932 / NI Act 1881 / Contract Act 1872 / Sale of Goods Act 1930 items) so the exam satisfies the ICAB Syllabus 2025 Specification Grid weights.
+
+ICAB SYLLABUS 2025 BLUEPRINTS, WEIGHTS & EXCLUSIONS (ALL 7 CERTIFICATE LEVEL SUBJECTS)
+Canonical "subject" values: "Accounting", "Assurance", "Business, Technology & Finance", "Information Technology", "Law", "Management Information", "Principles of Taxation".
+"passPercentage": 50.
+
+1. "Accounting" — 100 marks, 90 min (durationMinutes: 90)
+   - Structure: Default 1 Scenario (20 marks) + 40 Short Questions (80 marks, 2 marks each) — or 1 Scenario (40 marks) + 24 Short Questions (60 marks, 2.5 marks each) if ICAEW-style, or 1 Scenario (16 marks) + 42 Short Questions (84 marks, 2 marks each) / 40+ short questions if the source intends that split. (Preserve exact printed marks for verbatim exam papers.)
+   - Syllabus 2025 Weighting: Accounting concepts, ethics & sustainability (15%) | Maintaining financial records (20%) | Adjustments to accounting records & financial statements (20%) | Preparing financial statements — sole trader, partnership, limited company SPL/SFP/SOCIE/SCF (40%) | Public Financial Management — BD public sector & budgeting, cash vs accrual IPSAS, fund accounting, IFMIS (5%).
+   - In-Scope Standards: Conceptual Framework, IAS 1, 2, 7, 8, 16, 36, 37, 38; IFRS 15, 16 (awareness), IFRS S1/S2 (awareness), IPSAS basics.
+   - Exclude: UK GAAP (FRS 102/105), US GAAP (LIFO), consolidations (IFRS 3/10, IAS 27/28), IAS 12 deferred tax, IAS 19/20/21/23/24/32/33/34/40/41, IFRS 2/5/7/8/9/13/17.
+
+2. "Assurance" — 100 marks, 90 min (durationMinutes: 90)
+   - Structure: 50 Short Questions × 2 marks = 100 marks.
+   - Syllabus 2025 Weighting: Concept, process & need for assurance incl. ESG/sustainability & double materiality (20%) | Internal controls & information flows incl. IT/cloud/cyber controls (25%) | Gathering evidence on an assurance engagement incl. tests of controls, substantive/analytical procedures, data analytics, sampling, written reps (35%) | Professional ethics & regulatory issues — IESBA/ICAB Code, confidentiality, GDPR/AML, 6 threats incl. management threat, safeguards (20%).
+   - In-Scope ISAs: 200, 230, 240, 300, 315, 320, 330, 450, 500, 505, 510, 520, 530, 540, 550, 580, 610.
+   - Exclude: UK Companies Act audit exemption thresholds, ISQM 1/2, ISA 600/700/701/705/706/710/720/800/805/810, ISAE/ISRE/ISRS (Professional/Advanced).
+
+3. "Business, Technology & Finance" — 100 marks, 90 min (durationMinutes: 90)
+   - Structure: 50 Short Questions × 2 marks = 100 marks.
+   - Syllabus 2025 Weighting: Business objectives & functions incl. sustainability (10%) | Business & organisational structures (10%) | Role of finance & finance function incl. banking/capital markets, green & export finance (25%) | Key issues for accountancy profession & business — BD FRC, ICAB, BSEC Corporate Governance Code, ethics, external/internal audit (20%) | External environment of business incl. macroeconomics, elasticity, market failure, Competition Act 2012 (15%) | Technology & data analysis — spreadsheets, big data, data science, Digital Finance Ecosystem, AI/blockchain/cloud, cyber risk (20%).
+   - Exclude: UK-specific regulators/statutes (UK FCA/PRA/CMA specifics, UK Insolvency/Employment law), Professional FM (WACC, CAPM, derivatives).
+
+4. "Management Information" — 100 marks, 90 min (durationMinutes: 90)
+   - Structure: 1 Scenario (20 marks) + 32 Short Questions (80 marks, 2.5 marks each) = 100 marks.
+   - Syllabus 2025 Weighting: Costing & Pricing (20%) | Budgeting & Forecasting (20%) | Performance Management (price/volume variances) & External Environment of Business (25% combined) | Management Decision Making — CVP/breakeven, limiting factor, relevant costing, NPV/IRR/Payback/ARR + sustainability (20%) | Technology & Data Analysis — sampling, frequency distributions, visualisations, AI/ML/RPA (10%) | Ethics — data bias & professional scepticism (5%).
+   - Exclude: Multi-product breakeven, MIRR, APV, WACC/CAPM, tax & inflation in NPV, replacement analysis, mix/yield variances.
+
+5. "Principles of Taxation" — 100 marks, 90 min (durationMinutes: 90)
+   - Structure: 2 Case/Scenario or Multi-Part Questions (20 marks total, 10 marks each) + 40 Short Questions (80 marks, 2 marks each) = 100 marks.
+   - Syllabus 2025 Weighting: General principles, NBR/tribunal administration & ICAB ethics in taxation (10–15%) | Income tax of individuals under Income Tax Act 2023 (15–20%) | Income tax of business under ITA 2023 incl. s.163 minimum tax, TDS, depreciation allowances, losses, tax holiday/EPZ (20–25%) | Value Added Tax — VAT & SD Act 2012, ToT, SD, Mushak 4.3/6.3/6.6, VDS, ITC, Excises & Salt Act 1944 (30–35%) | Customs & Excise — Customs Act 2023 & Finance Ordinance 2025, GATT Art. VII valuation, ASYCUDA, PAP, offences/penalties (15–20%).
+   - Exclude: All UK/US taxes (HMRC, PAYE/NIC, UK CGT, Inheritance Tax, ATED, UK Stamp Duty, ISAs/EIS/SEIS/VCT) and superseded ITO 1984 rules (except historical context).
+
+6. "Law" — 50 marks, 60 min (durationMinutes: 60) [Note: if converting a verbatim exam paper with printed marks/duration like 94/90 min, preserve printed marks & duration.]
+   - Structure: 50 Short Questions × 1 mark = 50 marks.
+   - Syllabus 2025 Weighting: The Companies Act 1994 (30% / 15 marks) | The Negotiable Instruments Act 1881 (20% / 10 marks) | The Partnership Act 1932 (20% / 10 marks) | The Contract Act 1872 & The Sale of Goods Act 1930 (30% / 15 marks).
+   - Exclude: English Tort/Negligence, UK Employment/Insolvency/Bribery Act 2010/Data Protection/Companies Act 2006 UK-only rules, US UCC, and Professional-level BD Corporate Laws (Bank Company Act, Finance Company Act, Insurance Act, Bangladesh Labour Act, BSEC Rules, FRA 2015).
+
+7. "Information Technology" — 50 marks, 60 min (durationMinutes: 60)
+   - Structure: 50 Short Questions × 1 mark = 50 marks.
+   - Syllabus 2025 Weighting: Building Information Systems — project governance, feasibility, SDLC, testing, config/release (30% / 15 marks) | Managing Information Systems — migration, deployment, data conversion, PIR, incident/problem, change/patch, SLAs (30% / 15 marks) | Information Technologies — hardware, software/open-source, DBMS, networks/TCP-IP/OSI, cloud, mobile, IoT, encryption, e-commerce, accounting software/Excel (20% / 10 marks) | Business Continuity Planning & Disaster Recovery — BIA, backup/restore, BCP, DRP (20% / 10 marks).
+   - Exclude: Professional-level IT Governance (deep COBIT/ITIL governance, ISACA IS audit/CAATs/forensics/VAPT/SIEM, National IT Policy 2018 / ICT Act 2006 legal provisions).
+
+OUTPUT FORMAT
 Return ONLY a single valid JSON object (no commentary, no markdown code fences before or after). Follow this exact top-level schema:
 
 {
@@ -14,7 +81,7 @@ Return ONLY a single valid JSON object (no commentary, no markdown code fences b
       "text": "Optional narrative context.\\nUse \\\\n for paragraph breaks.",
       "tables": [
         {
-          "title": "ABC Limited — Trial Balance / Financial Statement",
+          "title": "Padma Textiles Ltd — Trial Balance / Financial Statement",
           "subtitle": "As at 30 June 2024",
           "columns": ["Particulars", "Dr (Tk.)", "Cr (Tk.)"],
           "numericColumns": [1, 2],
@@ -38,7 +105,7 @@ Return ONLY a single valid JSON object (no commentary, no markdown code fences b
       "marks": 20,
       "kind": "scenario",
       "exhibitIds": ["ex1"],
-      "question": "Prepare the financial statement(s) / schedule required for ABC Limited for the year ended 30 June 2024. Enter negatives with a minus sign (-), and fill every subtotal and total.",
+      "question": "Prepare the financial statement(s) / schedule required for Padma Textiles Ltd for the year ended 30 June 2024. Enter negatives with a minus sign (-), and fill every subtotal and total.",
       "proForma": {
         "title": "Statement of Profit or Loss / Financial Position (or any required schedule)",
         "subtitle": "For the year ended / as at 30 June 2024",
@@ -130,17 +197,6 @@ Return ONLY a single valid JSON object (no commentary, no markdown code fences b
   ]
 }
 
-ICAB CERTIFICATE LEVEL PATTERNS & MARKS
-1. Canonical subjects: "Accounting", "Assurance", "Business, Technology & Finance", "Information Technology", "Law", "Management Information", "Principles of Taxation".
-2. Timing & Pass Mark:
-   - "durationMinutes": use 90 by default (or the paper's printed duration if explicitly specified).
-   - "passPercentage": 50.
-3. Marks Allocation (preserve exact printed marks whenever shown; otherwise apply ICAB Certificate Level structure):
-   - Accounting: typically 1 long situational question ("Section A: Scenario", usually 20–40 marks) followed by 24–40+ short questions ("Section B: Short Questions"), totaling 100 marks. Divide remaining marks evenly across the short questions (e.g., 40 short Qs sharing 80 marks = 2 marks each; 40 sharing 60 = 1.5 each; 24 sharing 60 = 2.5 each).
-   - Management Information: typically 1 situational question ("Section A: Scenario", 20 marks) + short questions ("Section B: Short Questions", 80 marks) totaling 100 marks.
-   - Information Technology: 50 marks total (typically 50 × 1 mark).
-   - Assurance / Business, Technology & Finance / Law / Principles of Taxation: 100 marks total (e.g., 50 × 2 marks, or computational cases + objective questions totaling 100; if an extract has fewer items such as 47, use clean integer marks like 2 each).
-
 FLEXIBLE SITUATIONAL / FINANCIAL STATEMENT MODELING (ANY STATEMENT STRUCTURE)
 Do NOT assume every situational question is a Cash Flow Statement. Model whatever financial statement(s) or schedule(s) the exam asks for—including:
 - Statement of Profit or Loss (and Other Comprehensive Income)
@@ -153,7 +209,7 @@ Do NOT assume every situational question is a Cash Flow Statement. Model whateve
 For any situational question ("kind": "scenario"):
 - Put all trial balances, given financial tables, extracts, and additional information notes into "exhibits" (using FinancialTable objects and "notes[]")—never omit any working note.
 - Build the complete answer structure in "proForma.rows" matching the paper's layout:
-  * "section-header": { id, kind: "section-header", label, indent? } — use this to separate multiple statements (e.g., Revenue / Operating Expenses / Non-current assets / Equity & Liabilities) cleanly inside one Scenario.
+  * "section-header": { id, kind: "section-header", label, indent? } — use this to separate multiple statements cleanly inside one Scenario.
   * "note": { id, kind: "note", label, value?, indent? } — read-only given lines.
   * "numeric" | "subtotal" | "total": { id, kind, label, indent?, correctValue, tolerance?, marks?, unitPrefix?, unitSuffix?, explanation? } — assign explicit "marks" to every interactive row so their sum equals the scenario question's "marks".
   * "dropdown": { id, kind: "dropdown", label, indent?, options, correctIndex, marks?, explanation? } — classification/treatment pickers.
@@ -164,8 +220,8 @@ For any situational question ("kind": "scenario"):
 SCHEMA & STRICT RULES
 1. TOP-LEVEL EXAM FIELDS:
    - "examTitle": non-empty string.
-   - "subject": optional canonical CA subject from the list above.
-   - "durationMinutes": positive number (default 90).
+   - "subject": canonical CA subject from the list above.
+   - "durationMinutes": positive number (90 for Accounting/Assurance/BTF/MI/Tax; 60 for Law/IT under ICAB 2025, or printed paper duration; max 120).
    - "passPercentage": number 0–100 (default 50).
    - "keyStatus": __KEY_STATUS_RULE__
    - "exhibits": optional array of Exhibit objects { id, title?, text?, tables?, notes? }.
@@ -173,12 +229,12 @@ SCHEMA & STRICT RULES
 
 2. COMMON QUESTION FIELDS:
    - Every question requires: "id", "subject", "marks" (positive number; defaults to 1 if omitted), "kind", and "question".
-   - Include "section" (e.g., "Section A: Scenario", "Section B: Short Questions") whenever the PDF divides questions into sections.
+   - Include "section" (e.g., "Section A: Scenario", "Section B: Short Questions") whenever the exam divides questions into sections.
    - Reference shared exhibits via "exhibitId" or "exhibitIds" matching top-level "exhibits[]". Do NOT duplicate multi-question exhibits inside each question.
    - Standalone tables belonging to a single question go inside that question's "tables" array.
 
 3. ALL SIX QUESTION KINDS:
-   - "single-choice": "options" (2 to 5 strings) and 0-based integer "correctIndex". Use for True/False too (options: ["True", "False"]).
+   - "single-choice": "options" (2 to 5 strings) and 0-based integer "correctIndex". Use for True/False and Yes/No too (options: ["True", "False"] or ["Yes", "No"]).
    - "multiple-response": "options" (2 to 6 strings) and "correctIndices" (array of >= 2 unique 0-based integers) whenever the prompt asks to select TWO, THREE, etc.
    - "select-blank": "template" containing {{id}} placeholders + "blanks" array of { id, options, correctIndex }. If no word bank is printed, provide 4 plausible choices (1 exact + 3 distractors) per blank.
    - "numeric": "correctValue" (plain JSON number), optional "tolerance" (default 0), optional "unitPrefix", optional "unitSuffix".
@@ -204,14 +260,18 @@ SCHEMA & STRICT RULES
    - Double-check every 0-based "correctIndex" and "correctIndices" against the stripped options array.
 
 8. FINAL SELF-CHECK:
-   - Confirm valid JSON syntax (no trailing commas), sequential question ids, proForma row marks sum to scenario marks, accounting statements balance cleanly, and every exhibitId / {{id}} blank resolves.`;
+   - Confirm valid JSON syntax (no trailing commas), sequential question ids, proForma row marks sum to scenario marks, total exam marks match the blueprint (or printed paper), accounting statements balance cleanly, no non-ICAB topics remain, and every exhibitId / {{id}} blank resolves.
 
-export const EXTRACTION_PROMPT_AI_ANSWERS = `You are using Google Gemini to convert an ICAB Certificate Level exam PDF (question paper only — no answer key attached) into a strictly valid Exam JSON file for CA Exam Engine.
+OPTIONAL USER OVERRIDES (leave blank for full ICAB 2025 defaults)
+If the user appends extra instructions below (e.g., specific chapters, custom question count, or specific difficulty focus), follow those overrides while keeping all JSON schema, number-preservation, localization, and out-of-syllabus exclusion rules intact. Otherwise apply the ICAB Syllabus 2025 defaults above automatically.`;
 
-ANSWER GENERATION INSTRUCTIONS (QUESTION PAPER ONLY)
-- Extract the situational question (if any) and every short question accurately without skipping items or misnumbering across Section A and Section B.
-- Carefully solve and verify every answer using authoritative ICAB Certificate Level / IFRS / IAS / ISA / Bangladesh tax and company law standards.
-- For accounting situational statements, verify your arithmetic and double-entry checks (Assets = Equity + Liabilities, Profit before tax reconciliations, Cash Flow net change = Closing Cash - Opening Cash).
+export const EXTRACTION_PROMPT_AI_ANSWERS = `You are using Google Gemini to convert EITHER an ICAB Certificate Level exam PDF (question paper only — no answer key attached) OR a CA question bank / study kit (ICAEW, Kaplan, BPP — without answers) into a strictly valid Exam JSON file for CA Exam Engine.
+
+ANSWER GENERATION INSTRUCTIONS (NO ANSWER KEY ATTACHED)
+- Auto-detect Mode 1 (single exam paper: extract every question faithfully) or Mode 2 (question bank: curate, localize, filter, and assemble an ICAB Syllabus 2025 mock exam at moderately hard-to-complex standard).
+- Carefully solve and verify every answer using authoritative ICAB Certificate Level 2025 / IFRS / IAS / ISA / IESBA & ICAB Code of Ethics / Bangladesh tax and business law standards.
+- Keep all adapted UK/US source figures and calculations unchanged (converting currency symbols to Tk./BDT and stating any foreign rate assumptions in local phrasing).
+- For accounting, costing, and tax scenarios, verify arithmetic and double-entry checks (Assets = Equity + Liabilities, Profit before tax reconciliations, Cash Flow net change = Closing Cash - Opening Cash).
 - Include a concise "explanation" showing the working or standard/rule for every solved question and pro-forma row.
 - ALWAYS set "keyStatus": "unofficial-ai" in the top-level JSON.
 
@@ -220,18 +280,19 @@ ${SHARED_SCHEMA_AND_RULES.replace('__KEY_STATUS_PLACEHOLDER__', 'unofficial-ai')
   'MUST be "unofficial-ai" because answers are solved/generated by Gemini without an official answer sheet.',
 )}`;
 
-export const EXTRACTION_PROMPT_WITH_ANSWERS = `You are using Google Gemini to convert an ICAB Certificate Level exam PDF AND its official answers (attached as a separate answer sheet/photo, included at the end of the PDF, pasted as text, or marked/highlighted on the paper) into a strictly valid Exam JSON file for CA Exam Engine.
+export const EXTRACTION_PROMPT_WITH_ANSWERS = `You are using Google Gemini to convert EITHER an ICAB Certificate Level exam PDF AND its official answers (separate answer sheet/photo, end-of-PDF solutions, pasted text, or marked paper) OR a CA question bank / study kit with solutions (ICAEW, Kaplan, BPP) into a strictly valid Exam JSON file for CA Exam Engine.
 
-OFFICIAL ANSWER EXTRACTION INSTRUCTIONS
-- Extract the situational question (if any) and every short question accurately, even if Section B restarts question numbering from 1.
-- Match and transcribe EVERY answer ("correctIndex", "correctIndices", "correctValue", and every interactive scenario row's "correctValue") strictly from the provided official answer sheet or marked answers—do NOT guess or override official figures.
-- If a paper includes both Section A (Scenario) and Section B (Short Questions), carefully align each official answer block with its corresponding JSON question id.
+OFFICIAL ANSWER EXTRACTION & VERIFICATION INSTRUCTIONS
+- Auto-detect Mode 1 (single exam paper + official answer sheet: extract every question faithfully, even if Section B restarts numbering from 1) or Mode 2 (question bank with solutions: curate, localize, filter, and assemble an ICAB Syllabus 2025 mock exam at moderately hard-to-complex standard).
+- Match and transcribe EVERY answer ("correctIndex", "correctIndices", "correctValue", and every interactive scenario row's "correctValue") strictly from the provided official answer sheet or question bank solutions—do NOT override or alter source figures or calculations.
+- Because source numbers and calculations are preserved unchanged (with currency converted to Tk./BDT and any foreign rate assumptions stated in local phrasing), all transcribed source answers remain mathematically valid.
+- For mandatory ICAB-2025-only questions synthesized to cover syllabus areas absent from a foreign bank (e.g., Public Financial Management 5% in Accounting, BD FRC/BSEC Corporate Governance Code in BTF, or Bangladesh statutory Tax/Law provisions), solve and verify the answer carefully under ICAB 2025 standards and prefix the explanation with "[ICAB 2025 Synthesis]".
 - Include concise step-by-step "explanation" text from the official solution if present (or a brief supporting working consistent with the official answer).
 - ALWAYS set "keyStatus": "official" in the top-level JSON.
 
 ${SHARED_SCHEMA_AND_RULES.replace('__KEY_STATUS_PLACEHOLDER__', 'official').replace(
   '__KEY_STATUS_RULE__',
-  'MUST be "official" because the answers are transcribed directly from the provided official answer sheet.',
+  'MUST be "official" because the answers are transcribed directly from the provided official answer sheet or question bank solutions.',
 )}`;
 
 export const EXTRACTION_PROMPT = EXTRACTION_PROMPT_AI_ANSWERS;

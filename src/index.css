@@ -339,6 +339,46 @@
     0 4px 12px rgba(0, 98, 158, 0.1);
 }
 
+.icab-glass-info {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(224, 242, 254, 0.65) 100%
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
+  border: 1px solid rgba(0, 98, 158, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 8px rgba(0, 62, 102, 0.1);
+}
+
+.icab-glass-info:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(224, 242, 254, 0.84) 100%
+  );
+  border-color: rgba(0, 98, 158, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 12px rgba(0, 98, 158, 0.16);
+}
+
+.icab-glass-info-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(240, 249, 255, 0.74) 100%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(0, 98, 158, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 6px 18px rgba(0, 42, 74, 0.08);
+}
+
 .icab-glass-tab-active {
   background: rgba(255, 255, 255, 0.88);
   -webkit-backdrop-filter: blur(8px) saturate(140%);
@@ -346,6 +386,52 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     0 2px 6px rgba(0, 32, 58, 0.18);
+}
+
+.icab-glass-baby-pink {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.1) 46%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 210, 232, 0.16) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 118, 186, 0.96) 0%,
+      rgba(236, 64, 148, 0.95) 55%,
+      rgba(250, 92, 168, 0.97) 100%
+    );
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 214, 235, 0.88);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
+    inset 0 -1.5px 2px rgba(157, 23, 77, 0.28),
+    0 4px 16px rgba(236, 64, 148, 0.48);
+}
+
+.icab-glass-baby-pink:hover {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.14) 46%,
+      rgba(255, 255, 255, 0.02) 50%,
+      rgba(255, 222, 239, 0.22) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 132, 194, 0.98) 0%,
+      rgba(244, 78, 158, 0.97) 55%,
+      rgba(255, 106, 178, 0.98) 100%
+    );
+  border-color: rgba(255, 230, 243, 0.95);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9),
+    inset 0 -1.5px 2px rgba(157, 23, 77, 0.3),
+    0 6px 20px rgba(236, 64, 148, 0.58);
 }
 
 .icab-glass-toggle-track {

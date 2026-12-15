@@ -14,8 +14,9 @@ import {
   X,
 } from 'lucide-react';
 import { CLOUDFLARE_API_BASE_URL } from '../config/api';
+import { inferCourseSlugFromSubject } from '../config/leaderboard';
 import { getCAExams } from '../data/caExams';
-import { formatMMSS } from '../domain/timer';
+import { clampExamDurationMinutes, formatMMSS } from '../domain/timer';
 import type {
   Exam,
   ExamKeyStatus,
@@ -46,9 +47,16 @@ import { getSubjectBadgeClass } from '../utils/subjects';
 
 export type { StagedExamState };
 
+export interface LeaderboardFocusTarget {
+  courseSlug?: string | null;
+  examId?: string;
+}
+
 export interface SetupViewProps {
   activeTab?: HomeTab;
   onChangeTab?: (tab: HomeTab) => void;
+  leaderboardFocus?: LeaderboardFocusTarget | null;
+  onChangeLeaderboardFocus?: (focus: LeaderboardFocusTarget | null) => void;
   stagedExam: StagedExamState | null;
   onStageExam: (staged: StagedExamState | null) => void;
   onStartExam: (
@@ -61,6 +69,7 @@ export interface SetupViewProps {
   customExamsLoading: boolean;
   customExamSaveWarning?: string | null;
   onImportCustomExam: (exam: Exam, addedBy: string) => Promise<void>;
+  onSelectCustomExam?: (entry: SavedCustomExam) => void;
   onDeleteCustomExam: (id: string) => Promise<void> | void;
   onSelectCAExam: (slug: string) => Promise<ValidationIssue[]>;
   historyEntries: HistoryEntry[];
@@ -118,6 +127,8 @@ function countCustomExamExhibits(exam: Exam): number {
 export function SetupView({
   activeTab: controlledTab,
   onChangeTab,
+  leaderboardFocus,
+  onChangeLeaderboardFocus,
   stagedExam,
   onStageExam,
   onStartExam,
@@ -125,6 +136,7 @@ export function SetupView({
   customExamsLoading,
   customExamSaveWarning,
   onImportCustomExam,
+  onSelectCustomExam,
   onDeleteCustomExam,
   onSelectCAExam,
   historyEntries,
@@ -237,15 +249,29 @@ export function SetupView({
     exam: Exam,
     overrides?: Partial<ExamOverrides>,
     isRetry = false,
-    examSlug?: string,
+    meta?: {
+      examSlug?: string;
+      examId?: string;
+      examKind?: 'official' | 'custom';
+      courseSlug?: string | null;
+      isOfficialExam?: boolean;
+    },
   ) {
     setValidationIssues([]);
     const passPercentage = overrides?.passPercentage ?? exam.passPercentage;
     onStageExam({
       exam,
-      ...(examSlug ? { examSlug } : {}),
+      ...(meta?.examSlug ? { examSlug: meta.examSlug } : {}),
+      ...(meta?.examId ? { examId: meta.examId } : {}),
+      ...(meta?.examKind ? { examKind: meta.examKind } : {}),
+      ...(meta?.courseSlug !== undefined ? { courseSlug: meta.courseSlug } : {}),
+      ...(meta?.isOfficialExam !== undefined
+        ? { isOfficialExam: meta.isOfficialExam }
+        : {}),
       overrides: {
-        durationMinutes: overrides?.durationMinutes ?? exam.durationMinutes,
+        durationMinutes: clampExamDurationMinutes(
+          overrides?.durationMinutes ?? exam.durationMinutes,
+        ),
         ...(passPercentage !== undefined ? { passPercentage } : {}),
       },
       isRetryAttempt: isRetry,
@@ -254,7 +280,18 @@ export function SetupView({
 
   async function handleCardClick(card: ExamCardItem) {
     if (card.kind === 'custom' && card.customEntry) {
-      stageExam(card.customEntry.exam);
+      if (onSelectCustomExam) {
+        onSelectCustomExam(card.customEntry);
+      } else {
+        stageExam(card.customEntry.exam, undefined, false, {
+          examId: card.customEntry.id,
+          examKind: 'custom',
+          courseSlug:
+            card.customEntry.courseSlug ??
+            inferCourseSlugFromSubject(card.subjects[0]),
+          isOfficialExam: Boolean(card.customEntry.isOfficial),
+        });
+      }
       return;
     }
 
@@ -339,18 +376,23 @@ export function SetupView({
             <button
               type="button"
               aria-pressed={activeTab === 'leaderboard'}
-              onClick={() =>
-                setActiveTab(activeTab === 'leaderboard' ? 'exams' : 'leaderboard')
-              }
+              onClick={() => {
+                if (activeTab === 'leaderboard') {
+                  onChangeLeaderboardFocus?.(null);
+                  setActiveTab('exams');
+                } else {
+                  setActiveTab('leaderboard');
+                }
+              }}
               className={`icab-btn-dynamic inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 activeTab === 'leaderboard'
-                  ? 'icab-glass-tab-active font-semibold text-[#004F81]'
+                  ? 'icab-glass-baby-pink font-semibold text-white drop-shadow-[0_1px_1px_rgba(131,24,67,0.35)]'
                   : 'icab-glass-header-cta font-semibold text-white'
               }`}
             >
               <Trophy
                 className={`h-4 w-4 ${
-                  activeTab === 'leaderboard' ? 'text-[#9E0B0F]' : 'text-amber-200'
+                  activeTab === 'leaderboard' ? 'text-white' : 'text-amber-200'
                 }`}
                 aria-hidden="true"
               />
@@ -493,16 +535,39 @@ export function SetupView({
                       key={card.key}
                       className="icab-exam-card icab-card-enter group relative flex flex-col justify-between rounded-[6px]"
                     >
-                      {card.kind === 'custom' && card.customEntry && card.canDelete && (
-                        <button
-                          type="button"
-                          onClick={() => setPendingDeleteCustomExam(card.customEntry!)}
-                          aria-label={`Delete Custom Exam ${card.title}`}
-                          title="Delete Custom Exam"
-                          className="absolute right-3 top-3 z-10 rounded-[4px] p-1.5 text-[#6c757d] transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
+                      {card.kind === 'custom' && card.customEntry && (
+                        <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const targetCourse =
+                                card.customEntry!.courseSlug ??
+                                inferCourseSlugFromSubject(card.subjects[0]);
+                              onChangeLeaderboardFocus?.({
+                                courseSlug: targetCourse,
+                                examId: card.customEntry!.id,
+                              });
+                              setActiveTab('leaderboard');
+                            }}
+                            aria-label={`View Leaderboard for ${card.title}`}
+                            title="View Leaderboard"
+                            className="inline-flex items-center gap-1 rounded-[4px] border border-[#b8d4e0] bg-white/90 px-2 py-1 text-[11px] font-semibold text-[#004F81] transition-colors hover:bg-[#e7f3f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
+                          >
+                            <Trophy className="h-3 w-3 text-[#be185d]" aria-hidden="true" />
+                            <span className="hidden sm:inline">Ranks</span>
+                          </button>
+                          {card.canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => setPendingDeleteCustomExam(card.customEntry!)}
+                              aria-label={`Delete Custom Exam ${card.title}`}
+                              title="Delete Custom Exam"
+                              className="rounded-[4px] p-1.5 text-[#6c757d] transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
                       )}
 
                       <button
@@ -514,7 +579,11 @@ export function SetupView({
                         <div className="space-y-3">
                           <div
                             className={`flex flex-wrap items-center gap-1.5 ${
-                              card.kind === 'custom' && card.canDelete ? 'pr-8' : ''
+                              card.kind === 'custom'
+                                ? card.canDelete
+                                  ? 'pr-24'
+                                  : 'pr-16'
+                                : ''
                             }`}
                           >
                             {card.subjects.map((subject) => (
@@ -525,7 +594,12 @@ export function SetupView({
                                 {subject}
                               </span>
                             ))}
-                            {card.kind === 'custom' && (
+                            {card.kind === 'custom' && card.customEntry?.isOfficial && (
+                              <span className="inline-flex items-center rounded-[4px] border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                                Official
+                              </span>
+                            )}
+                            {card.kind === 'custom' && !card.customEntry?.isOfficial && (
                               <span className="inline-flex items-center rounded-[4px] border border-[#ced4da] bg-[#f8f9fa] px-2.5 py-0.5 text-xs font-medium text-[#495057]">
                                 Custom
                               </span>
@@ -706,7 +780,13 @@ export function SetupView({
                             entry.exam,
                             entry.overrides,
                             Boolean(entry.isRetryAttempt),
-                            entry.examSlug,
+                            {
+                              examSlug: entry.examSlug,
+                              examId: entry.examId,
+                              examKind: entry.examKind,
+                              courseSlug: entry.courseSlug,
+                              isOfficialExam: entry.isOfficialExam,
+                            },
                           )
                         }
                         className="icab-glass-light inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium text-[#212529] transition-all duration-150 hover:-translate-y-px active:translate-y-0"
@@ -732,9 +812,31 @@ export function SetupView({
           </section>
         ) : (
           <LeaderboardView
-            onBackToExams={() => setActiveTab('exams')}
+            customExams={customExams}
+            initialFocus={leaderboardFocus}
+            onBackToExams={() => {
+              onChangeLeaderboardFocus?.(null);
+              setActiveTab('exams');
+            }}
             onSelectCourseExam={(slug) => {
               void onSelectCAExam(slug);
+            }}
+            onSelectCustomExam={(examEntry) => {
+              if (onSelectCustomExam) {
+                onSelectCustomExam(examEntry);
+              } else {
+                stageExam(examEntry.exam, undefined, false, {
+                  examId: examEntry.id,
+                  examKind: 'custom',
+                  courseSlug: examEntry.courseSlug ?? null,
+                  isOfficialExam: Boolean(examEntry.isOfficial),
+                });
+              }
+            }}
+            onBrowseCourseExams={(subject) => {
+              setSubjectFilter(subject);
+              onChangeLeaderboardFocus?.(null);
+              setActiveTab('exams');
             }}
           />
         )}

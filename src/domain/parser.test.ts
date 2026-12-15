@@ -55,6 +55,28 @@ describe('parseExamJson & validateExamData', () => {
     expect(result.exam.questions[1].marks).toBe(1);
   });
 
+  it('caps parsed durationMinutes at 120 minutes maximum', () => {
+    const raw = {
+      examTitle: 'Overlong Exam',
+      durationMinutes: 180,
+      questions: [
+        {
+          id: 1,
+          subject: 'Accounting',
+          kind: 'single-choice',
+          question: 'Pick one',
+          options: ['A', 'B'],
+          correctIndex: 0,
+        },
+      ],
+    };
+
+    const result = validateExamData(raw);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.exam.durationMinutes).toBe(120);
+  });
+
   it('supports inline exhibits on scenario questions as well as exhibitIds references', () => {
     const exam = {
       examTitle: 'Inline & Multi-Exhibit Scenario',

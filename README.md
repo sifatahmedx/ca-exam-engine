@@ -2,21 +2,19 @@
 
 CA Exam Engine is a timed practice application tailored for Chartered Accountancy (ICAB Certificate Level) examinations across all seven subjects: **Accounting**, **Assurance**, **Business, Technology & Finance**, **Business Law**, **Information Technology**, **Management Information (MGT)**, and **Principles of Taxation** — with a shared live Leaderboard and shared Custom Exams hosted on Cloudflare.
 
-**Live sites:**
-- **Cloudflare:** https://caexam.sifatahmed.workers.dev/
-- **GitHub Pages:** https://sifatahmedx.github.io/ca-exam-engine/
+**Live site:** https://caexam.sifatahmed.workers.dev/
 
 ## Features
 
 - **Bundled ICAB Certificate Level Sample Papers**: Preloaded papers across all 7 Certificate Level subjects — **Accounting** (100 marks: 40-mark IAS 7 Cash Flow Scenario + 24 × 2.5-mark short questions), **Assurance** (100 marks: 50 × 2-mark questions), **Business, Technology & Finance** (100 marks: 50 × 2-mark questions), **Information Technology** (50 marks: 50 × 1-mark questions), **Business Law** (94 marks: 47 × 2-mark questions), **Management Information** (100 marks: 20-mark Budgeted Income Statement & Balance Sheet Scenario + 32 × 2.5-mark short questions), and **Principles of Taxation** (100 marks: two 10-mark multi-part tax cases + 40 × 2-mark questions) — all with a 90-minute default timer, lazy-loaded for every visitor.
-- **7-Course Frosted-Glass Live Leaderboard**: Click **Leaderboard** beside **+ Add Exam** in the header to open 7 separate frosted-glass course leaderboards (`Accounting`, `Assurance`, `Business & Finance`, `Business Law`, `Info Tech`, `MGT`, `Taxation`). Scores are calculated and stored securely on the server, the board refreshes every 15 seconds, and name variants of the same person are merged while stylized code names stay separate.
+- **7-Course Frosted-Glass Live Leaderboard**: Click **Leaderboard** (which lights up with a vibrant frosted baby-pink glass effect when active) beside **+ Add Exam** in the header to open 7 separate frosted-glass course leaderboards (`Accounting`, `Assurance`, `Business & Finance`, `Business Law`, `Info Tech`, `MGT`, `Taxation`), each with a **Course Overall** cumulative marks ranking across bundled sample papers and administrator-approved official exams (including promoted Financial Accounting and Business, Technology and Finance exams) plus inline per-exam drill-downs and standalone rankings for shared Custom Exams. Scores are calculated and stored securely on the server, the board refreshes every 15 seconds, and name variants of the same person are merged while stylized code names stay separate.
 - **Adaptive ICAB CBT Exam Window**: Responsive computer-based testing interface with ICAB blue/red frosted-glass headers, Apple UI chrome typography paired with `Inter` + `Noto Sans Bengali` reading fonts for questions, a pinned `Time left` countdown pill, touch-ready **Exams / History** and **One by one / All** slide toggles, section filter pills, collapsible/sticky Quiz navigation, floating calculator, and always-visible clickable **Flagged** question quick-jump pills on iPad, tablet, mobile, and desktop.
 - **Six CA Question Formats**: Supports Single-Choice, selection-capped Multiple-Response ("Select N"), Multi-Part (including True/False & sub-calculations), Select-Blank dropdowns, strict Numeric Entry, and full Scenario Pro-forma Statements (numeric and dropdown Add/Less rows).
 - **Scenario Split-Pane & Built-in Calculator**: Long-form Scenarios display Exhibits (Statements of Financial Position, Profit or Loss, Additional Information tables, and Notes) alongside an interactive Pro-forma Statement (split side-by-side on desktop, tabbed on tablet/mobile) and a floating scratchpad calculator.
 - **Add Custom Exams (Google Gemini Workflow)**: Click **+ Add Exam** in the header bar to open the unified modal:
-  - Choose between two built-in Google Gemini prompts — **Question Paper Only** (`AI Answers`, Gemini solves and keys `"keyStatus": "unofficial-ai"`) or **Question Paper + Answer Sheet** (`Official Answers`, Gemini transcribes `"keyStatus": "official"`).
-  - Enter **Your Name** (pre-filled automatically from your saved exam name, shown on the card as **Added by &lt;Name&gt;**), copy a prompt with **Copy Prompt** or **Show prompt**, then paste Gemini's reply or upload a `.json` file (shared with all users; moderation is handled by the site administrator).
-- **Exam Discipline & Deferred AI Key Notice**: Wall-clock countdown timer (`endsAt`), automatic submission on expiration, strict Answer Isolation until submission, reversible Question Flags, and refresh-safe progress recovery. AI-generated key warnings stay hidden during the Attempt and appear prominently on the **Result & Solution** page.
+  - Choose between two built-in Google Gemini prompts — **Without Answers** (`AI Answers`, Gemini solves and keys `"keyStatus": "unofficial-ai"`) or **With Answers** (`Official Answers`, Gemini uses `"keyStatus": "official"`). Both auto-detect single ICAB exam papers or ICAEW / Kaplan / BPP question banks and align to the ICAB Syllabus 2025.
+  - Click the frosted-glass **How it works** button inside Step 1 for a quick guide from generating JSON to uploading, enter **Your Name** (shown on the card as **Added by &lt;Name&gt;**), copy a prompt, then paste Gemini's reply or upload a `.json` file.
+- **Exam Discipline & Deferred AI Key Notice**: Wall-clock countdown timer (`endsAt`) capped at a **120-minute maximum** per exam across all courses (enforced in both the UI and server-side attempt sessions), automatic submission on expiration, strict Answer Isolation until submission, reversible Question Flags, and refresh-safe progress recovery. AI-generated key warnings stay hidden during the Attempt and appear prominently on the **Result & Solution** page.
 - **Detailed Review & Retry**: Marks & Score percentage against configurable Pass Threshold, Section and Subject Breakdowns, marks-weighted Accuracy, filterable explanations (`All`, `Correct`, `Partial`, `Wrong`, `Unanswered`, `Flagged`), local Attempt History (last 15), and **Practice Wrong, Partial & Unanswered**.
 
 ## Project Structure
@@ -27,7 +25,7 @@ CA Exam Engine is a timed practice application tailored for Chartered Accountanc
 │   ├── favicon.png                      # 64×64 transparent ICAB crest tab icon
 │   └── apple-touch-icon.png             # 180×180 transparent ICAB crest home-screen icon
 ├── docs/
-│   ├── adr/                             # Architecture Decision Records (0001–0005)
+│   ├── adr/                             # Architecture Decision Records (0001–0006)
 │   ├── agents/                          # Repository workflow conventions
 │   └── sample-answer-keys.md            # Answer keys & verification notes for bundled papers
 ├── GLOSSARY.md                          # Canonical domain vocabulary
@@ -84,9 +82,9 @@ npm run build
 
 1. Place any valid `.json` exam file under `src/data/exams/` (discovered automatically via `import.meta.glob`).
 2. Add its static card metadata (label, subject group, question count, total marks, duration, exhibit count, key status) in `src/data/caExams.ts` and update `src/data/data.test.ts` if needed.
-3. Run `npm run typecheck && npm run test:run`, commit, and push — `.github/workflows/deploy-pages.yml` automatically tests, builds, and deploys GitHub Pages.
+3. Run `npm run typecheck && npm run test:run`, build with `VITE_BASE_PATH=/ npm run build` for Cloudflare Workers, and commit/push your changes.
 
 ## Credits
 
-- Skeleton built by [Siyam Ahmed](https://github.com/siyam-eng)
+- Skeleton by [Siyam Ahmed](https://github.com/siyam-eng)
 - Managed and customized for ICAB practice by [Sifat Ahmed](https://github.com/sifatahmedx)

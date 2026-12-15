@@ -1,5 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertCircle, Upload, User, X } from 'lucide-react';
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  Upload,
+  User,
+  X,
+} from 'lucide-react';
 import { parseExamJson } from '../domain/parser';
 import type { Exam, ValidationIssue } from '../domain/types';
 import {
@@ -23,12 +31,14 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
   const [rawJson, setRawJson] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(false);
   const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const uploaderInputRef = useRef<HTMLInputElement | null>(null);
   const uploaderNameId = useId();
   const pasteTextareaId = useId();
+  const instructionsPanelId = useId();
 
   useEffect(() => {
     if (open) {
@@ -39,6 +49,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
       setRawJson('');
       setIsDragging(false);
       setIsSaving(false);
+      setShowInstructions(false);
       setNameError(null);
       setValidationIssues([]);
     }
@@ -225,9 +236,71 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
           aria-label="Step 1: Copy prompt for Google Gemini"
           className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
         >
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#004F81]">
-            Step 1 · Copy a prompt for Google Gemini
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#004F81]">
+              Step 1 · Copy a prompt for Google Gemini
+            </h3>
+            <button
+              type="button"
+              aria-expanded={showInstructions}
+              aria-controls={instructionsPanelId}
+              onClick={() => setShowInstructions((prev) => !prev)}
+              className="icab-btn-dynamic icab-glass-info inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[#004F81] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>How it works</span>
+              {showInstructions ? (
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {showInstructions && (
+            <div
+              id={instructionsPanelId}
+              className="icab-glass-info-panel space-y-2 rounded-xl p-3.5 text-xs leading-relaxed text-slate-700"
+            >
+              <p className="font-semibold text-[#004F81]">
+                Quick guide: Making to uploading JSON
+              </p>
+              <ol className="list-decimal space-y-1.5 pl-4">
+                <li>
+                  <span className="font-semibold text-slate-900">Copy a prompt:</span>{' '}
+                  Pick <span className="font-medium">Without Answers</span> (Gemini solves)
+                  or <span className="font-medium">With Answers</span> (uses your key) and
+                  click <span className="font-medium">Copy Prompt</span>.
+                </li>
+                <li>
+                  <span className="font-semibold text-slate-900">
+                    Upload in Google Gemini:
+                  </span>{' '}
+                  Attach an ICAB exam PDF or any{' '}
+                  <span className="font-medium">ICAEW / Kaplan / BPP question bank</span>
+                  , paste the prompt, and send.
+                </li>
+                <li>
+                  <span className="font-semibold text-slate-900">
+                    Auto-builds ICAB 2025 exam:
+                  </span>{' '}
+                  For question banks, it automatically picks moderately hard-to-complex
+                  questions, follows ICAB Syllabus 2025 topic weights, excludes non-ICAB
+                  topics, and localizes to Tk./BD &amp; IAS/IFRS without changing source
+                  numbers.
+                </li>
+                <li>
+                  <span className="font-semibold text-slate-900">Add JSON here:</span>{' '}
+                  Enter your name above, paste Gemini&apos;s JSON reply under{' '}
+                  <span className="font-medium">Paste from Gemini</span> (or save as{' '}
+                  <code className="font-mono text-[11px]">.json</code> and use{' '}
+                  <span className="font-medium">Upload File</span>), then click{' '}
+                  <span className="font-medium">Add Exam</span>.
+                </li>
+              </ol>
+            </div>
+          )}
+
           <GeminiPromptPicker open={open} compact />
         </section>
 

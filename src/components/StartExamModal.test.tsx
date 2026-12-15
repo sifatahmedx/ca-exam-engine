@@ -52,4 +52,45 @@ describe('StartExamModal', () => {
       { examSlug: 'icab-accounting-sample', studentName: 'Sifat Ahmed' },
     );
   });
+
+  it('caps duration override at 120 minutes max and rejects durations above 120', async () => {
+    const user = userEvent.setup();
+    const onStartExam = vi.fn();
+
+    render(
+      <StartExamModal
+        stagedExam={{
+          exam: TEST_CA_EXAM,
+          examSlug: 'icab-accounting-sample',
+          overrides: { durationMinutes: 180, passPercentage: 50 },
+        }}
+        onClose={vi.fn()}
+        onStartExam={onStartExam}
+      />,
+    );
+
+    const durationInput = screen.getByLabelText('Duration (minutes)');
+    expect(durationInput).toHaveValue(120);
+
+    await user.type(screen.getByLabelText(/Your Name/i), 'Sifat Ahmed');
+    const startButton = screen.getByRole('button', { name: 'Start Exam' });
+    expect(startButton).toBeEnabled();
+
+    await user.clear(durationInput);
+    await user.type(durationInput, '121');
+    expect(startButton).toBeDisabled();
+    expect(screen.getByText(/1–120/i)).toBeInTheDocument();
+
+    await user.clear(durationInput);
+    await user.type(durationInput, '120');
+    expect(startButton).toBeEnabled();
+    await user.click(startButton);
+
+    expect(onStartExam).toHaveBeenCalledWith(
+      TEST_CA_EXAM,
+      { durationMinutes: 120, passPercentage: 50 },
+      undefined,
+      { examSlug: 'icab-accounting-sample', studentName: 'Sifat Ahmed' },
+    );
+  });
 });

@@ -4,7 +4,12 @@ import { isOfficialLeaderboardCourse } from './config/leaderboard';
 import { loadCAExam } from './data/caExams';
 import { stripAnswerSecrets } from './domain/parser';
 import { buildRetryExam, scoreAttempt } from './domain/scoring';
-import { createDeadline, getTimeTakenSeconds, isExpired } from './domain/timer';
+import {
+  clampExamDurationMinutes,
+  createDeadline,
+  getTimeTakenSeconds,
+  isExpired,
+} from './domain/timer';
 import type {
   ActiveAttempt,
   AnswerValue,
@@ -82,6 +87,12 @@ function buildHistoryEntryFromAttempt(
     id: attempt.attemptId,
     exam: attempt.exam,
     ...(attempt.examSlug ? { examSlug: attempt.examSlug } : {}),
+    ...(attempt.examId ? { examId: attempt.examId } : {}),
+    ...(attempt.examKind ? { examKind: attempt.examKind } : {}),
+    ...(attempt.courseSlug !== undefined ? { courseSlug: attempt.courseSlug } : {}),
+    ...(attempt.isOfficialExam !== undefined
+      ? { isOfficialExam: attempt.isOfficialExam }
+      : {}),
     ...(attempt.studentName ? { studentName: attempt.studentName } : {}),
     answers: { ...attempt.answers },
     flaggedIds: [...attempt.flaggedIds],
@@ -149,7 +160,9 @@ function computeInitialBootState(): InitialBootState {
 function resolveOverrides(exam: Exam, overrides?: Partial<ExamOverrides>): ExamOverrides {
   const passPercentage = overrides?.passPercentage ?? exam.passPercentage;
   return {
-    durationMinutes: overrides?.durationMinutes ?? exam.durationMinutes,
+    durationMinutes: clampExamDurationMinutes(
+      overrides?.durationMinutes ?? exam.durationMinutes,
+    ),
     ...(passPercentage !== undefined ? { passPercentage } : {}),
   };
 }
@@ -164,6 +177,10 @@ export function App() {
   );
   const [stagedExam, setStagedExam] = useState<StagedExamState | null>(null);
   const [setupViewTab, setSetupViewTab] = useState<HomeTab>('exams');
+  const [leaderboardFocus, setLeaderboardFocus] = useState<{
+    courseSlug?: string | null;
+    examId?: string;
+  } | null>(null);
   const [leaderboardOutcome, setLeaderboardOutcome] =
     useState<LeaderboardSubmitOutcome | null>(null);
 
@@ -271,11 +288,23 @@ export function App() {
       exam: Exam,
       overrides?: Partial<ExamOverrides>,
       isRetry = false,
-      examSlug?: string,
+      meta?: {
+        examSlug?: string;
+        examId?: string;
+        examKind?: 'official' | 'custom';
+        courseSlug?: string | null;
+        isOfficialExam?: boolean;
+      },
     ) => {
       setStagedExam({
         exam,
-        ...(examSlug ? { examSlug } : {}),
+        ...(meta?.examSlug ? { examSlug: meta.examSlug } : {}),
+        ...(meta?.examId ? { examId: meta.examId } : {}),
+        ...(meta?.examKind ? { examKind: meta.examKind } : {}),
+        ...(meta?.courseSlug !== undefined ? { courseSlug: meta.courseSlug } : {}),
+        ...(meta?.isOfficialExam !== undefined
+          ? { isOfficialExam: meta.isOfficialExam }
+          : {}),
         overrides: resolveOverrides(exam, overrides),
         isRetryAttempt: isRetry,
       });
@@ -295,7 +324,13 @@ export function App() {
       setCustomExamSaveWarning(null);
       const result = await loadCAExam(slug);
       if (result.ok) {
-        stageLoadedExam(result.exam, undefined, false, slug);
+        stageLoadedExam(result.exam, undefined, false, {
+          examSlug: slug,
+          examId: slug,
+          examKind: 'official',
+          courseSlug: slug,
+          isOfficialExam: true,
+        });
         return [];
       }
       return result.issues;
@@ -314,6 +349,7 @@ export function App() {
         source: CLOUDFLARE_API_BASE_URL ? 'cloud' : 'local',
       };
       const saveRes = await saveCustomExam(entry);
+      const persistedEntry = saveRes.savedEntry ?? entry;
       if (saveRes.ok) {
         setCustomExamSaveWarning(null);
         await refreshCustomExams();
@@ -322,9 +358,27 @@ export function App() {
           'Could not save this Custom Exam permanently (Cloudflare D1 and local storage unavailable). You can still start this one-off Attempt now.',
         );
       }
-      stageLoadedExam(exam);
+      stageLoadedExam(persistedEntry.exam, undefined, false, {
+        examId: persistedEntry.id,
+        examKind: 'custom',
+        courseSlug: persistedEntry.courseSlug ?? null,
+        isOfficialExam: Boolean(persistedEntry.isOfficial),
+      });
     },
     [refreshCustomExams, stageLoadedExam],
+  );
+
+  const handleSelectCustomExam = useCallback(
+    (entry: SavedCustomExam) => {
+      setCustomExamSaveWarning(null);
+      stageLoadedExam(entry.exam, undefined, false, {
+        examId: entry.id,
+        examKind: 'custom',
+        courseSlug: entry.courseSlug ?? null,
+        isOfficialExam: Boolean(entry.isOfficial),
+      });
+    },
+    [stageLoadedExam],
   );
 
   const handleDeleteCustomExam = useCallback(
@@ -340,15 +394,43 @@ export function App() {
       exam: Exam,
       overrides: ExamOverrides,
       isRetryAttempt?: boolean,
-      meta?: { examSlug?: string; studentName?: string },
+      meta?: {
+        examSlug?: string;
+        examId?: string;
+        examKind?: 'official' | 'custom';
+        courseSlug?: string | null;
+        isOfficialExam?: boolean;
+        studentName?: string;
+      },
     ) => {
       const startedAt = Date.now();
       const normalizedOverrides = resolveOverrides(exam, overrides);
       const studentName = meta?.studentName ?? (loadSavedStudentName() || undefined);
+      const effectiveExamId = meta?.examId ?? meta?.examSlug;
+      const effectiveCourseSlug =
+        meta?.courseSlug !== undefined
+          ? meta.courseSlug
+          : isOfficialLeaderboardCourse(meta?.examSlug)
+            ? meta.examSlug
+            : undefined;
+      const effectiveExamKind =
+        meta?.examKind ??
+        (isOfficialLeaderboardCourse(meta?.examSlug) ? 'official' : undefined);
+      const effectiveIsOfficial =
+        meta?.isOfficialExam ?? isOfficialLeaderboardCourse(meta?.examSlug);
+
       const attempt: ActiveAttempt = {
         attemptId: createUniqueId('attempt'),
         exam,
         ...(meta?.examSlug ? { examSlug: meta.examSlug } : {}),
+        ...(effectiveExamId ? { examId: effectiveExamId } : {}),
+        ...(effectiveExamKind ? { examKind: effectiveExamKind } : {}),
+        ...(effectiveCourseSlug !== undefined
+          ? { courseSlug: effectiveCourseSlug }
+          : {}),
+        ...(effectiveIsOfficial !== undefined
+          ? { isOfficialExam: effectiveIsOfficial }
+          : {}),
         ...(studentName ? { studentName } : {}),
         overrides: normalizedOverrides,
         startedAt,
@@ -370,14 +452,11 @@ export function App() {
       setActiveAttempt(attempt);
       scrollToTopInstant();
 
-      if (
-        !isRetryAttempt &&
-        isOfficialLeaderboardCourse(meta?.examSlug) &&
-        studentName
-      ) {
+      if (!isRetryAttempt && effectiveExamId && studentName) {
         const targetAttemptId = attempt.attemptId;
         const tokenPromise = startServerAttempt({
-          courseSlug: meta.examSlug,
+          examId: effectiveExamId,
+          courseSlug: effectiveCourseSlug,
           studentName,
           durationMinutes: normalizedOverrides.durationMinutes,
         }).then((token) => {
@@ -504,7 +583,11 @@ export function App() {
         }
 
         const outcome = await submitLeaderboardScore({
-          courseSlug: entry.examSlug,
+          examId: entry.examId ?? entry.examSlug,
+          examKind: entry.examKind,
+          isOfficial: entry.isOfficialExam,
+          examTitle: entry.exam.examTitle,
+          courseSlug: entry.courseSlug ?? entry.examSlug,
           studentName: entry.studentName,
           serverAttemptToken,
           answers: current.answers,
@@ -566,6 +649,10 @@ export function App() {
     (entry: HistoryEntry) => {
       startFreshAttempt(entry.exam, entry.overrides, entry.isRetryAttempt, {
         examSlug: entry.examSlug,
+        examId: entry.examId,
+        examKind: entry.examKind,
+        courseSlug: entry.courseSlug,
+        isOfficialExam: entry.isOfficialExam,
         studentName: entry.studentName,
       });
     },
@@ -614,17 +701,27 @@ export function App() {
   }, [refreshCustomExams, refreshHistory]);
 
   const handleOpenLeaderboardFromResult = useCallback(() => {
+    const focusTarget = activeResult
+      ? {
+          courseSlug: activeResult.courseSlug ?? activeResult.examSlug ?? null,
+          examId:
+            activeResult.examKind === 'custom' && !activeResult.isOfficialExam
+              ? activeResult.examId
+              : undefined,
+        }
+      : null;
     clearActiveResult();
     setActiveResult(null);
     setLeaderboardOutcome(null);
     setStagedExam(null);
+    setLeaderboardFocus(focusTarget);
     setSetupViewTab('leaderboard');
     setHistorySaveWarning(null);
     setCustomExamSaveWarning(null);
     void refreshHistory();
     void refreshCustomExams();
     scrollToTopInstant();
-  }, [refreshCustomExams, refreshHistory]);
+  }, [activeResult, refreshCustomExams, refreshHistory]);
 
   if (activeAttempt && isolatedAttemptExam) {
     return (
@@ -664,7 +761,14 @@ export function App() {
   return (
     <SetupView
       activeTab={setupViewTab}
-      onChangeTab={setSetupViewTab}
+      onChangeTab={(tab) => {
+        if (tab !== 'leaderboard') {
+          setLeaderboardFocus(null);
+        }
+        setSetupViewTab(tab);
+      }}
+      leaderboardFocus={leaderboardFocus}
+      onChangeLeaderboardFocus={setLeaderboardFocus}
       stagedExam={stagedExam}
       onStageExam={handleStageExam}
       onStartExam={startFreshAttempt}
@@ -672,6 +776,7 @@ export function App() {
       customExamsLoading={customExamsLoading}
       customExamSaveWarning={customExamSaveWarning}
       onImportCustomExam={handleImportCustomExam}
+      onSelectCustomExam={handleSelectCustomExam}
       onDeleteCustomExam={handleDeleteCustomExam}
       onSelectCAExam={handleSelectCAExam}
       historyEntries={historyEntries}

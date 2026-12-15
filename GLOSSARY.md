@@ -49,7 +49,7 @@ A long-form case Question pairing reference Exhibits with an interactive Pro-for
 _Avoid_: Case study, simulation, spreadsheet task
 
 **Option**:
-One selectable answer choice within a Single-Choice, Multiple-Response, or Select-Blank prompt, labeled with Latin letters (`aâ€“f`).
+One selectable answer choice within a Single-Choice, Multiple-Response, or Select-Blank prompt, labeled with Latin letters (`a–f`).
 _Avoid_: Choice, alternative, distractor
 
 **Sub-part**:
@@ -61,7 +61,7 @@ A named placeholder inside a Select-Blank prompt paired with its own Option list
 _Avoid_: Gap, slot, token
 
 **Exhibit**:
-A reference artifactâ€”such as financial statements, background narrative, or additional information notesâ€”displayed alongside one or more Questions.
+A reference artifact—such as financial statements, background narrative, or additional information notes—displayed alongside one or more Questions.
 _Avoid_: Passage, stimulus, attachment
 
 **Financial Table**:
@@ -75,7 +75,7 @@ _Avoid_: Worksheet, spreadsheet, answer template
 ## Attempt & Navigation
 
 **Attempt**:
-A single timed sitting of an Exam with its own active duration and Pass Threshold overrides, Answers, Flags, Deadline, and final Score.
+A single timed sitting of an Exam with its own active duration (capped at **120 minutes maximum**) and Pass Threshold overrides, Answers, Flags, Deadline, and final Score.
 _Avoid_: Session, run, active exam
 
 **Retry Attempt**:
@@ -105,7 +105,7 @@ The maximum credit assigned to a Question, Sub-part, Blank, or Pro-forma Stateme
 _Avoid_: Points, weight
 
 **Partial Credit**:
-Pro-rata Marks awarded when a candidate answers someâ€”but not allâ€”Multiple-Response selections, Blanks, Sub-parts, or Pro-forma Statement lines correctly.
+Pro-rata Marks awarded when a candidate answers some—but not all—Multiple-Response selections, Blanks, Sub-parts, or Pro-forma Statement lines correctly.
 _Avoid_: Split points, fractional credit
 
 **Score**:
@@ -125,9 +125,9 @@ A completed Attempt preserved locally alongside its full Exam snapshot so the ca
 _Avoid_: Past result, log, archive record
 
 **Leaderboard**:
-The 7-course live ranking view hosted on Cloudflare that tracks each named candidate's best qualifying server-graded Attempt (**33%+** of total allocated Marks) per bundled ICAB course.
+The 7-course live ranking view hosted on Cloudflare that ranks each named candidate's cumulative best qualifying server-graded Marks (**33%+** per exam) across official/approved exams per ICAB course, alongside standalone per-exam rankings for shared Custom Exams.
 _Avoid_: Global scoreboard, public spreadsheet
 
 **Extraction Prompt**:
-The built-in instruction template inside **Add Exam**â€”offered in two modes (**Question Paper Only** with AI-generated answers, and **Question Paper + Answer Sheet** for official keys)â€”that a candidate copies into Google Gemini to convert CA or ICAB Certificate Level PDFs into a valid Custom Exam.
+The built-in instruction template inside **Add Exam**—offered in two modes (**Without Answers** with AI-generated answers, and **With Answers** for official keys/solutions)—that a candidate copies into Google Gemini to convert ICAB exam PDFs or curate ICAEW/Kaplan/BPP question banks into an ICAB Syllabus 2025–aligned Custom Exam.
 _Avoid_: Converter prompt, PDF prompt

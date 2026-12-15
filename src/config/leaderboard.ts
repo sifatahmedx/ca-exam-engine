@@ -27,6 +27,7 @@ export interface OfficialLeaderboardCourse {
   shortLabel: string;
   subject: string;
   totalMarks: number;
+  officialExamCount?: number;
 }
 
 export const OFFICIAL_LEADERBOARD_COURSES: readonly OfficialLeaderboardCourse[] = [
@@ -89,4 +90,53 @@ export function isOfficialLeaderboardCourse(
   slug: string | undefined,
 ): slug is string {
   return typeof slug === 'string' && OFFICIAL_SLUG_SET.has(slug);
+}
+
+export function getCourseBySlug(
+  slug: string | undefined,
+): OfficialLeaderboardCourse | undefined {
+  if (!slug) return undefined;
+  return OFFICIAL_LEADERBOARD_COURSES.find((course) => course.slug === slug);
+}
+
+export function inferCourseSlugFromSubject(
+  subject: string | undefined,
+): string | null {
+  const normalized = (subject ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+  if (!normalized) return null;
+  if (normalized === 'accounting' || normalized.includes('financial accounting')) {
+    return 'icab-accounting-sample';
+  }
+  if (normalized === 'assurance' || normalized.includes('audit')) {
+    return 'icab-assurance-sample';
+  }
+  if (
+    normalized === 'business technology and finance' ||
+    normalized === 'business and finance' ||
+    normalized === 'business technology finance'
+  ) {
+    return 'icab-business-and-finance-sample';
+  }
+  if (normalized === 'law' || normalized === 'business law') {
+    return 'icab-business-law-sample';
+  }
+  if (
+    normalized === 'information technology' ||
+    normalized === 'info tech' ||
+    normalized === 'it'
+  ) {
+    return 'icab-information-technology-sample';
+  }
+  if (normalized === 'management information' || normalized === 'mgt') {
+    return 'icab-management-information-sample';
+  }
+  if (normalized === 'principles of taxation' || normalized === 'taxation') {
+    return 'icab-principles-of-taxation-sample';
+  }
+  return null;
 }

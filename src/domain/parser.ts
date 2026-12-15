@@ -1,3 +1,4 @@
+import { clampExamDurationMinutes } from './timer';
 import type {
   AttemptExam,
   AttemptProFormaRow,
@@ -1029,7 +1030,7 @@ export function validateExamData(data: unknown): ParseExamResult {
       message: 'durationMinutes must be a positive number greater than 0.',
     });
   } else {
-    durationMinutes = data.durationMinutes;
+    durationMinutes = clampExamDurationMinutes(data.durationMinutes);
   }
 
   // passPercentage (optional, 0..100, default 50)

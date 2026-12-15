@@ -4,7 +4,7 @@ status: accepted
 
 # Wall-clock Deadline (`endsAt`) instead of paused `remainingSeconds`
 
-An active Attempt persists an absolute wall-clock Deadline (`endsAt = startedAt + durationMinutes * 60_000`) rather than decrementing a saved `remainingSeconds` counter. Closing or backgrounding the browser tab does not pause the exam clock; if the Deadline has already passed when the student reopens the app, the Attempt auto-submits immediately using the saved Answers and records the full duration as time taken.
+An active Attempt persists an absolute wall-clock Deadline (`endsAt = startedAt + durationMinutes * 60_000`) rather than decrementing a saved `remainingSeconds` counter. Exam durations are capped at **120 minutes maximum** across exam parsing, Attempt start overrides, and server-side attempt sessions. Closing or backgrounding the browser tab does not pause the exam clock; if the Deadline has already passed when the student reopens the app, the Attempt auto-submits immediately using the saved Answers and records the full duration as time taken.
 
 ## Considered Options
 

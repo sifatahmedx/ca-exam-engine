@@ -4,8 +4,10 @@ import {
   OFFICIAL_LEADERBOARD_COURSES,
 } from '../config/leaderboard';
 import {
+  computeCourseLeaderboard,
   fetchLeaderboard,
   isCodeName,
+  loadLocalExamLeaderboards,
   loadLocalLeaderboard,
   loadSavedStudentName,
   normalizeStudentName,
@@ -422,5 +424,182 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     const fetchRes = await fetchLeaderboard('https://example.test/exec');
     expect(fetchRes.mode).toBe('local');
     expect(fetchRes.error).toContain('temporarily unreachable');
+  });
+
+  it('aggregates cumulative marks across multiple official exams and enforces tie-breakers', () => {
+    const officialExams = [
+      {
+        examId: 'icab-accounting-sample',
+        courseSlug: 'icab-accounting-sample',
+        title: 'Sample Paper 1',
+        subject: 'Accounting',
+        totalMarks: 100,
+        examKind: 'official' as const,
+        isOfficial: true,
+      },
+      {
+        examId: 'acc-paper-2',
+        courseSlug: 'icab-accounting-sample',
+        title: 'Sample Paper 2',
+        subject: 'Accounting',
+        totalMarks: 50,
+        examKind: 'official' as const,
+        isOfficial: true,
+      },
+      {
+        examId: 'custom-unapproved',
+        courseSlug: 'icab-accounting-sample',
+        title: 'Unapproved Practice',
+        subject: 'Accounting',
+        totalMarks: 100,
+        examKind: 'custom' as const,
+        isOfficial: false,
+      },
+    ];
+
+    const examBoards = {
+      'icab-accounting-sample': [
+        {
+          examId: 'icab-accounting-sample',
+          courseSlug: 'icab-accounting-sample',
+          studentKey: 'name:alice',
+          studentName: 'Alice',
+          earnedMarks: 80,
+          totalMarks: 100,
+          percentage: 80,
+          timeTakenSeconds: 1800,
+          submittedAt: 1000,
+        },
+        {
+          examId: 'icab-accounting-sample',
+          courseSlug: 'icab-accounting-sample',
+          studentKey: 'name:bob',
+          studentName: 'Bob',
+          earnedMarks: 40,
+          totalMarks: 100,
+          percentage: 40,
+          timeTakenSeconds: 900,
+          submittedAt: 1500,
+        },
+        {
+          examId: 'icab-accounting-sample',
+          courseSlug: 'icab-accounting-sample',
+          studentKey: 'name:cara',
+          studentName: 'Cara',
+          earnedMarks: 80,
+          totalMarks: 100,
+          percentage: 80,
+          timeTakenSeconds: 1200,
+          submittedAt: 2000,
+        },
+      ],
+      'acc-paper-2': [
+        {
+          examId: 'acc-paper-2',
+          courseSlug: 'icab-accounting-sample',
+          studentKey: 'name:bob',
+          studentName: 'Bob',
+          earnedMarks: 40,
+          totalMarks: 50,
+          percentage: 80,
+          timeTakenSeconds: 600,
+          submittedAt: 3000,
+        },
+        {
+          examId: 'acc-paper-2',
+          courseSlug: 'icab-accounting-sample',
+          studentKey: 'name:dave',
+          studentName: 'Dave',
+          earnedMarks: 15, // 30% (< 33%) -> excluded
+          totalMarks: 50,
+          percentage: 30,
+          timeTakenSeconds: 500,
+          submittedAt: 3500,
+        },
+      ],
+      'custom-unapproved': [
+        {
+          examId: 'custom-unapproved',
+          courseSlug: 'icab-accounting-sample',
+          studentKey: 'name:dave',
+          studentName: 'Dave',
+          earnedMarks: 95,
+          totalMarks: 100,
+          percentage: 95,
+          timeTakenSeconds: 400,
+          submittedAt: 4000,
+        },
+      ],
+    };
+
+    const overall = computeCourseLeaderboard(
+      'icab-accounting-sample',
+      officialExams,
+      examBoards,
+    );
+
+    // Dave's 30% official attempt and unapproved custom exam are excluded
+    expect(overall.map((e) => e.studentName)).toEqual(['Cara', 'Alice', 'Bob']);
+
+    // Cara (80/100 = 80% avg) beats Alice (80/100 = 80% avg, slower time)
+    // and both beat Bob (40+40 = 80/150 = 53.33% avg) on attempted average %
+    expect(overall[0]).toMatchObject({
+      studentName: 'Cara',
+      earnedMarks: 80,
+      totalMarks: 150,
+      averagePercentage: 80,
+      examsCompleted: 1,
+      totalOfficialExams: 2,
+    });
+    expect(overall[1]).toMatchObject({
+      studentName: 'Alice',
+      earnedMarks: 80,
+      totalMarks: 150,
+      averagePercentage: 80,
+    });
+    expect(overall[2]).toMatchObject({
+      studentName: 'Bob',
+      earnedMarks: 80,
+      totalMarks: 150,
+      averagePercentage: 53.33,
+      examsCompleted: 2,
+      totalOfficialExams: 2,
+      timeTakenSeconds: 1500,
+    });
+
+    // Promoting the custom exam carries over Dave's 95/100 immediately
+    const promoted = officialExams.map((e) =>
+      e.examId === 'custom-unapproved' ? { ...e, isOfficial: true } : e,
+    );
+    const afterPromotion = computeCourseLeaderboard(
+      'icab-accounting-sample',
+      promoted,
+      examBoards,
+    );
+    expect(afterPromotion[0].studentName).toBe('Dave');
+    expect(afterPromotion[0].earnedMarks).toBe(95);
+    expect(afterPromotion[0].totalMarks).toBe(250);
+  });
+
+  it('tracks standalone Custom Exam per-exam rankings without affecting Course Overall', async () => {
+    const res = await submitLeaderboardScore({
+      examId: 'custom-exam-123',
+      examKind: 'custom',
+      isOfficial: false,
+      examTitle: 'Extra Accounting Mock',
+      courseSlug: 'icab-accounting-sample',
+      studentName: 'Nadia Islam',
+      earnedMarks: 88,
+      totalMarks: 100,
+      percentage: 88,
+      timeTakenSeconds: 900,
+      submittedAt: 5000,
+    });
+
+    expect(res.status).toBe('local-only');
+    expect(res.isOfficial).toBe(false);
+    expect(res.rank).toBe(1);
+    expect(loadLocalLeaderboard()['icab-accounting-sample']).toHaveLength(0);
+    expect(loadLocalExamLeaderboards()['custom-exam-123']).toHaveLength(1);
   });
 });

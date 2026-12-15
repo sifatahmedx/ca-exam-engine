@@ -17,7 +17,7 @@ export function AppFooter({ maxWidthClass = 'max-w-6xl' }: AppFooterProps) {
           <span className="text-white/75">· ICAB Certificate Level Practice</span>
         </span>
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-white/80">
-          <span>Built on skeleton by</span>
+          <span>Skeleton by</span>
           <a
             href="https://github.com/siyam-eng"
             target="_blank"

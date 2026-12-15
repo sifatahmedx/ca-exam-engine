@@ -109,6 +109,7 @@ describe('CA Exam Engine UI integration', () => {
 
     // Footer credits for Siyam Ahmed and Sifat Ahmed
     const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByText('Skeleton by')).toBeInTheDocument();
     expect(within(footer).getByRole('link', { name: 'Siyam Ahmed' })).toHaveAttribute(
       'href',
       'https://github.com/siyam-eng',
@@ -531,13 +532,27 @@ describe('CA Exam Engine UI integration', () => {
       within(addDialog).getByText(/First have Google Gemini prepare your exam/i),
     ).toBeInTheDocument();
     expect(
-      within(addDialog).getByRole('button', { name: /Question Paper Only/i }),
+      within(addDialog).getByRole('button', { name: /Without Answers/i }),
     ).toBeInTheDocument();
     expect(
-      within(addDialog).getByRole('button', { name: /Question Paper \+ Answer Sheet/i }),
+      within(addDialog).getByRole('button', { name: /With Answers/i }),
     ).toBeInTheDocument();
     expect(within(addDialog).getByRole('button', { name: /Copy Prompt/i })).toBeInTheDocument();
     expect(within(addDialog).queryByText(/OUTPUT FORMAT/i)).not.toBeInTheDocument();
+
+    // Frosted-glass "How it works" instruction toggle starts collapsed and expands/collapses cleanly
+    const howItWorksBtn = within(addDialog).getByRole('button', { name: /How it works/i });
+    expect(howItWorksBtn).toHaveClass('icab-glass-info');
+    expect(howItWorksBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(within(addDialog).queryByText(/Quick guide: Making to uploading JSON/i)).not.toBeInTheDocument();
+
+    await user.click(howItWorksBtn);
+    expect(howItWorksBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(within(addDialog).getByText(/Quick guide: Making to uploading JSON/i)).toBeInTheDocument();
+    expect(within(addDialog).getByText(/ICAEW \/ Kaplan \/ BPP question bank/i)).toBeInTheDocument();
+    await user.click(howItWorksBtn);
+    expect(howItWorksBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(within(addDialog).queryByText(/Quick guide: Making to uploading JSON/i)).not.toBeInTheDocument();
 
     // Dropdown reveals and hides the prompt text on click
     await user.click(within(addDialog).getByRole('button', { name: /Show prompt/i }));
@@ -577,9 +592,16 @@ describe('CA Exam Engine UI integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Open Leaderboard via glassy button beside Add Exam
-    await user.click(screen.getByRole('button', { name: /^Leaderboard$/i }));
+    // Open Leaderboard via glassy baby-pink button beside Add Exam
+    const leaderboardBtn = screen.getByRole('button', { name: /^Leaderboard$/i });
+    await user.click(leaderboardBtn);
+    expect(leaderboardBtn).toHaveClass('icab-glass-baby-pink');
     const boardsRegion = screen.getByRole('region', { name: /Course Leaderboards/i });
+    expect(
+      within(boardsRegion).getByText(
+        /Best qualifying scores \(33%\+\) summed per course/i,
+      ),
+    ).toBeInTheDocument();
     expect(
       within(boardsRegion).getByRole('article', { name: 'Accounting Leaderboard' }),
     ).toBeInTheDocument();
@@ -683,6 +705,30 @@ describe('CA Exam Engine UI integration', () => {
     const accBoard = screen.getByRole('article', { name: 'Accounting Leaderboard' });
     expect(within(accBoard).getByText('Nadia Islam')).toBeInTheDocument();
     expect(within(accBoard).getByText('47.62%')).toBeInTheDocument();
+  });
+
+  it('shows inline exam selector and quick Ranks shortcut for Custom Exams under a course', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const startModal = await importTestExamViaModal(user);
+    await user.click(within(startModal).getByRole('button', { name: /^Cancel$/i }));
+
+    const library = screen.getByRole('region', { name: /Exams Library/i });
+    const ranksBtn = within(library).getByRole('button', {
+      name: `View Leaderboard for ${TEST_CA_EXAM.examTitle}`,
+    });
+    await user.click(ranksBtn);
+
+    const accBoard = await screen.findByRole('article', {
+      name: 'Accounting Leaderboard',
+    });
+    expect(
+      within(accBoard).getByRole('button', { name: 'Course Overall' }),
+    ).toBeInTheDocument();
+    expect(
+      within(accBoard).getByText(/Custom · Not in Course Overall/i),
+    ).toBeInTheDocument();
   });
 
   it('auto-submits when live timer reaches 00:00', async () => {
