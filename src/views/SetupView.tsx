@@ -13,6 +13,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { CLOUDFLARE_API_BASE_URL } from '../config/api';
 import { getCAExams } from '../data/caExams';
 import { formatMMSS } from '../domain/timer';
 import type {
@@ -59,7 +60,7 @@ export interface SetupViewProps {
   customExams: SavedCustomExam[];
   customExamsLoading: boolean;
   customExamSaveWarning?: string | null;
-  onImportCustomExam: (exam: Exam) => Promise<void>;
+  onImportCustomExam: (exam: Exam, addedBy: string) => Promise<void>;
   onDeleteCustomExam: (id: string) => Promise<void> | void;
   onSelectCAExam: (slug: string) => Promise<ValidationIssue[]>;
   historyEntries: HistoryEntry[];
@@ -83,6 +84,8 @@ interface ExamCardItem {
   durationMinutes?: number;
   exhibitCount?: number;
   keyStatus?: ExamKeyStatus;
+  addedBy?: string;
+  canDelete?: boolean;
   caSlug?: string;
   customEntry?: SavedCustomExam;
 }
@@ -160,6 +163,8 @@ export function SetupView({
       durationMinutes: entry.exam.durationMinutes,
       exhibitCount: countCustomExamExhibits(entry.exam),
       keyStatus: entry.exam.keyStatus,
+      addedBy: entry.addedBy,
+      canDelete: entry.source !== 'cloud' && CLOUDFLARE_API_BASE_URL.length === 0,
       customEntry: entry,
     }));
 
@@ -267,8 +272,8 @@ export function SetupView({
     }
   }
 
-  async function handleModalImportExam(exam: Exam) {
-    await onImportCustomExam(exam);
+  async function handleModalImportExam(exam: Exam, addedBy: string) {
+    await onImportCustomExam(exam, addedBy);
     setAddExamModalOpen(false);
     setActiveTab('exams');
   }
@@ -488,7 +493,7 @@ export function SetupView({
                       key={card.key}
                       className="icab-exam-card icab-card-enter group relative flex flex-col justify-between rounded-[6px]"
                     >
-                      {card.kind === 'custom' && card.customEntry && (
+                      {card.kind === 'custom' && card.customEntry && card.canDelete && (
                         <button
                           type="button"
                           onClick={() => setPendingDeleteCustomExam(card.customEntry!)}
@@ -509,7 +514,7 @@ export function SetupView({
                         <div className="space-y-3">
                           <div
                             className={`flex flex-wrap items-center gap-1.5 ${
-                              card.kind === 'custom' ? 'pr-8' : ''
+                              card.kind === 'custom' && card.canDelete ? 'pr-8' : ''
                             }`}
                           >
                             {card.subjects.map((subject) => (
@@ -523,6 +528,11 @@ export function SetupView({
                             {card.kind === 'custom' && (
                               <span className="inline-flex items-center rounded-[4px] border border-[#ced4da] bg-[#f8f9fa] px-2.5 py-0.5 text-xs font-medium text-[#495057]">
                                 Custom
+                              </span>
+                            )}
+                            {card.kind === 'custom' && card.addedBy && (
+                              <span className="inline-flex items-center rounded-[4px] border border-[#b8d4e0] bg-[#e7f3f5]/75 px-2.5 py-0.5 text-xs font-medium text-[#004F81]">
+                                Added by {card.addedBy}
                               </span>
                             )}
                           </div>

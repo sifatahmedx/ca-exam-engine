@@ -6,6 +6,7 @@ import {
   type OfficialLeaderboardCourse,
 } from '../config/leaderboard';
 import type {
+  AnswerValue,
   LeaderboardData,
   LeaderboardEntry,
   LeaderboardSubmitOutcome,
@@ -394,9 +395,62 @@ export async function fetchLeaderboard(
   }
 }
 
+function resolveApiBaseUrl(apiUrlOverride?: string): string {
+  const candidate = (apiUrlOverride ?? LEADERBOARD_API_URL).trim();
+  if (!candidate) return '';
+  return candidate.replace(/\/api\/leaderboard\/?$/i, '').replace(/\/+$/, '');
+}
+
+export interface StartServerAttemptParams {
+  courseSlug: string;
+  studentName: string;
+  durationMinutes: number;
+}
+
+export async function startServerAttempt(
+  params: StartServerAttemptParams,
+  apiUrlOverride?: string,
+): Promise<string | null> {
+  const apiBase = resolveApiBaseUrl(apiUrlOverride);
+  if (!apiBase) return null;
+
+  const normalizedName = normalizeStudentName(params.studentName);
+  if (!isOfficialLeaderboardCourse(params.courseSlug) || !normalizedName) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(`${apiBase}/api/attempts/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        courseSlug: params.courseSlug,
+        studentName: normalizedName,
+        durationMinutes: params.durationMinutes,
+      }),
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const payload = (await response.json()) as {
+      ok?: boolean;
+      attemptToken?: unknown;
+    };
+    return typeof payload.attemptToken === 'string' && payload.attemptToken.length > 0
+      ? payload.attemptToken
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface SubmitLeaderboardScoreParams {
   courseSlug?: string;
   studentName?: string;
+  serverAttemptToken?: string;
+  answers?: Record<number, AnswerValue>;
   earnedMarks: number;
   totalMarks: number;
   percentage: number;
@@ -409,7 +463,7 @@ export async function submitLeaderboardScore(
   params: SubmitLeaderboardScoreParams,
   apiUrlOverride?: string,
 ): Promise<LeaderboardSubmitOutcome> {
-  const apiUrl = (apiUrlOverride ?? LEADERBOARD_API_URL).trim();
+  const apiBase = resolveApiBaseUrl(apiUrlOverride);
   const normalizedName = normalizeStudentName(params.studentName ?? '');
   if (
     params.isRetryAttempt ||
@@ -418,7 +472,7 @@ export async function submitLeaderboardScore(
   ) {
     return {
       status: 'ineligible',
-      mode: apiUrl ? 'online' : 'local',
+      mode: apiBase ? 'online' : 'local',
       message: '',
     };
   }
@@ -431,7 +485,7 @@ export async function submitLeaderboardScore(
   if (params.percentage < LEADERBOARD_MIN_PERCENTAGE) {
     return {
       status: 'below-threshold',
-      mode: apiUrl ? 'online' : 'local',
+      mode: apiBase ? 'online' : 'local',
       message: `Score at least ${LEADERBOARD_MIN_PERCENTAGE}% of total allocated marks to qualify for the ${courseTitle} Leaderboard.`,
     };
   }
@@ -454,7 +508,7 @@ export async function submitLeaderboardScore(
     entry.studentKey,
   );
 
-  if (!apiUrl) {
+  if (!apiBase) {
     return {
       status: 'local-only',
       mode: 'local',
@@ -466,13 +520,26 @@ export async function submitLeaderboardScore(
     };
   }
 
+  if (!params.serverAttemptToken) {
+    return {
+      status: 'local-only',
+      mode: 'local',
+      rank: localRank.rank,
+      totalRanked: localRank.totalRanked,
+      message: `${courseTitle} score saved on this device (start a fresh attempt while online to submit verified rankings).`,
+    };
+  }
+
   try {
-    const response = await fetch(apiUrl, {
+    const response = await fetch(`${apiBase}/api/attempts/submit`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(entry),
+      body: JSON.stringify({
+        attemptToken: params.serverAttemptToken,
+        answers: params.answers ?? {},
+      }),
     });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
@@ -483,6 +550,15 @@ export async function submitLeaderboardScore(
       courseDefinitions?: unknown;
       courses?: unknown;
     };
+
+    if (payload.status === 'below-threshold') {
+      return {
+        status: 'below-threshold',
+        mode: 'online',
+        message: `Score at least ${LEADERBOARD_MIN_PERCENTAGE}% of total allocated marks to qualify for the ${courseTitle} Leaderboard.`,
+      };
+    }
+
     const courseDefinitions = parseCourseDefinitions(payload);
     const normalized = payload.courses
       ? normalizeLeaderboardPayload(

@@ -25,9 +25,15 @@ import { clearHistory, listHistory } from './storage/historyDb';
 async function importTestExamViaModal(
   user: ReturnType<typeof userEvent.setup>,
   exam = TEST_CA_EXAM,
+  addedBy = 'Sifat Ahmed',
 ) {
   await user.click(screen.getByRole('button', { name: /Add Exam/i }));
   const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
+  const uploaderInput = within(addDialog).getByLabelText(/Your Name/i);
+  if ((uploaderInput as HTMLInputElement).value !== addedBy) {
+    await user.clear(uploaderInput);
+    await user.type(uploaderInput, addedBy);
+  }
   await user.click(within(addDialog).getByRole('tab', { name: /Paste from Gemini/i }));
   const textarea = within(addDialog).getByLabelText(/Paste Gemini's reply/i);
   fireEvent.change(textarea, {
@@ -167,6 +173,7 @@ describe('CA Exam Engine UI integration', () => {
     await user.click(within(startModal).getByRole('button', { name: /^Cancel$/i }));
     const library = screen.getByRole('region', { name: /Exams Library/i });
     expect(within(library).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
+    expect(within(library).getByText('Added by Sifat Ahmed')).toBeInTheDocument();
 
     const filters = screen.getByRole('group', { name: /Filter Exams by Subject/i });
     await user.click(within(filters).getByRole('button', { name: /^Custom/i }));
@@ -542,6 +549,13 @@ describe('CA Exam Engine UI integration', () => {
     fireEvent.change(within(addDialog).getByLabelText(/Paste Gemini's reply/i), {
       target: { value: '{"examTitle": "", "durationMinutes": 0}' },
     });
+    // Requires Your Name before importing
+    await user.click(within(addDialog).getByRole('button', { name: /^Add Exam$/i }));
+    expect(
+      within(addDialog).getByText(/Please enter your name/i),
+    ).toBeInTheDocument();
+
+    await user.type(within(addDialog).getByLabelText(/Your Name/i), 'Sifat Ahmed');
     await user.click(within(addDialog).getByRole('button', { name: /^Add Exam$/i }));
     const alert = within(addDialog).getByRole('alert', { name: /Exam validation errors/i });
     expect(within(alert).getByText(/examTitle must be a non-empty string\./i)).toBeInTheDocument();

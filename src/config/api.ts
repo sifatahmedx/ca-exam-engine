@@ -5,7 +5,7 @@
  * `VITE_API_BASE_URL` is explicitly provided.
  */
 export const DEFAULT_CLOUDFLARE_API_BASE_URL =
-  'https://ca-exam-engine-api.ca-exam-engine.workers.dev';
+  'https://ca-exam-engine.ca-exam-engine.workers.dev';
 
 export const CLOUDFLARE_API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ??

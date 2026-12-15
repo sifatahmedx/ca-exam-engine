@@ -10,6 +10,7 @@ import {
   loadSavedStudentName,
   normalizeStudentName,
   saveStudentName,
+  startServerAttempt,
   submitLeaderboardScore,
   toStudentKey,
 } from './leaderboard';
@@ -266,9 +267,16 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     expect(result.data['icab-accounting-sample'][0].studentName).toBe('Nadia Islam');
   });
 
-  it('submits score online via application/json POST and computes live rank & kept-better status', async () => {
+  it('starts a server attempt token and submits raw answers via /api/attempts/submit without sending client marks', async () => {
     const fetchMock = vi
       .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          attemptToken: 'srv-token-123',
+        }),
+      })
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
@@ -278,7 +286,7 @@ describe('Leaderboard storage & 33% qualification rules', () => {
             'icab-accounting-sample': [
               {
                 courseSlug: 'icab-accounting-sample',
-                studentKey: 'nadia islam',
+                studentKey: 'name:nadiaislam',
                 studentName: 'Nadia Islam',
                 earnedMarks: 90,
                 totalMarks: 100,
@@ -288,7 +296,7 @@ describe('Leaderboard storage & 33% qualification rules', () => {
               },
               {
                 courseSlug: 'icab-accounting-sample',
-                studentKey: 'sifat ahmed',
+                studentKey: 'name:sifatahmed',
                 studentName: 'Sifat Ahmed',
                 earnedMarks: 75,
                 totalMarks: 100,
@@ -309,7 +317,7 @@ describe('Leaderboard storage & 33% qualification rules', () => {
             'icab-accounting-sample': [
               {
                 courseSlug: 'icab-accounting-sample',
-                studentKey: 'nadia islam',
+                studentKey: 'name:nadiaislam',
                 studentName: 'Nadia Islam',
                 earnedMarks: 90,
                 totalMarks: 100,
@@ -319,7 +327,7 @@ describe('Leaderboard storage & 33% qualification rules', () => {
               },
               {
                 courseSlug: 'icab-accounting-sample',
-                studentKey: 'sifat ahmed',
+                studentKey: 'name:sifatahmed',
                 studentName: 'Sifat Ahmed',
                 earnedMarks: 75,
                 totalMarks: 100,
@@ -333,10 +341,24 @@ describe('Leaderboard storage & 33% qualification rules', () => {
       });
     vi.stubGlobal('fetch', fetchMock);
 
+    const token = await startServerAttempt(
+      {
+        courseSlug: 'icab-accounting-sample',
+        studentName: 'Sifat Ahmed',
+        durationMinutes: 90,
+      },
+      'https://example.test/api/leaderboard',
+    );
+    expect(token).toBe('srv-token-123');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://example.test/api/attempts/start');
+
+    const answers = { 2: { kind: 'single-choice' as const, selectedIndex: 1 } };
     const updated = await submitLeaderboardScore(
       {
         courseSlug: 'icab-accounting-sample',
         studentName: 'Sifat Ahmed',
+        serverAttemptToken: token!,
+        answers,
         earnedMarks: 75,
         totalMarks: 100,
         percentage: 75,
@@ -350,26 +372,48 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     expect(updated.rank).toBe(2);
     expect(updated.totalRanked).toBe(2);
     expect(updated.message).toContain('Ranked #2 of 2');
-    expect(fetchMock.mock.calls[0][1]).toMatchObject({
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    expect(fetchMock.mock.calls[1][0]).toBe('https://example.test/api/attempts/submit');
+    const submittedBody = JSON.parse(String(fetchMock.mock.calls[1][1].body));
+    expect(submittedBody).toEqual({
+      attemptToken: 'srv-token-123',
+      answers,
     });
+    expect(submittedBody.earnedMarks).toBeUndefined();
+    expect(submittedBody.percentage).toBeUndefined();
 
     const keptBetter = await submitLeaderboardScore(
       {
         courseSlug: 'icab-accounting-sample',
         studentName: 'Sifat Ahmed',
+        serverAttemptToken: 'srv-token-456',
+        answers,
         earnedMarks: 60,
         totalMarks: 100,
         percentage: 60,
         timeTakenSeconds: 1500,
         submittedAt: 3000,
       },
-      'https://example.test/exec',
+      'https://example.test/api/leaderboard',
     );
     expect(keptBetter.status).toBe('kept-better');
     expect(keptBetter.rank).toBe(2);
     expect(keptBetter.message).toContain('#2 of 2');
+
+    // Missing server token when online falls back to local-only notice cleanly
+    const missingToken = await submitLeaderboardScore(
+      {
+        courseSlug: 'icab-accounting-sample',
+        studentName: 'Sifat Ahmed',
+        earnedMarks: 75,
+        totalMarks: 100,
+        percentage: 75,
+        timeTakenSeconds: 1400,
+        submittedAt: 4000,
+      },
+      'https://example.test/api/leaderboard',
+    );
+    expect(missingToken.status).toBe('local-only');
+    expect(missingToken.mode).toBe('local');
   });
 
   it('falls back cleanly to cached local leaderboard when network fails', async () => {

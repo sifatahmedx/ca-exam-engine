@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CLOUDFLARE_API_BASE_URL } from './config/api';
+import { isOfficialLeaderboardCourse } from './config/leaderboard';
 import { loadCAExam } from './data/caExams';
 import { stripAnswerSecrets } from './domain/parser';
 import { buildRetryExam, scoreAttempt } from './domain/scoring';
@@ -35,6 +37,8 @@ import {
 } from './storage/historyDb';
 import {
   loadSavedStudentName,
+  normalizeStudentName,
+  startServerAttempt,
   submitLeaderboardScore,
 } from './storage/leaderboard';
 import { ExamView } from './views/ExamView';
@@ -178,6 +182,11 @@ export function App() {
   const activeAttemptRef = useRef<ActiveAttempt | null>(activeAttempt);
   activeAttemptRef.current = activeAttempt;
 
+  const pendingAttemptTokenRef = useRef<{
+    attemptId: string;
+    promise: Promise<string | null>;
+  } | null>(null);
+
   const persistedBootEntryIdRef = useRef<string | null>(null);
 
   const refreshHistory = useCallback(async () => {
@@ -295,11 +304,14 @@ export function App() {
   );
 
   const handleImportCustomExam = useCallback(
-    async (exam: Exam) => {
+    async (exam: Exam, addedBy: string) => {
+      const normalizedAuthor = normalizeStudentName(addedBy) || 'Anonymous';
       const entry: SavedCustomExam = {
         id: createUniqueId('custom-exam'),
         exam,
         addedAt: Date.now(),
+        addedBy: normalizedAuthor,
+        source: CLOUDFLARE_API_BASE_URL ? 'cloud' : 'local',
       };
       const saveRes = await saveCustomExam(entry);
       if (saveRes.ok) {
@@ -357,6 +369,40 @@ export function App() {
       setStagedExam(null);
       setActiveAttempt(attempt);
       scrollToTopInstant();
+
+      if (
+        !isRetryAttempt &&
+        isOfficialLeaderboardCourse(meta?.examSlug) &&
+        studentName
+      ) {
+        const targetAttemptId = attempt.attemptId;
+        const tokenPromise = startServerAttempt({
+          courseSlug: meta.examSlug,
+          studentName,
+          durationMinutes: normalizedOverrides.durationMinutes,
+        }).then((token) => {
+          if (token) {
+            const latest = activeAttemptRef.current;
+            if (latest && latest.attemptId === targetAttemptId) {
+              const withToken: ActiveAttempt = {
+                ...latest,
+                serverAttemptToken: token,
+              };
+              saveActiveAttempt(withToken);
+              activeAttemptRef.current = withToken;
+              setActiveAttempt(withToken);
+            }
+          }
+          return token;
+        });
+
+        pendingAttemptTokenRef.current = {
+          attemptId: targetAttemptId,
+          promise: tokenPromise,
+        };
+      } else {
+        pendingAttemptTokenRef.current = null;
+      }
     },
     [],
   );
@@ -444,18 +490,33 @@ export function App() {
       scrollToTopInstant();
       void persistHistoryEntry(entry);
 
-      void submitLeaderboardScore({
-        courseSlug: entry.examSlug,
-        studentName: entry.studentName,
-        earnedMarks: entry.result.earnedMarks,
-        totalMarks: entry.result.totalMarks,
-        percentage: entry.result.percentage,
-        timeTakenSeconds: entry.timeTakenSeconds,
-        submittedAt: entry.submittedAt,
-        isRetryAttempt: entry.isRetryAttempt,
-      }).then((outcome) => {
+      const pendingToken = pendingAttemptTokenRef.current;
+      pendingAttemptTokenRef.current = null;
+
+      void (async () => {
+        let serverAttemptToken = current.serverAttemptToken;
+        if (
+          !serverAttemptToken &&
+          pendingToken &&
+          pendingToken.attemptId === current.attemptId
+        ) {
+          serverAttemptToken = (await pendingToken.promise) ?? undefined;
+        }
+
+        const outcome = await submitLeaderboardScore({
+          courseSlug: entry.examSlug,
+          studentName: entry.studentName,
+          serverAttemptToken,
+          answers: current.answers,
+          earnedMarks: entry.result.earnedMarks,
+          totalMarks: entry.result.totalMarks,
+          percentage: entry.result.percentage,
+          timeTakenSeconds: entry.timeTakenSeconds,
+          submittedAt: entry.submittedAt,
+          isRetryAttempt: entry.isRetryAttempt,
+        });
         setLeaderboardOutcome(outcome);
-      });
+      })();
     },
     [persistHistoryEntry],
   );

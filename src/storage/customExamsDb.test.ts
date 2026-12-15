@@ -126,24 +126,35 @@ describe('customExamsDb IndexedDB persistence (ADR-0001)', () => {
     expect(deleted.available).toBe(false);
   });
 
-  it('syncs Custom Exams with Cloudflare D1 API and falls back to IndexedDB when offline', async () => {
-    const cloudExam = makeCustomExam(10, 9_000);
+  it('syncs Custom Exams with author attribution to Cloudflare D1 and disables public cloud deletion', async () => {
+    const cloudExam: SavedCustomExam = {
+      ...makeCustomExam(10, 9_000),
+      addedBy: 'Sifat Ahmed',
+    };
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ ok: true, id: cloudExam.id, addedAt: cloudExam.addedAt }),
+        json: async () => ({
+          ok: true,
+          id: cloudExam.id,
+          addedAt: cloudExam.addedAt,
+          addedBy: 'Sifat Ahmed',
+        }),
       })
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           ok: true,
-          exams: [{ id: cloudExam.id, addedAt: cloudExam.addedAt, exam: cloudExam.exam }],
+          exams: [
+            {
+              id: cloudExam.id,
+              addedAt: cloudExam.addedAt,
+              addedBy: 'Sifat Ahmed',
+              exam: cloudExam.exam,
+            },
+          ],
         }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ ok: true, deletedId: cloudExam.id }),
       })
       .mockRejectedValueOnce(new Error('Network down'));
 
@@ -156,19 +167,25 @@ describe('customExamsDb IndexedDB persistence (ADR-0001)', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).addedBy).toBe(
+      'Sifat Ahmed',
+    );
 
     const listedCloud = await listCustomExams('https://example.test');
     expect(listedCloud.source).toBe('cloud');
-    expect(listedCloud.exams.map((e) => e.id)).toEqual(['custom-10']);
+    expect(listedCloud.exams).toHaveLength(1);
+    expect(listedCloud.exams[0].id).toBe('custom-10');
+    expect(listedCloud.exams[0].addedBy).toBe('Sifat Ahmed');
+    expect(listedCloud.exams[0].source).toBe('cloud');
 
-    const deleted = await deleteCustomExam(cloudExam.id, 'https://example.test');
-    expect(deleted.ok).toBe(true);
-    expect(fetchMock.mock.calls[2][0]).toBe('https://example.test/api/exams/custom-10');
-    expect(fetchMock.mock.calls[2][1]).toMatchObject({ method: 'DELETE' });
+    // Public deletion of cloud exams is disabled client-side
+    const deletedCloud = await deleteCustomExam(cloudExam.id, 'https://example.test');
+    expect(deletedCloud.ok).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
     await saveCustomExam(makeCustomExam(11, 10_000));
     const listedFallback = await listCustomExams('https://example.test');
     expect(listedFallback.source).toBe('local');
-    expect(listedFallback.exams.map((e) => e.id)).toEqual(['custom-11']);
+    expect(listedFallback.exams.map((e) => e.id)).toContain('custom-11');
   });
 });

@@ -273,6 +273,7 @@ export type AutoSubmittedReason = 'deadline-expired' | 'expired-on-reload';
 
 export interface ActiveAttempt {
   attemptId: string;
+  serverAttemptToken?: string;
   exam: Exam;
   examSlug?: string;
   studentName?: string;
@@ -426,6 +427,8 @@ export interface SavedCustomExam {
   id: string;
   exam: Exam;
   addedAt: number;
+  addedBy?: string;
+  source?: 'cloud' | 'local';
 }
 
 export interface ValidationIssue {

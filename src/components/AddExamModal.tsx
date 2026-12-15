@@ -1,50 +1,77 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertCircle, Upload, X } from 'lucide-react';
+import { AlertCircle, Upload, User, X } from 'lucide-react';
 import { parseExamJson } from '../domain/parser';
 import type { Exam, ValidationIssue } from '../domain/types';
+import {
+  loadSavedStudentName,
+  normalizeStudentName,
+  saveStudentName,
+} from '../storage/leaderboard';
 import { GeminiPromptPicker } from './GeminiPromptPicker';
 import { ModalDialog } from './ModalDialog';
 
 export interface AddExamModalProps {
   open: boolean;
   onClose: () => void;
-  onImportExam: (exam: Exam) => Promise<void> | void;
+  onImportExam: (exam: Exam, addedBy: string) => Promise<void> | void;
 }
 
 export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps) {
   const [loaderMode, setLoaderMode] = useState<'paste' | 'file'>('paste');
+  const [uploaderName, setUploaderName] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
   const [rawJson, setRawJson] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploaderInputRef = useRef<HTMLInputElement | null>(null);
+  const uploaderNameId = useId();
   const pasteTextareaId = useId();
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
+      setUploaderName(loadSavedStudentName());
+      setNameError(null);
+    } else {
       setLoaderMode('paste');
       setRawJson('');
       setIsDragging(false);
       setIsSaving(false);
+      setNameError(null);
       setValidationIssues([]);
     }
   }, [open]);
 
-  async function importValidExam(exam: Exam) {
+  function requireUploaderName(): string | null {
+    const normalized = normalizeStudentName(uploaderName);
+    if (!normalized) {
+      setNameError('Please enter your name so it can be assigned to this exam.');
+      uploaderInputRef.current?.focus();
+      return null;
+    }
+    setNameError(null);
+    return normalized;
+  }
+
+  async function importValidExam(exam: Exam, addedBy: string) {
     setIsSaving(true);
     setValidationIssues([]);
+    saveStudentName(addedBy);
     try {
-      await onImportExam(exam);
+      await onImportExam(exam, addedBy);
     } finally {
       setIsSaving(false);
     }
   }
 
   async function handleParseRawJson() {
+    const addedBy = requireUploaderName();
+    if (!addedBy) return;
     const result = parseExamJson(rawJson);
     if (result.ok) {
-      await importValidExam(result.exam);
+      await importValidExam(result.exam, addedBy);
     } else {
       setValidationIssues(result.issues);
     }
@@ -52,12 +79,14 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
 
   async function handleFile(file: File | null | undefined) {
     if (!file) return;
+    const addedBy = requireUploaderName();
+    if (!addedBy) return;
     setValidationIssues([]);
     try {
       const text = await file.text();
       const result = parseExamJson(text);
       if (result.ok) {
-        await importValidExam(result.exam);
+        await importValidExam(result.exam, addedBy);
       } else {
         setValidationIssues(result.issues);
       }
@@ -146,6 +175,50 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
             </div>
           </section>
         )}
+
+        {/* Author Attribution (shared exam owner name) */}
+        <div className="space-y-1.5 rounded-xl border border-[#b8d4e0] bg-[#f4f8fa] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor={uploaderNameId}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#004F81]"
+            >
+              <User className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                Your Name <span className="text-rose-600">*</span>
+              </span>
+            </label>
+            <span className="text-[11px] text-slate-600">
+              Displayed as &ldquo;Added by &lt;Name&gt;&rdquo; on Cloudflare
+            </span>
+          </div>
+          <input
+            ref={uploaderInputRef}
+            id={uploaderNameId}
+            type="text"
+            required
+            maxLength={40}
+            value={uploaderName}
+            onChange={(e) => {
+              setUploaderName(e.target.value);
+              if (nameError && e.target.value.trim().length > 0) {
+                setNameError(null);
+              }
+            }}
+            placeholder="e.g. Sifat Ahmed"
+            aria-invalid={Boolean(nameError)}
+            className={`w-full rounded-lg border bg-white px-3 py-2 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+              nameError
+                ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
+                : 'border-slate-300 focus:border-[#00629E] focus:ring-[#00629E]/20'
+            }`}
+          />
+          {nameError && (
+            <p role="alert" className="text-xs font-medium text-rose-700">
+              {nameError}
+            </p>
+          )}
+        </div>
 
         {/* Step 1: Copy prompt for Google Gemini */}
         <section
