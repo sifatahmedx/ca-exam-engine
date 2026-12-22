@@ -1,0 +1,11 @@
+# Cloudflare Pages configuration for https://caexam.pages.dev
+# Never run plain `wrangler deploy` from repo root — use `npm run deploy`
+# for Pages or `npm run deploy:redirect` for the isolated redirect Worker.
+name = "caexam"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ca-exam-engine-db"
+database_id = "69bc6f45-0dc9-40ba-b833-46677be8666d"

@@ -1,49 +1,96 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   BookOpen,
   Clock,
   Eye,
-  FileJson,
   FileText,
   History,
   Info,
-  Play,
+  Plus,
   RotateCcw,
-  Sparkles,
   Trash2,
-  Upload,
+  Trophy,
   X,
 } from 'lucide-react';
-import { getFocusExams, loadFocusExam, type FocusExamMeta } from '../data/focusExams';
-import { SAMPLE_EXAM } from '../data/sampleExam';
-import { parseExamJson } from '../domain/parser';
-import { formatMMSS } from '../domain/timer';
+import { CLOUDFLARE_API_BASE_URL } from '../config/api';
+import {
+  IT_EXAM_NOTE,
+  inferCourseSlugFromSubject,
+  isInformationTechnologyExam,
+} from '../config/leaderboard';
+import { getCAExams } from '../data/caExams';
+import type { GuideSubjectSlug } from '../data/guideData';
+import { clampExamDurationMinutes, formatMMSS } from '../domain/timer';
 import type {
   Exam,
+  ExamKeyStatus,
   ExamOverrides,
   HistoryEntry,
+  SavedCustomExam,
   ValidationIssue,
 } from '../domain/types';
-import { ExtractionPromptModal } from '../components/ExtractionPromptModal';
+import type { OfficialExamOverride } from '../storage/customExamsDb';
+import { AddExamModal } from '../components/AddExamModal';
+import { AppFooter } from '../components/AppFooter';
+import { IcabBrandMark } from '../components/IcabBrandMark';
 import { ModalDialog } from '../components/ModalDialog';
+import { SegmentedToggle } from '../components/SegmentedToggle';
+import {
+  StartExamModal,
+  type StartExamMeta,
+  type StagedExamState,
+} from '../components/StartExamModal';
+import { GuideView } from './GuideView';
+import { LeaderboardView } from './LeaderboardView';
 import {
   formatAccuracy,
+  formatPercentage,
   formatScore,
   formatTimestamp,
   getSubjectCounts,
 } from '../utils/format';
+import { getSubjectBadgeClass } from '../utils/subjects';
+import {
+  compareExamTitles,
+  compareExamsBySubjectAndSequence,
+} from '../utils/examOrder';
 
-export interface StagedExamState {
-  exam: Exam;
-  overrides: ExamOverrides;
-  isRetryAttempt?: boolean;
+export type { StagedExamState };
+
+export interface LeaderboardFocusTarget {
+  courseSlug?: string | null;
+  examId?: string;
 }
 
 export interface SetupViewProps {
+  activeTab?: HomeTab;
+  onChangeTab?: (tab: HomeTab) => void;
+  guideSubject?: GuideSubjectSlug | null;
+  onSelectGuideSubject?: (slug: GuideSubjectSlug) => void;
+  onBackToGuideOverview?: () => void;
+  onLaunchExamsFromGuide?: (subjectFilter?: string) => void;
+  subjectFilter?: string;
+  onChangeSubjectFilter?: (subject: string) => void;
+  leaderboardFocus?: LeaderboardFocusTarget | null;
+  onChangeLeaderboardFocus?: (focus: LeaderboardFocusTarget | null) => void;
   stagedExam: StagedExamState | null;
   onStageExam: (staged: StagedExamState | null) => void;
-  onStartExam: (exam: Exam, overrides: ExamOverrides, isRetryAttempt?: boolean) => void;
+  onStartExam: (
+    exam: Exam,
+    overrides: ExamOverrides,
+    isRetryAttempt?: boolean,
+    meta?: StartExamMeta,
+  ) => void;
+  customExams: SavedCustomExam[];
+  officialExamOverrides?: Record<string, OfficialExamOverride>;
+  customExamsLoading: boolean;
+  customExamSaveWarning?: string | null;
+  onImportCustomExam: (exam: Exam, addedBy: string) => Promise<void>;
+  onSelectCustomExam?: (entry: SavedCustomExam) => void;
+  onDeleteCustomExam: (id: string) => Promise<void> | void;
+  onSelectCAExam: (slug: string) => Promise<ValidationIssue[]>;
   historyEntries: HistoryEntry[];
   historyAvailable: boolean;
   historyLoading: boolean;
@@ -53,22 +100,62 @@ export interface SetupViewProps {
   onClearHistory: () => void;
 }
 
-const SUBJECT_BADGE_STYLES: Record<string, string> = {
-  Bangla: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  English: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  'General Knowledge': 'bg-amber-50 text-amber-800 border-amber-200',
-};
+export type HomeTab = 'exams' | 'history' | 'guide' | 'leaderboard';
 
-function getSubjectBadgeClass(subject: string): string {
-  return (
-    SUBJECT_BADGE_STYLES[subject] ?? 'bg-slate-100 text-slate-700 border-slate-200'
-  );
+interface ExamCardItem {
+  key: string;
+  kind: 'ca' | 'custom';
+  title: string;
+  subjects: string[];
+  questionCount?: number;
+  totalMarks?: number;
+  durationMinutes?: number;
+  exhibitCount?: number;
+  keyStatus?: ExamKeyStatus;
+  addedBy?: string;
+  canDelete?: boolean;
+  caSlug?: string;
+  customEntry?: SavedCustomExam;
+}
+
+
+function countCustomExamExhibits(exam: Exam): number {
+  const topIds = new Set((exam.exhibits ?? []).map((ex) => ex.id));
+  let inlineCount = 0;
+  for (const question of exam.questions) {
+    if (question.kind === 'scenario' && question.exhibits) {
+      for (const exhibit of question.exhibits) {
+        if (!topIds.has(exhibit.id)) {
+          inlineCount += 1;
+        }
+      }
+    }
+  }
+  return topIds.size + inlineCount;
 }
 
 export function SetupView({
+  activeTab: controlledTab,
+  onChangeTab,
+  guideSubject: controlledGuideSubject,
+  onSelectGuideSubject,
+  onBackToGuideOverview,
+  onLaunchExamsFromGuide,
+  subjectFilter: controlledSubjectFilter,
+  onChangeSubjectFilter,
+  leaderboardFocus,
+  onChangeLeaderboardFocus,
   stagedExam,
   onStageExam,
   onStartExam,
+  customExams,
+  officialExamOverrides,
+  customExamsLoading,
+  customExamSaveWarning,
+  onImportCustomExam,
+  onSelectCustomExam,
+  onDeleteCustomExam,
+  onSelectCAExam,
   historyEntries,
   historyAvailable,
   historyLoading,
@@ -77,174 +164,313 @@ export function SetupView({
   onDeleteHistory,
   onClearHistory,
 }: SetupViewProps) {
-  const focusExams = useMemo(() => getFocusExams(), []);
-  const groupedFocusExams = useMemo(() => {
-    const map = new Map<string, FocusExamMeta[]>();
-    for (const meta of focusExams) {
-      const list = map.get(meta.subjectGroup);
-      if (list) {
-        list.push(meta);
-      } else {
-        map.set(meta.subjectGroup, [meta]);
-      }
-    }
-    return Array.from(map.entries());
-  }, [focusExams]);
+  const caExams = useMemo(() => getCAExams(), []);
 
-  const [loaderMode, setLoaderMode] = useState<'file' | 'paste'>('file');
-  const [rawJson, setRawJson] = useState('');
-  const [isDragging, setIsDragging] = useState(false);
+  const [uncontrolledTab, setUncontrolledTab] = useState<HomeTab>('exams');
+  const activeTab = controlledTab ?? uncontrolledTab;
+  const setActiveTab = (next: HomeTab) => {
+    setUncontrolledTab(next);
+    onChangeTab?.(next);
+  };
+  const [uncontrolledGuideSubject, setUncontrolledGuideSubject] =
+    useState<GuideSubjectSlug | null>(null);
+  const activeGuideSubject =
+    controlledGuideSubject !== undefined
+      ? controlledGuideSubject
+      : uncontrolledGuideSubject;
+  const [uncontrolledSubjectFilter, setUncontrolledSubjectFilter] =
+    useState<string>('All');
+  const subjectFilter = controlledSubjectFilter ?? uncontrolledSubjectFilter;
+  const setSubjectFilter = (next: string) => {
+    setUncontrolledSubjectFilter(next);
+    onChangeSubjectFilter?.(next);
+  };
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
   const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>([]);
-  const [promptModalOpen, setPromptModalOpen] = useState(false);
+
+  const [addExamModalOpen, setAddExamModalOpen] = useState(false);
   const [clearHistoryConfirmOpen, setClearHistoryConfirmOpen] = useState(false);
+  const [pendingDeleteCustomExam, setPendingDeleteCustomExam] =
+    useState<SavedCustomExam | null>(null);
 
-  const [durationInput, setDurationInput] = useState('');
-  const [negativeMarkInput, setNegativeMarkInput] = useState('');
+  const allExamCards = useMemo<ExamCardItem[]>(() => {
+    const customCards: ExamCardItem[] = customExams.map((entry) => ({
+      key: `custom:${entry.id}`,
+      kind: 'custom',
+      title: entry.exam.examTitle,
+      subjects: getSubjectCounts(entry.exam.questions).map((s) => s.subject),
+      questionCount: entry.exam.questions.length,
+      totalMarks: entry.exam.questions.reduce((sum, q) => sum + q.marks, 0),
+      durationMinutes: entry.exam.durationMinutes,
+      exhibitCount: countCustomExamExhibits(entry.exam),
+      keyStatus: entry.exam.keyStatus,
+      addedBy: entry.addedBy,
+      canDelete: entry.source !== 'cloud' && CLOUDFLARE_API_BASE_URL.length === 0,
+      customEntry: entry,
+    }));
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const previewCardRef = useRef<HTMLElement | null>(null);
-  const durationInputId = useId();
-  const negativeMarkInputId = useId();
-  const pasteTextareaId = useId();
+    const caCards: ExamCardItem[] = caExams.map((meta) => {
+      const override = officialExamOverrides?.[meta.slug];
+      return {
+        key: `ca:${meta.slug}`,
+        kind: 'ca',
+        title: override?.title || meta.label,
+        subjects: meta.subjects.length > 0 ? meta.subjects : [meta.subjectGroup],
+        questionCount: meta.questionCount,
+        totalMarks: override?.totalMarks ?? meta.totalMarks,
+        durationMinutes:
+          override?.durationMinutes !== undefined
+            ? clampExamDurationMinutes(override.durationMinutes)
+            : meta.durationMinutes,
+        exhibitCount: meta.exhibitCount,
+        keyStatus: meta.keyStatus,
+        caSlug: meta.slug,
+      };
+    });
 
-  useEffect(() => {
-    if (stagedExam) {
-      setDurationInput(String(stagedExam.overrides.durationMinutes));
-      setNegativeMarkInput(String(stagedExam.overrides.negativeMark));
-      if (typeof previewCardRef.current?.scrollIntoView === 'function') {
-        previewCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return [...customCards, ...caCards].sort((a, b) => {
+      const cmp = compareExamsBySubjectAndSequence(
+        { subject: a.subjects[0], title: a.title },
+        { subject: b.subjects[0], title: b.title },
+      );
+      if (cmp !== 0) return cmp;
+      return a.key.localeCompare(b.key);
+    });
+  }, [customExams, caExams, officialExamOverrides]);
+
+  const filterPills = useMemo(() => {
+    const discoveredSubjects = new Set<string>();
+    for (const card of allExamCards) {
+      for (const subject of card.subjects) {
+        discoveredSubjects.add(subject);
       }
     }
-  }, [stagedExam]);
 
-  const parsedDuration = Number(durationInput);
-  const isDurationValid =
-    durationInput.trim() !== '' &&
-    Number.isFinite(parsedDuration) &&
-    Number.isInteger(parsedDuration) &&
-    parsedDuration >= 1;
+    const orderedSubjects = Array.from(discoveredSubjects).sort((a, b) =>
+      a.localeCompare(b),
+    );
 
-  const parsedNegativeMark = Number(negativeMarkInput);
-  const isNegativeMarkValid =
-    negativeMarkInput.trim() !== '' &&
-    Number.isFinite(parsedNegativeMark) &&
-    parsedNegativeMark >= 0;
+    const pills: Array<{ id: string; label: string; count: number }> = [
+      { id: 'All', label: 'All', count: allExamCards.length },
+    ];
 
-  function stageLoadedExam(exam: Exam, overrides?: Partial<ExamOverrides>, isRetry = false) {
+    for (const subject of orderedSubjects) {
+      const count = allExamCards.filter((card) =>
+        card.subjects.includes(subject),
+      ).length;
+      if (count > 0) {
+        pills.push({ id: subject, label: subject, count });
+      }
+    }
+
+    return pills;
+  }, [allExamCards]);
+
+  const effectiveFilter = filterPills.some((p) => p.id === subjectFilter)
+    ? subjectFilter
+    : 'All';
+
+  const visibleExamCards = useMemo(() => {
+    if (effectiveFilter === 'All') return allExamCards;
+    return allExamCards
+      .filter((card) => card.subjects.includes(effectiveFilter))
+      .sort((a, b) => {
+        const cmp = compareExamTitles(a.title, b.title);
+        if (cmp !== 0) return cmp;
+        return a.key.localeCompare(b.key);
+      });
+  }, [allExamCards, effectiveFilter]);
+
+  function stageExam(
+    exam: Exam,
+    overrides?: Partial<ExamOverrides>,
+    isRetry = false,
+    meta?: {
+      examSlug?: string;
+      examId?: string;
+      examKind?: 'official' | 'custom';
+      courseSlug?: string | null;
+      isOfficialExam?: boolean;
+    },
+  ) {
     setValidationIssues([]);
+    const passPercentage = overrides?.passPercentage ?? exam.passPercentage;
     onStageExam({
       exam,
+      ...(meta?.examSlug ? { examSlug: meta.examSlug } : {}),
+      ...(meta?.examId ? { examId: meta.examId } : {}),
+      ...(meta?.examKind ? { examKind: meta.examKind } : {}),
+      ...(meta?.courseSlug !== undefined ? { courseSlug: meta.courseSlug } : {}),
+      ...(meta?.isOfficialExam !== undefined
+        ? { isOfficialExam: meta.isOfficialExam }
+        : {}),
       overrides: {
-        durationMinutes: overrides?.durationMinutes ?? exam.durationMinutes,
-        negativeMark: overrides?.negativeMark ?? exam.negativeMark,
-        ...(overrides?.optionLabelStyle
-          ? { optionLabelStyle: overrides.optionLabelStyle }
-          : {}),
+        durationMinutes: clampExamDurationMinutes(
+          overrides?.durationMinutes ?? exam.durationMinutes,
+        ),
+        ...(passPercentage !== undefined ? { passPercentage } : {}),
       },
       isRetryAttempt: isRetry,
     });
   }
 
-  async function handleSelectFocusExam(slug: string) {
-    setLoadingSlug(slug);
-    setValidationIssues([]);
-    try {
-      const result = await loadFocusExam(slug);
-      if (result.ok) {
-        stageLoadedExam(result.exam);
+  async function handleCardClick(card: ExamCardItem) {
+    if (card.kind === 'custom' && card.customEntry) {
+      if (onSelectCustomExam) {
+        onSelectCustomExam(card.customEntry);
       } else {
-        setValidationIssues(result.issues);
+        stageExam(card.customEntry.exam, undefined, false, {
+          examId: card.customEntry.id,
+          examKind: 'custom',
+          courseSlug:
+            card.customEntry.courseSlug ??
+            inferCourseSlugFromSubject(card.subjects[0]),
+          isOfficialExam: Boolean(card.customEntry.isOfficial),
+        });
       }
-    } finally {
-      setLoadingSlug(null);
+      return;
     }
-  }
 
-  function handleLoadSampleExam() {
-    stageLoadedExam(SAMPLE_EXAM);
-  }
-
-  function handleParseRawJson() {
-    const result = parseExamJson(rawJson);
-    if (result.ok) {
-      stageLoadedExam(result.exam);
-    } else {
-      setValidationIssues(result.issues);
-    }
-  }
-
-  async function handleFile(file: File | null | undefined) {
-    if (!file) return;
-    setValidationIssues([]);
-    try {
-      const text = await file.text();
-      const result = parseExamJson(text);
-      if (result.ok) {
-        stageLoadedExam(result.exam);
-      } else {
-        setValidationIssues(result.issues);
+    if (card.kind === 'ca' && card.caSlug) {
+      setLoadingSlug(card.caSlug);
+      setValidationIssues([]);
+      try {
+        const issues = await onSelectCAExam(card.caSlug);
+        if (issues.length > 0) {
+          setValidationIssues(issues);
+        }
+      } finally {
+        setLoadingSlug(null);
       }
-    } catch (error) {
-      setValidationIssues([
-        {
-          path: 'file',
-          message:
-            error instanceof Error
-              ? `Could not read file: ${error.message}`
-              : 'Could not read the selected file.',
-        },
-      ]);
     }
   }
 
-  function handleStartClick(e: React.FormEvent) {
-    e.preventDefault();
-    if (!stagedExam || !isDurationValid || !isNegativeMarkValid) return;
-    onStartExam(
-      stagedExam.exam,
-      {
-        ...stagedExam.overrides,
-        durationMinutes: parsedDuration,
-        negativeMark: parsedNegativeMark,
-      },
-      stagedExam.isRetryAttempt,
-    );
+  async function handleModalImportExam(exam: Exam, addedBy: string) {
+    await onImportCustomExam(exam, addedBy);
+    setAddExamModalOpen(false);
+    setActiveTab('exams');
   }
-
-  const stagedSubjectBreakdown = useMemo(
-    () => (stagedExam ? getSubjectCounts(stagedExam.exam.questions) : []),
-    [stagedExam],
-  );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#0f172a]">
-      {/* Top Bar */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Exam Engine
-            </h1>
-            <p className="text-sm text-slate-600">
-              Timed DU B-Unit MCQ practice for Bangla, English, and General Knowledge
-            </p>
+    <div
+      className={`flex min-h-screen flex-col text-[#212529] ${
+        activeTab === 'leaderboard' ? 'icab-leaderboard-canvas' : 'icab-page-canvas'
+      }`}
+    >
+      {/* Top ICAB Red Utility Ribbon */}
+      <div className="icab-red-banner icab-vt-ribbon hidden border-b border-black/15 text-white sm:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5 text-[11px] font-medium tracking-wide sm:px-6">
+          <span className="text-white/95">
+            CA Certificate Level · Computer-Based Practice
+          </span>
+          <span className="text-white/90 tabular-nums">
+            {allExamCards.length} {allExamCards.length === 1 ? 'Paper' : 'Papers'} ·{' '}
+            {historyEntries.length}{' '}
+            {historyEntries.length === 1 ? 'Attempt' : 'Attempts'} Completed
+          </span>
+        </div>
+      </div>
+
+      {/* Sticky Main Heading Bar (ICAB Blue) */}
+      <header className="icab-glass-sticky-blue icab-vt-header sticky top-0 z-20 border-b-2 border-[#00416B] text-white shadow-sm">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-3 px-4 py-3 sm:px-6 sm:max-[859px]:grid-cols-2 min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-2 lg:gap-3">
+          <div className="flex items-center justify-center gap-2 sm:justify-start min-[860px]:justify-self-start lg:gap-3.5 [&_img]:h-7 lg:[&_img]:h-9">
+            <IcabBrandMark size="md" />
+            <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/25 lg:h-7" />
+            <div className="min-w-0">
+              <h1 className="whitespace-nowrap text-base font-bold leading-tight tracking-tight text-white lg:text-xl">
+                <span className="sr-only">CA </span>Exam Engine
+              </h1>
+              <p className="whitespace-nowrap text-[11px] leading-tight text-white/85 lg:text-xs">
+                Certificate Level Practice
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+
+          <nav
+            aria-label="Main sections"
+            className="order-2 flex justify-center sm:max-[859px]:order-3 sm:max-[859px]:col-span-2 min-[860px]:order-2 min-[860px]:col-span-1 min-[860px]:justify-self-center"
+          >
+            <SegmentedToggle<'exams' | 'history' | 'guide'>
+              ariaLabel="Workspace sections"
+              value={
+                activeTab === 'history'
+                  ? 'history'
+                  : activeTab === 'guide'
+                    ? 'guide'
+                    : 'exams'
+              }
+              onChange={(next) => {
+                if (next === 'guide' && activeTab === 'guide') {
+                  setUncontrolledGuideSubject(null);
+                  if (onBackToGuideOverview) {
+                    onBackToGuideOverview();
+                    return;
+                  }
+                }
+                setActiveTab(next);
+              }}
+              options={[
+                {
+                  value: 'exams',
+                  label: 'Exams',
+                  icon: <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />,
+                },
+                {
+                  value: 'history',
+                  label: 'History',
+                  icon: <History className="h-3.5 w-3.5" aria-hidden="true" />,
+                  badge: historyEntries.length > 0 ? historyEntries.length : undefined,
+                },
+                {
+                  value: 'guide',
+                  label: 'Guide',
+                  icon: <FileText className="h-3.5 w-3.5" aria-hidden="true" />,
+                },
+              ]}
+            />
+          </nav>
+
+          <div className="order-3 flex flex-nowrap items-center justify-center gap-1.5 sm:max-[859px]:order-2 sm:max-[859px]:justify-end min-[860px]:order-3 min-[860px]:justify-self-end lg:gap-2">
             <button
               type="button"
-              onClick={() => setPromptModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              aria-pressed={activeTab === 'leaderboard'}
+              onClick={() => {
+                if (activeTab === 'leaderboard') {
+                  onChangeLeaderboardFocus?.(null);
+                  setActiveTab('exams');
+                } else {
+                  setActiveTab('leaderboard');
+                }
+              }}
+              className={`icab-btn-dynamic inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs lg:px-4 lg:py-2 xl:px-5 xl:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                activeTab === 'leaderboard'
+                  ? 'icab-glass-baby-pink font-semibold text-white drop-shadow-[0_1px_1px_rgba(131,24,67,0.35)]'
+                  : 'icab-glass-header-cta font-semibold text-white'
+              }`}
             >
-              <FileText className="h-4 w-4 text-slate-500" aria-hidden="true" />
-              Copy Extraction Prompt
+              <Trophy
+                className={`h-3.5 w-3.5 lg:h-4 lg:w-4 ${
+                  activeTab === 'leaderboard' ? 'text-white' : 'text-amber-200'
+                }`}
+                aria-hidden="true"
+              />
+              Leaderboard
+            </button>
+            <button
+              type="button"
+              onClick={() => setAddExamModalOpen(true)}
+              className="icab-btn-dynamic icab-glass-header-cta inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-white lg:px-4 lg:py-2 xl:min-w-[144px] xl:px-6 xl:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <Plus className="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true" />
+              Add Exam
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        {/* Validation Error Alert */}
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        {/* Validation Error Alert (e.g., if lazy-loading a CA Sample Paper fails) */}
         {validationIssues.length > 0 && (
           <section
             role="alert"
@@ -253,7 +479,10 @@ export function SetupView({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" aria-hidden="true" />
+                <AlertCircle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-rose-600"
+                  aria-hidden="true"
+                />
                 <div>
                   <h2 className="text-sm font-semibold text-rose-900">
                     Could not load Exam ({validationIssues.length}{' '}
@@ -284,376 +513,262 @@ export function SetupView({
           </section>
         )}
 
-        {/* Loaded Exam Preview & Overrides Card */}
-        {stagedExam && (
-          <section
-            ref={previewCardRef}
-            aria-label="Loaded Exam Preview"
-            className="rounded-xl border-2 border-indigo-200 bg-white p-5 shadow-sm sm:p-6"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  {stagedExam.isRetryAttempt && (
-                    <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                      Retry: Wrong &amp; Unanswered Questions
-                    </span>
-                  )}
-                  <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
-                    Ready to start
-                  </span>
-                </div>
-                <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-                  {stagedExam.exam.examTitle}
+        {activeTab === 'exams' ? (
+          <section aria-label="Exams Library" className="space-y-5">
+            <div className="overflow-hidden rounded-[6px] border border-[#d7dfe7] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div className="icab-red-banner flex flex-wrap items-center justify-between gap-3 px-5 py-2.5 text-white">
+                <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">
+                  Exams
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 tabular-nums">
-                  <span>
-                    <strong className="font-semibold text-slate-900">
-                      {stagedExam.exam.questions.length}
-                    </strong>{' '}
-                    {stagedExam.exam.questions.length === 1 ? 'Question' : 'Questions'}
+                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                  <span className="rounded-[4px] border border-white/15 bg-black/20 px-2.5 py-1 font-medium text-white backdrop-blur-xs">
+                    {allExamCards.length} {allExamCards.length === 1 ? 'Paper' : 'Papers'}
                   </span>
-                  {stagedExam.exam.passages && stagedExam.exam.passages.length > 0 && (
-                    <span>
-                      <strong className="font-semibold text-slate-900">
-                        {stagedExam.exam.passages.length}
-                      </strong>{' '}
-                      {stagedExam.exam.passages.length === 1 ? 'Passage' : 'Passages'}
-                    </span>
+                  <span className="rounded-[4px] border border-white/15 bg-black/20 px-2.5 py-1 text-white/95 backdrop-blur-xs">
+                    {historyEntries.length}{' '}
+                    {historyEntries.length === 1 ? 'Attempt' : 'Attempts'} completed
+                  </span>
+                  {customExamsLoading && (
+                    <span className="text-white/85">Syncing custom library…</span>
                   )}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onStageExam(null)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-              >
-                Cancel / Choose Another
-              </button>
-            </div>
-
-            {/* Subject Breakdown Badges */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {stagedSubjectBreakdown.map(({ subject, count }) => (
-                <span
-                  key={subject}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium tabular-nums ${getSubjectBadgeClass(subject)}`}
-                >
-                  <span>{subject}</span>
-                  <span className="font-semibold">{count}</span>
-                </span>
-              ))}
-            </div>
-
-            {/* Editable Attempt Overrides */}
-            <form
-              onSubmit={handleStartClick}
-              className="mt-5 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-start"
-            >
-              <div>
-                <label
-                  htmlFor={durationInputId}
-                  className="block text-sm font-medium text-slate-800"
-                >
-                  Duration (minutes)
-                </label>
-                <input
-                  id={durationInputId}
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={durationInput}
-                  onChange={(e) => setDurationInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                />
-                {!isDurationValid ? (
-                  <p className="mt-1 text-xs text-rose-600">
-                    Enter a whole number of minutes (at least 1).
-                  </p>
-                ) : (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Sets the wall-clock Deadline for this Attempt.
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor={negativeMarkInputId}
-                  className="block text-sm font-medium text-slate-800"
-                >
-                  Negative Mark per Wrong Answer
-                </label>
-                <input
-                  id={negativeMarkInputId}
-                  type="number"
-                  min={0}
-                  step="any"
-                  value={negativeMarkInput}
-                  onChange={(e) => setNegativeMarkInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                />
-                {!isNegativeMarkValid ? (
-                  <p className="mt-1 text-xs text-rose-600">
-                    Enter 0 or a positive Negative Mark (e.g. 0.25).
-                  </p>
-                ) : (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Set to 0 to disable Negative Marking.
-                  </p>
-                )}
-              </div>
-
-              <div className="sm:col-span-2 lg:col-span-1">
-                <span
-                  aria-hidden="true"
-                  className="hidden select-none text-sm font-medium lg:block"
-                >
-                  &nbsp;
-                </span>
-                <button
-                  type="submit"
-                  disabled={!isDurationValid || !isNegativeMarkValid}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 lg:mt-1.5 lg:w-auto"
-                >
-                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                  Start Exam
-                </button>
-              </div>
-            </form>
-          </section>
-        )}
-
-        {/* Two-column main content */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
-          {/* Left Column: Preloaded Focus Exams + Custom JSON Loader */}
-          <div className="space-y-6">
-            {/* Preloaded Focus DU B-Unit Exams */}
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                    <BookOpen className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-                    Focus DU B-Unit Exams
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Pick a preloaded coaching Exam to inspect its Subjects and begin an Attempt.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleLoadSampleExam}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs font-semibold text-indigo-800 transition-colors hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Load 8-Question Demo Exam
-                </button>
-              </div>
-
-              {groupedFocusExams.length === 0 ? (
-                <p className="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
-                  No preloaded Focus Exams found. Load the 8-Question Demo Exam or upload a custom JSON file below.
+              <div className="bg-white px-5 py-3">
+                <p className="text-sm text-[#495057]">
+                  Take a mock exam from the library below, or upload your own exam.
                 </p>
-              ) : (
-                <div className="mt-5 space-y-5">
-                  {groupedFocusExams.map(([group, exams]) => (
-                    <div key={group}>
-                      <div className="mb-2 flex items-center gap-2">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getSubjectBadgeClass(group)}`}
-                        >
-                          {group}
-                        </span>
-                        <span className="text-xs text-slate-500 tabular-nums">
-                          {exams.length} {exams.length === 1 ? 'Exam' : 'Exams'}
-                        </span>
-                      </div>
-                      <div className="grid gap-2.5 sm:grid-cols-2">
-                        {exams.map((meta) => {
-                          const isLoading = loadingSlug === meta.slug;
-                          return (
-                            <button
-                              key={meta.slug}
-                              type="button"
-                              disabled={loadingSlug !== null}
-                              onClick={() => handleSelectFocusExam(meta.slug)}
-                              className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/30 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                            >
-                              <div className="min-w-0">
-                                <div className="truncate text-sm font-medium text-slate-900 group-hover:text-indigo-800">
-                                  {meta.label}
-                                </div>
-                                <div className="text-xs text-slate-500">
-                                  {isLoading ? 'Loading…' : 'Preview & configure'}
-                                </div>
-                              </div>
-                              <span className="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 group-hover:border-indigo-200 group-hover:bg-indigo-50 group-hover:text-indigo-700">
-                                Load
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* Custom JSON Loader */}
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                    <FileJson className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-                    Load Custom Exam JSON
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Import an Exam generated from any coaching PDF via file upload or raw JSON paste.
-                  </p>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Custom JSON input mode"
-                  className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={loaderMode === 'file'}
-                    onClick={() => setLoaderMode('file')}
-                    className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                      loaderMode === 'file'
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Upload File
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={loaderMode === 'paste'}
-                    onClick={() => setLoaderMode('paste')}
-                    className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                      loaderMode === 'paste'
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Paste JSON
-                  </button>
-                </div>
               </div>
+            </div>
 
-              {loaderMode === 'file' ? (
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    const file = e.dataTransfer.files?.[0];
-                    void handleFile(file);
-                  }}
-                  className={`mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
-                    isDragging
-                      ? 'border-indigo-500 bg-indigo-50/50'
-                      : 'border-slate-300 bg-slate-50/60 hover:border-slate-400'
-                  }`}
-                >
-                  <Upload className="h-7 w-7 text-slate-400" aria-hidden="true" />
-                  <p className="mt-2.5 text-sm font-medium text-slate-800">
-                    Drop a{' '}
-                    <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-xs">
-                      .json
-                    </code>{' '}
-                    Exam file here
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Or browse your device to select an Exam file
-                  </p>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".json,application/json"
-                    aria-label="Choose Exam JSON file"
-                    className="sr-only"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      void handleFile(file);
-                      e.target.value = '';
-                    }}
-                  />
+            {/* Subject & Custom Filter Pills */}
+            <div
+              role="group"
+              aria-label="Filter Exams by Subject"
+              className="flex flex-wrap gap-2"
+            >
+              {filterPills.map((pill) => {
+                const isSelected = effectiveFilter === pill.id;
+                return (
                   <button
+                    key={pill.id}
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    aria-pressed={isSelected}
+                    onClick={() => setSubjectFilter(pill.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.98] tabular-nums sm:text-sm ${
+                      isSelected
+                        ? 'icab-btn-dynamic icab-glass-red text-white'
+                        : 'icab-glass-light text-[#212529]'
+                    }`}
                   >
-                    Choose JSON File
-                  </button>
-                </div>
-              ) : (
-                <div className="mt-4 space-y-3">
-                  <label htmlFor={pasteTextareaId} className="sr-only">
-                    Paste Exam JSON
-                  </label>
-                  <textarea
-                    id={pasteTextareaId}
-                    rows={7}
-                    value={rawJson}
-                    onChange={(e) => setRawJson(e.target.value)}
-                    placeholder='{"examTitle": "...", "durationMinutes": 45, "negativeMark": 0.25, "questions": [...]}'
-                    className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-slate-500">
-                      Markdown code fences (```json) are stripped automatically.
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleParseRawJson}
-                      className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    <span>{pill.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[11px] font-semibold ${
+                        isSelected
+                          ? 'bg-black/20 text-white'
+                          : 'bg-[#eef2f6] text-[#495057]'
+                      }`}
                     >
-                      Parse &amp; Preview
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-          </div>
+                      {pill.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* Right Column: Recent History Panel */}
-          <aside
+            {/* Full-Width Exams Grid */}
+            {visibleExamCards.length === 0 ? (
+              <div className="rounded-[4px] border border-dashed border-[#ced4da] bg-white px-6 py-12 text-center">
+                <p className="text-sm font-medium text-[#212529]">
+                  No Exams match this filter yet.
+                </p>
+                <p className="mt-1 text-xs text-[#6c757d]">
+                  Select All or click Add Exam in the menu bar to import a new Exam.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleExamCards.map((card) => {
+                  const isLoading = card.kind === 'ca' && loadingSlug === card.caSlug;
+                  const showItExamNote = isInformationTechnologyExam({
+                    courseSlug: card.customEntry?.courseSlug,
+                    examSlug: card.caSlug,
+                    subjects: card.subjects,
+                    examSubject: card.customEntry?.exam.subject,
+                  });
+                  return (
+                    <div
+                      key={card.key}
+                      className="icab-exam-card icab-card-enter group relative flex flex-col justify-between rounded-[6px]"
+                    >
+                      {card.kind === 'custom' && card.customEntry && (
+                        <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const targetCourse =
+                                card.customEntry!.courseSlug ??
+                                inferCourseSlugFromSubject(card.subjects[0]);
+                              onChangeLeaderboardFocus?.({
+                                courseSlug: targetCourse,
+                                examId: card.customEntry!.id,
+                              });
+                              setActiveTab('leaderboard');
+                            }}
+                            aria-label={`View Leaderboard for ${card.title}`}
+                            title="View Leaderboard"
+                            className="inline-flex items-center gap-1 rounded-[4px] border border-[#b8d4e0] bg-white/90 px-2 py-1 text-[11px] font-semibold text-[#004F81] transition-colors hover:bg-[#e7f3f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
+                          >
+                            <Trophy className="h-3 w-3 text-[#be185d]" aria-hidden="true" />
+                            <span className="hidden sm:inline">Ranks</span>
+                          </button>
+                          {card.canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => setPendingDeleteCustomExam(card.customEntry!)}
+                              aria-label={`Delete Custom Exam ${card.title}`}
+                              title="Delete Custom Exam"
+                              className="rounded-[4px] p-1.5 text-[#6c757d] transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={loadingSlug !== null}
+                        onClick={() => void handleCardClick(card)}
+                        className="flex h-full w-full flex-col justify-between rounded-[6px] p-5 text-left disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9E0B0F]"
+                      >
+                        <div className="space-y-3">
+                          <div
+                            className={`flex flex-wrap items-center gap-1.5 ${
+                              card.kind === 'custom'
+                                ? card.canDelete
+                                  ? 'pr-24'
+                                  : 'pr-16'
+                                : ''
+                            }`}
+                          >
+                            {card.subjects.map((subject) => (
+                              <span
+                                key={subject}
+                                className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 text-xs font-semibold ${getSubjectBadgeClass(subject)}`}
+                              >
+                                {subject}
+                              </span>
+                            ))}
+                            {(card.kind === 'ca' || card.customEntry?.isOfficial) && (
+                              <span className="inline-flex items-center rounded-[4px] border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                                Official
+                              </span>
+                            )}
+                            {card.kind === 'custom' && !card.customEntry?.isOfficial && (
+                              <span className="inline-flex items-center rounded-[4px] border border-[#ced4da] bg-[#f8f9fa] px-2.5 py-0.5 text-xs font-medium text-[#495057]">
+                                Custom
+                              </span>
+                            )}
+                            {card.kind === 'custom' && card.addedBy && (
+                              <span className="inline-flex items-center rounded-[4px] border border-[#b8d4e0] bg-[#e7f3f5]/75 px-2.5 py-0.5 text-xs font-medium text-[#004F81]">
+                                Added by {card.addedBy}
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="text-base font-semibold leading-snug text-[#212529] transition-colors duration-150 group-hover:text-[#73060A]">
+                            {card.title}
+                          </h3>
+                          {showItExamNote && (
+                            <p className="flex items-start gap-1.5 rounded-[4px] border border-sky-200/80 bg-sky-50/75 px-2.5 py-1.5 text-xs leading-snug text-sky-900">
+                              <Info
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-700"
+                                aria-hidden="true"
+                              />
+                              <span>{IT_EXAM_NOTE}</span>
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#e5eaf0] pt-3 text-xs text-[#495057] tabular-nums">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            {card.questionCount !== undefined && (
+                              <span>
+                                <strong className="font-semibold text-[#212529]">
+                                  {card.questionCount}
+                                </strong>{' '}
+                                {card.questionCount === 1 ? 'Question' : 'Questions'}
+                              </span>
+                            )}
+                            {card.totalMarks !== undefined && (
+                              <span>· {formatScore(card.totalMarks)} marks</span>
+                            )}
+                            {card.durationMinutes !== undefined && (
+                              <span>· {card.durationMinutes} min</span>
+                            )}
+                            {card.exhibitCount !== undefined && card.exhibitCount > 0 && (
+                              <span>
+                                · {card.exhibitCount}{' '}
+                                {card.exhibitCount === 1 ? 'Exhibit' : 'Exhibits'}
+                              </span>
+                            )}
+                          </div>
+
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[#9E0B0F]/15 bg-[#9E0B0F]/[0.06] px-2 py-1 font-semibold text-[#9E0B0F] backdrop-blur-xs transition-all duration-150 group-hover:border-[#9E0B0F]/30 group-hover:bg-[#9E0B0F]/[0.12] group-hover:text-[#73060A]">
+                            {isLoading ? 'Loading…' : 'Open'}
+                            {!isLoading && (
+                              <ArrowRight
+                                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
+                        </div>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        ) : activeTab === 'history' ? (
+          /* Full-Width History Tab */
+          <section
             aria-label="Recent History"
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6"
+            className="overflow-hidden rounded-[6px] border border-[#d7dfe7] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)]"
           >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <History className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-                Recent History
-              </h2>
+            <div className="icab-red-banner flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-white sm:px-6">
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+                  <History className="h-5 w-5 text-white" aria-hidden="true" />
+                  Recent History
+                </h2>
+                <p className="mt-0.5 text-sm text-white/85">
+                  Your last 15 completed Attempts are saved locally for full review and retakes.
+                </p>
+              </div>
               {historyEntries.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setClearHistoryConfirmOpen(true)}
-                  className="text-xs font-medium text-rose-700 hover:text-rose-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                  className="icab-btn-dynamic icab-glass-dark rounded-full px-3.5 py-1.5 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   Clear All
                 </button>
               )}
             </div>
 
+            <div className="p-5 sm:p-6">
+
             {!historyAvailable && (
               <div
                 role="status"
-                className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+                className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
               >
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <Info
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+                  aria-hidden="true"
+                />
                 <span>
                   Local History storage (IndexedDB) is unavailable in this browser context. You can still take Exams and review results immediately after submitting.
                   {historyError ? ` (${historyError})` : ''}
@@ -662,68 +777,102 @@ export function SetupView({
             )}
 
             {historyLoading ? (
-              <p className="mt-4 text-sm text-slate-500">Loading saved Attempts…</p>
+              <p className="mt-6 text-sm text-slate-500">Loading saved Attempts…</p>
             ) : historyEntries.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center">
-                <p className="text-sm font-medium text-slate-700">No completed Attempts yet</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Your last 15 completed Attempts are saved here for full review and retakes.
+              <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center">
+                <p className="text-sm font-semibold text-slate-700">
+                  No completed Attempts yet
                 </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Complete any Exam to review your Score, Explanations, and Subject breakdown here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('exams')}
+                  className="icab-btn-dynamic icab-glass-red mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white"
+                >
+                  Browse Exams
+                </button>
               </div>
             ) : (
-              <ul className="mt-4 divide-y divide-slate-200">
+              <ul className="mt-5 divide-y divide-slate-200">
                 {historyEntries.map((entry) => (
-                  <li key={entry.id} className="py-3.5 first:pt-0 last:pb-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="truncate text-sm font-semibold text-slate-900">
+                  <li
+                    key={entry.id}
+                    className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold text-slate-900 sm:text-base">
                           {entry.exam.examTitle}
                         </h3>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          {formatTimestamp(entry.submittedAt)}
-                        </p>
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                            entry.result.passed
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              : 'border-rose-200 bg-rose-50 text-rose-800'
+                          }`}
+                        >
+                          {entry.result.passed
+                            ? `Passed (≥${formatScore(entry.result.passPercentage)}%)`
+                            : `Failed (<${formatScore(entry.result.passPercentage)}%)`}
+                        </span>
+                        {entry.isRetryAttempt && (
+                          <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                            Retry
+                          </span>
+                        )}
                       </div>
-                      <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-900 tabular-nums">
-                        {formatScore(entry.result.netScore)} / {entry.result.total}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 tabular-nums">
+                        <span>{formatTimestamp(entry.submittedAt)}</span>
+                        <span className="font-semibold text-slate-900">
+                          Score: {formatScore(entry.result.earnedMarks)} /{' '}
+                          {formatScore(entry.result.totalMarks)} (
+                          {formatPercentage(entry.result.percentage)})
+                        </span>
+                        <span>Accuracy: {formatAccuracy(entry.result.accuracy)}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                          {formatMMSS(entry.timeTakenSeconds)}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
-                      <span>Accuracy: {formatAccuracy(entry.result.accuracy)}</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-slate-400" aria-hidden="true" />
-                        {formatMMSS(entry.timeTakenSeconds)}
-                      </span>
-                    </div>
-
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onReviewHistory(entry)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                        className="icab-glass-light inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium text-[#212529] transition-all duration-150 hover:-translate-y-px active:translate-y-0"
                       >
-                        <Eye className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        <Eye className="h-3.5 w-3.5 text-[#495057]" aria-hidden="true" />
                         Review
                       </button>
                       <button
                         type="button"
                         onClick={() =>
-                          stageLoadedExam(
+                          stageExam(
                             entry.exam,
                             entry.overrides,
                             Boolean(entry.isRetryAttempt),
+                            {
+                              examSlug: entry.examSlug,
+                              examId: entry.examId,
+                              examKind: entry.examKind,
+                              courseSlug: entry.courseSlug,
+                              isOfficialExam: entry.isOfficialExam,
+                            },
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                        className="icab-glass-light inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium text-[#212529] transition-all duration-150 hover:-translate-y-px active:translate-y-0"
                       >
-                        <RotateCcw className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        <RotateCcw className="h-3.5 w-3.5 text-[#495057]" aria-hidden="true" />
                         Retake
                       </button>
                       <button
                         type="button"
                         onClick={() => onDeleteHistory(entry.id)}
                         aria-label={`Delete History Entry for ${entry.exam.examTitle}`}
-                        className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Delete
@@ -733,15 +882,125 @@ export function SetupView({
                 ))}
               </ul>
             )}
-          </aside>
-        </div>
+            </div>
+          </section>
+        ) : activeTab === 'guide' ? (
+          <GuideView
+            selectedSubjectSlug={activeGuideSubject}
+            onSelectSubject={(slug) => {
+              setUncontrolledGuideSubject(slug);
+              onSelectGuideSubject?.(slug);
+            }}
+            onBackToOverview={() => {
+              setUncontrolledGuideSubject(null);
+              if (onBackToGuideOverview) {
+                onBackToGuideOverview();
+              } else {
+                setActiveTab('guide');
+              }
+            }}
+            onLaunchExams={(filter) => {
+              setUncontrolledGuideSubject(null);
+              if (onLaunchExamsFromGuide) {
+                onLaunchExamsFromGuide(filter);
+              } else {
+                if (filter) {
+                  setSubjectFilter(filter);
+                }
+                setActiveTab('exams');
+              }
+            }}
+          />
+        ) : (
+          <LeaderboardView
+            customExams={customExams}
+            initialFocus={leaderboardFocus}
+            onBackToExams={() => {
+              onChangeLeaderboardFocus?.(null);
+              setActiveTab('exams');
+            }}
+            onSelectCourseExam={(slug) => {
+              void onSelectCAExam(slug);
+            }}
+            onSelectCustomExam={(examEntry) => {
+              if (onSelectCustomExam) {
+                onSelectCustomExam(examEntry);
+              } else {
+                stageExam(examEntry.exam, undefined, false, {
+                  examId: examEntry.id,
+                  examKind: 'custom',
+                  courseSlug: examEntry.courseSlug ?? null,
+                  isOfficialExam: Boolean(examEntry.isOfficial),
+                });
+              }
+            }}
+            onBrowseCourseExams={(subject) => {
+              setSubjectFilter(subject);
+              onChangeLeaderboardFocus?.(null);
+              setActiveTab('exams');
+            }}
+          />
+        )}
       </main>
 
-      {/* Extraction Prompt Modal */}
-      <ExtractionPromptModal
-        open={promptModalOpen}
-        onClose={() => setPromptModalOpen(false)}
+      <AppFooter maxWidthClass="max-w-6xl" onOpenGuide={() => setActiveTab('guide')} />
+
+      {/* Start Exam / Overrides Modal */}
+      <StartExamModal
+        stagedExam={stagedExam}
+        saveWarning={customExamSaveWarning}
+        onClose={() => onStageExam(null)}
+        onStartExam={onStartExam}
       />
+
+      {/* Add Exam Modal */}
+      <AddExamModal
+        open={addExamModalOpen}
+        onClose={() => setAddExamModalOpen(false)}
+        onImportExam={handleModalImportExam}
+      />
+
+      {/* Delete Custom Exam Confirmation Modal */}
+      <ModalDialog
+        open={pendingDeleteCustomExam !== null}
+        onClose={() => setPendingDeleteCustomExam(null)}
+        title="Delete Custom Exam?"
+        description="This removes the Custom Exam from your saved library."
+        footer={
+          <>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setPendingDeleteCustomExam(null)}
+              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!pendingDeleteCustomExam) return;
+                const id = pendingDeleteCustomExam.id;
+                setPendingDeleteCustomExam(null);
+                void onDeleteCustomExam(id);
+              }}
+              className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700"
+            >
+              Delete Custom Exam
+            </button>
+          </>
+        }
+      >
+        {pendingDeleteCustomExam && (
+          <p className="text-sm text-slate-700">
+            Delete{' '}
+            <strong className="font-semibold text-slate-900">
+              {pendingDeleteCustomExam.exam.examTitle}
+            </strong>{' '}
+            from your Exams library? Past History Entries from completed Attempts will not be affected.
+          </p>
+        )}
+      </ModalDialog>
 
       {/* Clear All History Confirmation Modal */}
       <ModalDialog

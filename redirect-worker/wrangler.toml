@@ -1,0 +1,6 @@
+# Isolated stateless redirect Worker: caexam.sifatahmed.workers.dev -> https://caexam.pages.dev
+# Deploy ONLY via: npm run deploy:redirect
+# Do NOT add [assets] or D1 bindings here.
+name = "caexam"
+main = "worker.js"
+compatibility_date = "2026-12-15"

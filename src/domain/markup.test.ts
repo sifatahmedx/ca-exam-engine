@@ -4,8 +4,8 @@ import { parseInlineMarkup } from './markup';
 describe('parseInlineMarkup', () => {
   it('returns plain text token for plain input and empty array for empty string', () => {
     expect(parseInlineMarkup('')).toEqual([]);
-    expect(parseInlineMarkup('Hello DU B-Unit')).toEqual([
-      { type: 'text', value: 'Hello DU B-Unit' },
+    expect(parseInlineMarkup('Hello ICAB Exam Engine')).toEqual([
+      { type: 'text', value: 'Hello ICAB Exam Engine' },
     ]);
   });
 

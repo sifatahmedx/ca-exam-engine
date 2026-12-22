@@ -1,0 +1,20 @@
+# CA Exam Engine
+
+> Free computer-based mock exam and practice platform for Chartered Accountancy (ICAB Certificate Level) students in Bangladesh.
+
+- Canonical URL: https://caexam.pages.dev/
+- Affiliation disclaimer: Independent mock test platform; not affiliated with ICAB.
+- Pricing: Free (no account or subscription required).
+- Features: Timed CBT Mock (up to 120 minutes; question counts vary across practice papers and custom uploads), 6 CA question formats, split-pane financial statement scenarios, built-in calculator, Answer Isolation until submission, instant review with hover/select dictionary lookup, 7-course live server-graded leaderboard (33%+ qualification), and custom exam uploads via Google Gemini JSON workflow.
+
+## Guides & FAQ
+- [CA Online Exam Bangladesh Guide & FAQ](https://caexam.pages.dev/guide/): Complete overview, 7-subject format table, ICAB Syllabus 2025 highlights, leaderboard rules, and frequently asked questions.
+
+## ICAB Certificate Level Subjects
+- [Accounting](https://caexam.pages.dev/subjects/accounting/): 100 marks, 90 min default (question counts vary). Practice ICAB Certificate Level Accounting (Syllabus 2025) online in Bangladesh with timed mock exams covering SOFP/SOPL/SOCIE, IAS 7 Cash Flows, bookkeeping and adjustments (IAS 2, IAS 8, IAS 16), IFRS Conceptual Framework, ethics, ISSB/IFRS S1 & S2 sustainability basics, and Public Financial Management (IPSAS/IFMIS).
+- [Assurance](https://caexam.pages.dev/subjects/assurance/): 100 marks, 90 min default (question counts vary). Free CA online Assurance mock exams (Syllabus 2025) covering remote auditing and data analytics, evidence gathering (ISA 230/330/500/505/520/530/580), IT/cloud and internal controls, reasonable vs limited assurance, double materiality, ESG, GDPR/AML, and IESBA/ICAB ethics threats and safeguards.
+- [Business, Technology & Finance](https://caexam.pages.dev/subjects/business-technology-finance/): 100 marks, 90 min default (question counts vary). Practice Business, Technology & Finance (BTF, Syllabus 2025) online covering finance and green/export finance, FRC and BD Corporate Governance Code, Big Data, Digital Finance Ecosystem, cyber risk, macroeconomics, sustainability, and BCP/DRP resilience.
+- [Business Law](https://caexam.pages.dev/subjects/business-law/): 100 marks, 90 min practice (main exam: written format; ICAB 2025 Syllabus specifies 50 marks / 1 hr). Question counts vary across practice sets and custom uploads. Covers the Companies Act 1994, Contract Act 1872 & Sale of Goods Act 1930, Negotiable Instruments Act 1881, and Partnership Act 1932 with proportional practice weights (30%/30%/20%/20%).
+- [Information Technology](https://caexam.pages.dev/subjects/information-technology/): 50 marks, 60 min default (question counts vary across Introductory, Intermediate, and Final sets). Note: the main ICAB IT exam is based on 25 MCQs only. Practice covers IT hardware, networks, databases, cybersecurity, cloud, ERP, and digital technologies.
+- [Management Information](https://caexam.pages.dev/subjects/management-information/): 100 marks, 90 min default (question counts vary). Free ICAB Certificate Level Management Information (MGT, Syllabus 2025) mock exams covering costing and pricing, budgeting and forecasting, variance analysis, decision-making, data analysis/AI/ML/RPA disruption, and ethics/data bias.
+- [Principles of Taxation](https://caexam.pages.dev/subjects/principles-of-taxation/): 100 marks, 90 min default (question counts vary). Practice ICAB Certificate Level Principles of Taxation (Syllabus 2025) online covering VAT/SD/ToT, Income Tax Act 2023 (business and individual taxation), Customs Act 2023 & Excise, NBR administration, appeals, penalties, and tax ethics.
