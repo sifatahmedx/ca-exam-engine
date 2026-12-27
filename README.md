@@ -1,12 +1,16 @@
 # CA Exam Engine
 
+[![CI](https://github.com/sifatahmedx/ca-exam-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/sifatahmedx/ca-exam-engine/actions/workflows/ci.yml)
+[![Live Site](https://img.shields.io/badge/Live%20Site-caexam.pages.dev-00416B)](https://caexam.pages.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 Practice for ICAB Certificate Level exams in a clean, timed computer-based test environment right in your browser. Built for Chartered Accountancy students in Bangladesh — no sign-up required.
 
 **Live site: [https://caexam.pages.dev](https://caexam.pages.dev)**
 
 ![CA Exam Engine](public/og-homepage.jpg)
 
-CA Exam Engine is a free, browser-based mock exam platform covering all seven ICAB Certificate Level subjects. Pick a paper, set your timer, and start practicing right away — with instant marking, detailed answer reviews, syllabus guides, and live leaderboards for every course.
+CA Exam Engine (branded in-app as **CA Bangladesh · Mock Test Platform**) is a free, browser-based mock exam platform covering all seven ICAB Certificate Level subjects. Pick a paper, set your timer, and start practicing right away — with instant marking, detailed answer reviews, syllabus guides, and live leaderboards for every course.
 
 ## Subjects Covered
 
@@ -15,7 +19,7 @@ CA Exam Engine is a free, browser-based mock exam platform covering all seven IC
 | **Accounting** | 100 | 90 min | Financial statement scenarios & objective questions |
 | **Assurance** | 100 | 90 min | Controls, evidence, ethics & assurance concepts |
 | **Business, Technology & Finance** | 100 | 90 min | Finance, governance, economics & technology |
-| **Business Law** | 100 | 90 min | Practice sets on BD statutes; main exam is written format — 50 marks / 1 hr |
+| **Business Law** | 100 | 90 min | Practice sets on BD statutes; main exam is written format — 50 marks / 60 min |
 | **Information Technology** | 50 | 60 min | Practice sets; main exam is 25 MCQs only |
 | **Management Information** | 100 | 90 min | Costing, budgeting & decision-making scenarios |
 | **Principles of Taxation** | 100 | 90 min | Income Tax, VAT & Customs cases |
@@ -41,7 +45,11 @@ CA Exam Engine is a free, browser-based mock exam platform covering all seven IC
   Track rankings across dedicated boards for each course, with overall cumulative standings and per-exam boards. Full attempts scoring 33% or higher qualify automatically.
 
 - **Community Exam Builder**
-  Turn past papers or question banks into shareable mock exams using two ready-to-use Google Gemini prompts — one for papers with official answer keys and one for unsolved papers.
+  Turn past papers or question banks into shareable mock exams using two ready-to-use Google Gemini prompts inside the in-app **+ Add Exam** modal — one for papers with official answer keys and one for unsolved papers.
+
+## Privacy & Storage
+
+Active attempt progress, saved attempt history, and imported custom exams stay locally in your browser (`localStorage` and IndexedDB). Only leaderboard standings and shared community exams are stored in Cloudflare D1.
 
 ## Tech Stack
 
@@ -53,33 +61,37 @@ CA Exam Engine is a free, browser-based mock exam platform covering all seven IC
 
 ```text
 src/                      # React app, exam logic, built-in papers, and tests
-public/                   # Static icons, SEO assets, and subject guide pages
-examples/                 # Sample custom exam JSON covering all question types
-scripts/                  # Cloudflare Pages build and staging script
+public/                   # Static icons, SEO assets, syllabus guide, and subject pages
+examples/                 # Sample custom exam JSON covering all six question types
+scripts/                  # Build and Cloudflare Pages staging script (stage-pages.mjs)
 redirect-worker/          # Legacy redirect Worker forwarding to caexam.pages.dev
 wrangler.toml             # Cloudflare Pages and D1 database configuration
-.github/workflows/ci.yml  # CI checks (typecheck, tests, and production build)
+.github/workflows/ci.yml  # CI workflow (typecheck, tests, and production build)
 ```
 
 ## Run Locally
 
-Want to run the frontend or test suite on your machine? Install dependencies and use the scripts below:
+**Prerequisites:** Node.js 22+ and `pnpm` (pinned via `packageManager` to `pnpm@12.28.0`).
 
 ```bash
+git clone https://github.com/sifatahmedx/ca-exam-engine.git
+cd ca-exam-engine
 pnpm install
 pnpm dev:vite      # Start the frontend dev server
 pnpm typecheck     # Check TypeScript types
-pnpm test:run      # Run the test suite
+pnpm test:run      # Run the test suite once
 pnpm build         # Build for production
 ```
 
-The Vite dev server starts with the built-in papers and offline mode — no backend setup is required to browse the app or run tests.
+Vite's default `base` (`"/"`) works for root-domain hosts (Cloudflare Pages, Vercel, Netlify, and local dev); if you fork and deploy to a `github.io/<repo>` subpath, set `VITE_BASE_PATH=/<repo>/`.
 
-If you want to run or deploy the Cloudflare Pages + D1 backend for leaderboards and server-side grading, see [wrangler.toml](wrangler.toml) and [.env.example](.env.example) for the local configuration and optional environment variables.
+The Vite dev server starts with the built-in papers in offline mode — no backend setup is required to browse the app or run tests. The Cloudflare Pages Worker API (`worker.js`), `pages-routes.json`, and D1 (`ca-exam-engine-db`) schema/grading keys are intentionally excluded from this public repository and staged externally via `CA_PRIVATE_CF_DIR` (see [wrangler.toml](wrangler.toml), [.env.example](.env.example), and [scripts/stage-pages.mjs](scripts/stage-pages.mjs)).
 
 ## Contributing
 
 Bug reports, UI/code pull requests, and new mock papers are all welcome! Share exam papers through the in-app **+ Add Exam** workflow, or author and submit custom exam JSON files directly using [examples/custom-exam.example.json](examples/custom-exam.example.json) without relying on Gemini. Submit papers and bug reports on [GitHub Issues](https://github.com/sifatahmedx/ca-exam-engine/issues).
+
+Before opening a pull request, run `pnpm typecheck && pnpm test:run && pnpm build` (`pnpm test:run` runs Vitest once non-interactively, while `pnpm test` runs watch mode).
 
 Please use `pnpm` instead of `npm` or `yarn` so contributors stay on a single lockfile (`pnpm-lock.yaml`).
 
@@ -94,4 +106,4 @@ This is a community-built mock test platform created for exam practice and revis
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](./LICENSE).
