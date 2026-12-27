@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+package-lock.json
+yarn.lock
 
 # Build & Vite outputs
 dist/
@@ -26,5 +28,6 @@ coverage/
 # Local secrets
 .env
 .env.*
+!.env.example
 .dev.vars
 .wrangler/

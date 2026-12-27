@@ -54,14 +54,22 @@ CA Exam Engine is a free, browser-based mock exam platform covering all seven IC
 Want to run the frontend or test suite on your machine? Install dependencies and use the scripts below:
 
 ```bash
-npm install
-npm run dev:vite      # Start the frontend dev server
-npm run typecheck     # Check TypeScript types
-npm run test:run      # Run the test suite
-npm run build         # Build for production
+pnpm install
+pnpm dev:vite      # Start the frontend dev server
+pnpm typecheck     # Check TypeScript types
+pnpm test:run      # Run the test suite
+pnpm build         # Build for production
 ```
 
 The Vite dev server starts with the built-in papers and offline mode — no backend setup is required to browse the app or run tests.
+
+If you want to run or deploy the Cloudflare Pages + D1 backend for leaderboards and server-side grading, see [wrangler.toml](wrangler.toml) and [.env.example](.env.example) for the local configuration and optional environment variables.
+
+## Contributing
+
+Bug reports, UI/code pull requests, and new mock papers are all welcome! Share exam papers through the in-app **+ Add Exam** workflow or submit them (along with bug reports) on [GitHub Issues](https://github.com/sifatahmedx/ca-exam-engine/issues).
+
+Please use `pnpm` instead of `npm` or `yarn` so contributors stay on a single lockfile (`pnpm-lock.yaml`).
 
 ## Credits
 
@@ -71,3 +79,7 @@ The Vite dev server starts with the built-in papers and offline mode — no back
 ## Disclaimer
 
 This is a community-built mock test platform created for exam practice and revision. It is not affiliated with, endorsed by, or officially connected to the Institute of Chartered Accountants of Bangladesh (ICAB).
+
+## License
+
+Released under the [MIT License](LICENSE).
