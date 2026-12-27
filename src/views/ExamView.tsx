@@ -572,7 +572,7 @@ export function ExamView({
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <IcabBrandMark size="sm" />
+            <IcabBrandMark variant="circle" size="sm" />
 
             <span className="hidden max-w-[280px] truncate border-l border-white/25 pl-3 text-xs font-medium text-white/85 xl:block">
               {exam.examTitle}

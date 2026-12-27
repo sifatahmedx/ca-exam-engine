@@ -80,7 +80,8 @@ describe('CA Exam Engine UI integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByText('Certificate Level Practice')).toBeInTheDocument();
+    expect(screen.queryByText('Certificate Level Practice')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CA Exam Engine home' })).toBeInTheDocument();
     expect(screen.getByText('CA Certificate Level · Computer-Based Practice')).toBeInTheDocument();
     expect(screen.queryByText(/Demo Exam/i)).not.toBeInTheDocument();
 

@@ -374,18 +374,21 @@ export function SetupView({
       {/* Sticky Main Heading Bar (ICAB Blue) */}
       <header className="icab-glass-sticky-blue icab-vt-header sticky top-0 z-20 border-b-2 border-[#00416B] text-white shadow-sm">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-3 px-4 py-3 sm:px-6 sm:max-[859px]:grid-cols-2 min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-2 lg:gap-3">
-          <div className="flex items-center justify-center gap-2 sm:justify-start min-[860px]:justify-self-start lg:gap-3.5 [&_img]:h-7 lg:[&_img]:h-9">
-            <IcabBrandMark size="md" />
+          <button
+            type="button"
+            aria-label="CA Exam Engine home"
+            onClick={() => {
+              setActiveTab('exams');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="group flex cursor-pointer items-center justify-center gap-2 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:justify-start min-[860px]:justify-self-start lg:gap-3.5"
+          >
+            <IcabBrandMark variant="capsule" size="md" />
             <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/25 lg:h-7" />
-            <div className="min-w-0">
-              <h1 className="whitespace-nowrap text-base font-bold leading-tight tracking-tight text-white lg:text-xl">
-                <span className="sr-only">CA </span>Exam Engine
-              </h1>
-              <p className="whitespace-nowrap text-[11px] leading-tight text-white/85 lg:text-xs">
-                Certificate Level Practice
-              </p>
-            </div>
-          </div>
+            <h1 className="whitespace-nowrap text-base font-bold leading-none tracking-tight text-white lg:text-xl">
+              <span className="sr-only">CA </span>Exam Engine
+            </h1>
+          </button>
 
           <nav
             aria-label="Main sections"

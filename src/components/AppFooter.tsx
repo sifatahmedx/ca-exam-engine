@@ -1,3 +1,5 @@
+import { IcabBrandMark } from './IcabBrandMark';
+
 export interface AppFooterProps {
   maxWidthClass?: string;
   onOpenGuide?: () => void;
@@ -16,7 +18,8 @@ export function AppFooter({
       <div
         className={`mx-auto flex flex-col items-center gap-2 px-4 py-4 text-center sm:px-6 md:flex-row md:justify-between md:text-left ${maxWidthClass}`}
       >
-        <span className="font-medium text-white/95">
+        <span className="group inline-flex items-center gap-2 font-medium text-white/95">
+          <IcabBrandMark variant="circle" size="xs" />
           <strong className="font-semibold text-white">CA Exam Engine</strong>{' '}
           <span className="text-white/75">
             · Mock Test Platform · Not affiliated with ICAB
