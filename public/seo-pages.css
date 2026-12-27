@@ -206,7 +206,7 @@ button,
 }
 
 .brand-pill-wrap {
-  height: 2.25rem;
+  height: 2rem;
   flex-shrink: 0;
 }
 
@@ -217,77 +217,40 @@ button,
   user-select: none;
 }
 
-.icab-brand-shine-pill,
-.icab-brand-shine-circle {
+.icab-brand-shine-pill {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: clip;
   border-radius: 9999px;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms ease,
-    filter 220ms ease;
 }
 
-.icab-brand-shine-pill::after,
-.icab-brand-shine-circle::after {
+.icab-brand-shine-pill::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   pointer-events: none;
   background: linear-gradient(
-    120deg,
+    115deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.16) 40%,
-    rgba(255, 255, 255, 0.58) 50%,
-    rgba(255, 255, 255, 0.16) 60%,
+    rgba(255, 255, 255, 0.34) 50%,
     transparent 80%
   );
-  transform: translateX(-140%) skewX(-18deg);
-  opacity: 0;
-  transition:
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease;
-}
-
-.icab-brand-shine-pill:hover,
-.icab-brand-shine-pill:focus-visible,
-.brand-link:hover .icab-brand-shine-pill,
-.brand-link:focus-visible .icab-brand-shine-pill {
-  transform: translateY(-1px) scale(1.025);
-  box-shadow:
-    0 6px 16px -4px rgba(0, 32, 64, 0.35),
-    0 0 12px rgba(186, 230, 253, 0.45);
-  filter: brightness(1.05);
-}
-
-.icab-brand-shine-circle:hover,
-.icab-brand-shine-circle:focus-visible,
-.footer-brand:hover .icab-brand-shine-circle {
-  transform: translateY(-1px) scale(1.06);
-  box-shadow:
-    0 4px 12px -2px rgba(158, 11, 15, 0.45),
-    0 0 10px rgba(255, 255, 255, 0.35);
-  filter: brightness(1.06);
+  transform: translateX(-130%);
+  transition: transform 420ms ease;
 }
 
 .icab-brand-shine-pill:hover::after,
 .icab-brand-shine-pill:focus-visible::after,
 .brand-link:hover .icab-brand-shine-pill::after,
-.brand-link:focus-visible .icab-brand-shine-pill::after,
-.icab-brand-shine-circle:hover::after,
-.icab-brand-shine-circle:focus-visible::after,
-.footer-brand:hover .icab-brand-shine-circle::after {
-  opacity: 1;
-  transform: translateX(140%) skewX(-18deg);
+.brand-link:focus-visible .icab-brand-shine-pill::after {
+  transform: translateX(130%);
 }
 
 .brand-sep {
   display: inline-block;
-  height: 1.75rem;
+  height: 1.5rem;
   width: 1px;
   background: rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
@@ -1212,24 +1175,8 @@ td:nth-child(3) {
 }
 
 .footer-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.95);
-}
-
-.footer-brand-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex-shrink: 0;
-}
-
-.footer-brand-icon img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
 }
 
 .footer-brand strong {
@@ -1299,11 +1246,11 @@ td:nth-child(3) {
   }
 
   .brand-pill-wrap {
-    height: 1.75rem;
+    height: 1.625rem;
   }
 
   .brand-sep {
-    height: 1.5rem;
+    height: 1.25rem;
   }
 
   .brand-title {
@@ -1523,7 +1470,7 @@ td:nth-child(3) {
   }
 
   .brand-pill-wrap {
-    height: 1.75rem;
+    height: 1.625rem;
   }
 
   .brand-title {
@@ -1616,28 +1563,10 @@ td:nth-child(3) {
   .faq-item,
   .icab-btn-dynamic,
   .icab-btn-dynamic::after,
-  .icab-brand-shine-pill,
   .icab-brand-shine-pill::after,
-  .icab-brand-shine-circle,
-  .icab-brand-shine-circle::after,
   .icab-glass-toggle-thumb,
   .nav-seg-link,
   .subject-pill .pill-arrow {
     transition: none !important;
-  }
-
-  .icab-brand-shine-pill:hover,
-  .icab-brand-shine-pill:focus-visible,
-  .brand-link:hover .icab-brand-shine-pill,
-  .brand-link:focus-visible .icab-brand-shine-pill,
-  .icab-brand-shine-circle:hover,
-  .icab-brand-shine-circle:focus-visible,
-  .footer-brand:hover .icab-brand-shine-circle {
-    transform: none !important;
-  }
-
-  .icab-brand-shine-pill::after,
-  .icab-brand-shine-circle::after {
-    opacity: 0 !important;
   }
 }

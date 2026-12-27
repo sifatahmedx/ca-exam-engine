@@ -686,101 +686,35 @@
   animation: icab-lookup-enter 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes icab-brand-sheen {
-  0% {
-    transform: translateX(-180%) skewX(-18deg);
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-  }
-  78% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(260%) skewX(-18deg);
-    opacity: 0;
-  }
-}
-
-.icab-brand-shine-pill,
-.icab-brand-shine-circle {
+.icab-brand-shine-pill {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: clip;
   border-radius: 9999px;
-  transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms ease,
-    filter 220ms ease;
 }
 
-.icab-brand-shine-circle {
-  box-shadow:
-    0 2px 8px rgba(0, 18, 36, 0.24),
-    0 0 0 1px rgba(255, 255, 255, 0.36);
-}
-
-.icab-brand-shine-pill::after,
-.icab-brand-shine-circle::after {
+.icab-brand-shine-pill::after {
   content: "";
   position: absolute;
-  inset: -40%;
-  width: 55%;
-  pointer-events: none;
+  inset: 0;
   background: linear-gradient(
     115deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 38%,
-    rgba(255, 255, 255, 0.58) 50%,
-    rgba(255, 255, 255, 0.08) 62%,
-    transparent 100%
+    transparent 20%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 80%
   );
-  transform: translateX(-180%) skewX(-18deg);
-  opacity: 0;
-}
-
-.icab-brand-shine-pill:hover,
-.icab-brand-shine-pill:focus-visible,
-.group:hover > .icab-brand-shine-pill,
-.group:focus-visible > .icab-brand-shine-pill,
-.group:hover .icab-brand-shine-pill,
-.group:focus-visible .icab-brand-shine-pill {
-  transform: translateY(-1px) scale(1.03);
-  filter: brightness(1.07);
-  box-shadow:
-    0 4px 14px rgba(125, 211, 252, 0.42),
-    0 0 10px rgba(220, 38, 38, 0.22);
-}
-
-.icab-brand-shine-circle:hover,
-.icab-brand-shine-circle:focus-visible,
-.group:hover > .icab-brand-shine-circle,
-.group:focus-visible > .icab-brand-shine-circle,
-.group:hover .icab-brand-shine-circle,
-.group:focus-visible .icab-brand-shine-circle {
-  transform: translateY(-1px) scale(1.03);
-  filter: brightness(1.07);
-  box-shadow:
-    0 4px 14px rgba(239, 68, 68, 0.48),
-    0 0 0 1.5px rgba(255, 255, 255, 0.56);
+  transform: translateX(-130%);
+  transition: transform 420ms ease;
+  pointer-events: none;
 }
 
 .icab-brand-shine-pill:hover::after,
 .icab-brand-shine-pill:focus-visible::after,
-.group:hover > .icab-brand-shine-pill::after,
-.group:focus-visible > .icab-brand-shine-pill::after,
 .group:hover .icab-brand-shine-pill::after,
-.group:focus-visible .icab-brand-shine-pill::after,
-.icab-brand-shine-circle:hover::after,
-.icab-brand-shine-circle:focus-visible::after,
-.group:hover > .icab-brand-shine-circle::after,
-.group:focus-visible > .icab-brand-shine-circle::after,
-.group:hover .icab-brand-shine-circle::after,
-.group:focus-visible .icab-brand-shine-circle::after {
-  animation: icab-brand-sheen 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.group:focus-visible .icab-brand-shine-pill::after {
+  transform: translateX(130%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -799,29 +733,7 @@
   .icab-exam-card::before,
   .icab-btn-dynamic,
   .icab-btn-dynamic::after,
-  .icab-brand-shine-pill,
-  .icab-brand-shine-circle {
+  .icab-brand-shine-pill::after {
     transition: none !important;
-  }
-
-  .icab-brand-shine-pill:hover,
-  .icab-brand-shine-pill:focus-visible,
-  .group:hover > .icab-brand-shine-pill,
-  .group:focus-visible > .icab-brand-shine-pill,
-  .group:hover .icab-brand-shine-pill,
-  .group:focus-visible .icab-brand-shine-pill,
-  .icab-brand-shine-circle:hover,
-  .icab-brand-shine-circle:focus-visible,
-  .group:hover > .icab-brand-shine-circle,
-  .group:focus-visible > .icab-brand-shine-circle,
-  .group:hover .icab-brand-shine-circle,
-  .group:focus-visible .icab-brand-shine-circle {
-    transform: none !important;
-  }
-
-  .icab-brand-shine-pill::after,
-  .icab-brand-shine-circle::after {
-    animation: none !important;
-    opacity: 0 !important;
   }
 }

@@ -383,8 +383,8 @@ export function SetupView({
             }}
             className="group flex cursor-pointer items-center justify-center gap-2 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:justify-start min-[860px]:justify-self-start lg:gap-3.5"
           >
-            <IcabBrandMark variant="capsule" size="md" />
-            <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/25 lg:h-7" />
+            <IcabBrandMark size="md" />
+            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-white/25 lg:h-6" />
             <h1 className="whitespace-nowrap text-base font-bold leading-none tracking-tight text-white lg:text-xl">
               <span className="sr-only">CA </span>Exam Engine
             </h1>

@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { AppFooter } from '../components/AppFooter';
 import { CalculatorPopover } from '../components/CalculatorPopover';
-import { IcabBrandMark } from '../components/IcabBrandMark';
 import { ModalDialog } from '../components/ModalDialog';
 import { getMoodleQuestionStatusLabel } from '../components/MoodleQuestionMeta';
 import { QuestionCard, getQuestionStatus } from '../components/QuestionCard';
@@ -572,9 +571,7 @@ export function ExamView({
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <IcabBrandMark variant="circle" size="sm" />
-
-            <span className="hidden max-w-[280px] truncate border-l border-white/25 pl-3 text-xs font-medium text-white/85 xl:block">
+            <span className="hidden max-w-[280px] truncate text-xs font-medium text-white/85 xl:block">
               {exam.examTitle}
             </span>
           </div>
