@@ -19,7 +19,7 @@ CA Exam Engine (branded in-app as **CA Bangladesh · Mock Test Platform**) is a 
 | **Accounting** | 100 | 90 min | Financial statement scenarios & objective questions |
 | **Assurance** | 100 | 90 min | Controls, evidence, ethics & assurance concepts |
 | **Business, Technology & Finance** | 100 | 90 min | Finance, governance, economics & technology |
-| **Business Law** | 100 | 90 min | Practice sets on BD statutes; main exam is written format — 50 marks / 60 min |
+| **Business Law** | 100 | 60 min | Practice sets on BD statutes; main exam is written format — 50 marks / 60 min |
 | **Information Technology** | 50 | 60 min | Practice sets; main exam is 25 MCQs only |
 | **Management Information** | 100 | 90 min | Costing, budgeting & decision-making scenarios |
 | **Principles of Taxation** | 100 | 90 min | Income Tax, VAT & Customs cases |

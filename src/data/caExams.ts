@@ -66,7 +66,7 @@ const KNOWN_CA_CATALOG: Record<string, StaticExamCatalogEntry> = {
     subjects: ['Law'],
     questionCount: 47,
     totalMarks: 94,
-    durationMinutes: 90,
+    durationMinutes: 60,
     exhibitCount: 0,
     keyStatus: 'unofficial-ai',
   },

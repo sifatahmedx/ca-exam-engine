@@ -151,7 +151,10 @@ describe('CA Exam Registry & Sample Papers', () => {
       const { exam } = loaded;
       const expectedTotalMarks = expectedMarksBySlug[meta.slug];
       const expectedDurationMinutes =
-        meta.slug === 'icab-information-technology-sample' ? 60 : 90;
+        meta.slug === 'icab-information-technology-sample' ||
+        meta.slug === 'icab-business-law-sample'
+          ? 60
+          : 90;
       const totalMarks = exam.questions.reduce((sum, q) => sum + q.marks, 0);
       expect(totalMarks).toBe(expectedTotalMarks);
       expect(exam.durationMinutes).toBe(expectedDurationMinutes);
@@ -297,6 +300,7 @@ describe('CA Exam Registry & Sample Papers', () => {
     if (!loaded.ok) return;
 
     const { exam } = loaded;
+    expect(loaded.exam.durationMinutes).toBe(60);
     expect(exam.questions).toHaveLength(47);
     for (const q of exam.questions) {
       expect(q.marks).toBe(2);

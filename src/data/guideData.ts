@@ -323,21 +323,21 @@ export const GUIDE_SUBJECTS: readonly SubjectGuideData[] = [
     name: 'Business Law',
     examFilterSubject: 'Law',
     marksLabel: '100 marks',
-    durationLabel: '90 min',
+    durationLabel: '60 min',
     tablePracticeFormat:
-      'Objective practice questions on Bangladesh commercial & corporate statutes (100 marks / 90 min practice; question counts vary).',
+      'Objective practice questions on Bangladesh commercial & corporate statutes (100 marks / 60 min practice; question counts vary).',
     tablePracticeBoldNote:
-      '(Main exam: written format — ICAB Syllabus 2025 specifies 50 marks / 1 hr.)',
-    heroTags: ['100 marks (practice)', '90 min default', 'Main exam: Written format'],
+      '(Main exam: written format — ICAB Syllabus 2025 specifies 50 marks / 60 min.)',
+    heroTags: ['100 marks (practice)', '60 min default', 'Main exam: Written format'],
     heroTitle: 'Business Law — CA Online Mock Exam (ICAB Certificate Level)',
     heroIntro:
       'Business Law covers the statutory rules governing commercial agreements, business entities, negotiable instruments, and corporate duties in Bangladesh. Questions test precise legal definitions, statutory time limits, and exception clauses.',
     callout: {
       title: 'Important Exam Format Note',
-      text: 'The main ICAB Business Laws exam is held in written format (not MCQ). Note that the ICAB Syllabus 2025 specifies 50 marks and 1 hour (15 / 10 / 10 / 15 across the four Acts); CA Exam Engine provides 100-mark / 90-minute CBT Mock sets with proportional weights (30% / 20% / 20% / 30%) to drill rapid statutory recall.',
+      text: 'The main ICAB Business Laws exam is held in written format (not MCQ). Note that the ICAB Syllabus 2025 specifies 50 marks and 60 minutes (15 / 10 / 10 / 15 across the four Acts); CA Exam Engine provides 100-mark / 60-minute CBT Mock sets with proportional weights (30% / 20% / 20% / 30%) to drill rapid statutory recall.',
     },
     practiceFormatSummary:
-      '100 marks, 90-minute CBT Mock sets focused on core Bangladesh commercial and corporate statutes (question counts may vary across papers and custom uploads).',
+      '100 marks, 60-minute CBT Mock sets focused on core Bangladesh commercial and corporate statutes (question counts may vary across papers and custom uploads).',
     weightIntro:
       'Official ICAB Syllabus 2025 specification grid (p.52), shown as proportional percentages across the four Acts alongside the 50-mark written exam split.',
     weightRows: [
@@ -392,9 +392,9 @@ export const GUIDE_SUBJECTS: readonly SubjectGuideData[] = [
       {
         badge: 'Written Exam Bridge',
         priority: 'focus',
-        share: '1 hr · Written',
+        share: '60 min · Written',
         title: 'Convert CBT Mock Recall to IRAC Answers',
-        text: 'Use CA Exam Engine CBT Mock sets to lock in statutory rules quickly, then practice writing short Issue–Rule–Application–Conclusion (IRAC) answers timed for the 1-hour written main exam.',
+        text: 'Use CA Exam Engine CBT Mock sets to lock in statutory rules quickly, then practice writing short Issue–Rule–Application–Conclusion (IRAC) answers timed for the 60-minute written main exam.',
       },
     ],
     coreAreas: [
@@ -742,7 +742,7 @@ export const GUIDE_FAQS: readonly GuideFaqItem[] = [
   {
     question: 'What are the exam marks, timings, and formats across subjects?',
     answer:
-      'All CA Exam Engine Certificate Level exams are 100 marks with a 90-minute default timer, except Information Technology (50 marks, 60 minutes). Question counts vary across Level 1–3, Final, and custom uploaded papers. Note that the Business Law main ICAB exam is held in written format (not MCQ): ICAB Syllabus 2025 specifies 50 marks and 1 hour (15/10/10/15 across the four Acts), while CA Exam Engine provides 100-mark, 90-minute CBT Mock sets with proportional weights (30%/20%/20%/30%).',
+      'All CA Exam Engine Certificate Level exams are 100 marks with a 90-minute default timer, except Business Law (100 marks, 60 minutes) and Information Technology (50 marks, 60 minutes). Question counts vary across Level 1–3, Final, and custom uploaded papers. Note that the Business Law main ICAB exam is held in written format (not MCQ): ICAB Syllabus 2025 specifies 50 marks and 60 minutes (15/10/10/15 across the four Acts), while CA Exam Engine provides 100-mark, 60-minute CBT Mock sets with proportional weights (30%/20%/20%/30%).',
   },
   {
     question: 'How does the Information Technology (IT) main exam differ from the practice sets?',

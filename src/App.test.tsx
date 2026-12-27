@@ -112,8 +112,8 @@ describe('CA Exam Engine UI integration', () => {
     expect(within(library).getAllByText(/100 marks/i)).toHaveLength(4);
     expect(within(library).getAllByText(/94 marks/i)).toHaveLength(1);
     expect(within(library).getAllByText(/50 marks/i)).toHaveLength(1);
-    expect(within(library).getAllByText(/90 min/i)).toHaveLength(5);
-    expect(within(library).getAllByText(/60 min/i)).toHaveLength(1);
+    expect(within(library).getAllByText(/90 min/i)).toHaveLength(4);
+    expect(within(library).getAllByText(/60 min/i)).toHaveLength(2);
     expect(within(library).getByText(/1 Exhibit$/i)).toBeInTheDocument();
 
     // Footer credits for Siyam Ahmed and Sifat Ahmed
