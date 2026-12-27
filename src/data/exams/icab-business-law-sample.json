@@ -1,0 +1,634 @@
+{
+  "examTitle": "ICAB Certificate Level Business Law Sample Paper",
+  "subject": "Law",
+  "durationMinutes": 90,
+  "passPercentage": 50,
+  "keyStatus": "unofficial-ai",
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Section 12 of The Companies Act 1994, deals with",
+      "options": [
+        "Alteration of Memorandum",
+        "Share capital",
+        "Number of Directors",
+        "Share holders"
+      ],
+      "correctIndex": 0,
+      "explanation": "Section 12 of the Companies Act, 1994 governs the power and procedure for altering a company's Memorandum of Association (particularly its objects and registered office state) by special resolution and High Court confirmation."
+    },
+    {
+      "id": 2,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The application for registration of a company should be presented to the registrar of the state in which the _______________ of the company is to be situated",
+      "options": [
+        "Manufacturing plant",
+        "First branch",
+        "Business office",
+        "Any of the above."
+      ],
+      "correctIndex": 2,
+      "explanation": "Registration documents are presented to the Registrar of Joint Stock Companies and Firms having jurisdiction over the place where the registered business office of the company is situated."
+    },
+    {
+      "id": 3,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The application for registration of a company should be presented to the _______________ of the state appointed under The Companies Act 1994",
+      "options": [
+        "Controller",
+        "Registrar",
+        "Governor",
+        "None of the above."
+      ],
+      "correctIndex": 1,
+      "explanation": "Under the Companies Act, 1994, incorporation applications are filed with the Registrar (RJSC) appointed for that jurisdiction."
+    },
+    {
+      "id": 4,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The address of the registered office of the company must be notified to the registrar within _________ of registration, if it is not done at the time of incorporation.",
+      "options": ["15 days", "30 days", "60 days", "45 days"],
+      "correctIndex": 1,
+      "explanation": "Notice of the situation of the registered office (or any change therein) must be given to the Registrar within 30 days of incorporation (or change)."
+    },
+    {
+      "id": 5,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following documents is not mandatory to be submitted to the registrar along with incorporation application by a private limited company.",
+      "options": [
+        "Address of Registered office & undertaking",
+        "Undertaking and statement of capital",
+        "Statement of capital & list of directors",
+        "All of the above"
+      ],
+      "correctIndex": 0,
+      "explanation": "Notice of the registered office address can be filed after incorporation (within 30 days), and a private limited company does not file a statement in lieu of prospectus/directors' public undertaking required of public companies."
+    },
+    {
+      "id": 6,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following clauses of Memorandum of Association cannot be altered WITHOUT obtaining High Court permission",
+      "options": [
+        "Name of the company",
+        "Objects of the company",
+        "Registered address of the office",
+        "Liability"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under section 12 of the Companies Act, 1994, altering the Objects clause (or shifting the registered office outside the jurisdiction) requires a special resolution confirmed by the High Court Division, whereas a name change requires Registrar/Government approval."
+    },
+    {
+      "id": 7,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "“Men may come and men may go but the company exist”- this explains which characteristics of the company as per companies Act 1994",
+      "options": [
+        "Separate legal entity",
+        "Perpetual Succession",
+        "Capacity to sue",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Perpetual succession means a company's legal existence continues uninterrupted despite changes in membership, death, or insolvency of its shareholders."
+    },
+    {
+      "id": 8,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The shares of a _______________ company can be freely transferable",
+      "options": [
+        "Private Ltd",
+        "Public Ltd",
+        "Partnership",
+        "All of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "A Public Limited Company allows free transferability of its shares, whereas a Private Limited Company must restrict share transfers in its Articles."
+    },
+    {
+      "id": 9,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A private company means a company which has a minimum paid up capital of ————-",
+      "options": [
+        "BDT 1,00,000",
+        "BDT 5,00,000",
+        "BDT 50,00,000",
+        "Unlimited"
+      ],
+      "correctIndex": 0,
+      "explanation": "Traditional ICAB Business Law practice question key: minimum paid-up capital benchmark of BDT 1,00,000 for a private company (note: statutory minimum paid-up capital thresholds under Companies Act amendments may differ in practice)."
+    },
+    {
+      "id": 10,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The Prospectus must be issued to the public within ______________ days after the date on which it has been delivered for registration",
+      "options": ["30", "60", "90", "100"],
+      "correctIndex": 2,
+      "explanation": "Under section 138(4) of the Companies Act, 1994, a prospectus must be issued within 90 days of the date a copy is delivered to the Registrar for registration."
+    },
+    {
+      "id": 11,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "__________ means the total amount of called up share capital which is actually paid to the company by the members",
+      "options": [
+        "Nominal capital",
+        "Reserve capital",
+        "Called up capital",
+        "Paid-up capital"
+      ],
+      "correctIndex": 3,
+      "explanation": "Paid-up capital is the portion of called-up share capital actually received by the company from shareholders."
+    },
+    {
+      "id": 12,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Powers, rights, remuneration, qualification and duties of directors are discussed clearly in",
+      "options": [
+        "Memorandum of Association",
+        "Articles of Association",
+        "Prospectus",
+        "none of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Articles of Association set out the internal regulations of the company, including directors' appointment, qualification shares, powers, remuneration, and duties."
+    },
+    {
+      "id": 13,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The power to look into issues of SHARE capital reduction of a company vests with which of the following organization?",
+      "options": ["Court", "BSEC", "RJSC", "None of the above"],
+      "correctIndex": 0,
+      "explanation": "Under section 59 of the Companies Act, 1994, reduction of share capital requires special resolution followed by confirmation by the Court (High Court Division)."
+    },
+    {
+      "id": 14,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which among the following is correct with respect to Interim Dividend?",
+      "options": [
+        "It is declared during Annual General Meeting.",
+        "It is recommended by the Directors.",
+        "An interim dividend is typically one of two dividends given out by a company that is providing shareholders with income on a semi-annual basis.",
+        "Both b and c"
+      ],
+      "correctIndex": 3,
+      "explanation": "Interim dividends are declared/authorized by the Board of Directors between two AGMs (commonly semi-annually) rather than declared by shareholders at the AGM."
+    },
+    {
+      "id": 15,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Generally within how many days the dividend declared in the general meeting shall be paid to the shareholders?",
+      "options": [
+        "one month",
+        "Four months",
+        "Three months",
+        "None of the above"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under BSEC notifications and Schedule I Table A practice, declared dividends are generally payable within 30 days (one month) of approval at the AGM."
+    },
+    {
+      "id": 16,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "First auditor of a company shall be appointed by the BOD within ______ days from the date of registration?",
+      "options": ["15 days", "30 days", "45 days", "None of the above"],
+      "correctIndex": 1,
+      "explanation": "Under section 210(6) of the Companies Act, 1994, the first auditor is appointed by the Board of Directors within 30 days of the date of registration of the company (revised under the Act vs 1 month/90 days)."
+    },
+    {
+      "id": 17,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The gap between two Annual General Meetings must not be more than fifteen months",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. Under section 81(1) of the Companies Act, 1994, an AGM must be held every calendar year and not more than 15 months shall elapse between one AGM and the next."
+    },
+    {
+      "id": 18,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Quorum of general meeting is maximum five members personally present for a Public Limited Company",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Under section 85(2)(b) of the Companies Act, 1994, five members personally present is the MINIMUM quorum for a public company (not maximum), unless the Articles fix a higher number."
+    },
+    {
+      "id": 19,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Mr. X is the shareholder of a company. He holds 4% share capital of the company. Now, Mr. X wants to propose an agenda to change the statutory auditor of the company. Is Mr. X eligible to propose agenda and change the auditor?",
+      "options": ["Yes", "No"],
+      "correctIndex": 1,
+      "explanation": "No. Under section 84 / section 211 special notice requirements for removing or appointing an auditor other than the retiring auditor, members holding less than the statutory threshold (10% of paid-up capital for requisitioning/proposing special member resolutions) cannot compel the agenda alone."
+    },
+    {
+      "id": 20,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In case of every company, a meeting of its Board of Directors shall be held at least once in every four months and at least three such meetings shall be held in every year.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Under section 96 of the Companies Act, 1994, a Board meeting must be held at least once in every THREE months, and at least FOUR such meetings must be held in every year."
+    },
+    {
+      "id": 21,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The auditor shall inform the Registrar within ……………….days from the date of receipts of his appointment as auditor whether he has been accepted or refused such appointment",
+      "options": ["15 days", "30 days", "45 days", "None of the above"],
+      "correctIndex": 1,
+      "explanation": "Under section 210(2) of the Companies Act, 1994, an appointed auditor must inform the Registrar in writing within 30 days of receiving notice of appointment whether they have accepted or refused it."
+    },
+    {
+      "id": 22,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is false about the extra ordinary general meeting",
+      "options": [
+        "All the meetings of the shareholders other than AGM are known as extra ordinary general meeting",
+        "This meeting must be called by the shareholders",
+        "Notice for such meeting shall be issued 21 days before the date of such meeting",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "It is false that an EGM 'must be called by the shareholders'—normally the Board of Directors convenes an EGM on its own initiative or upon shareholder requisition."
+    },
+    {
+      "id": 23,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the followings are not the Negotiable Instruments as defined by the Statute…",
+      "options": [
+        "Bank Note",
+        "Promissory Note",
+        "Bill of Exchange",
+        "Cheque"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under section 13 of the Negotiable Instruments Act, 1881, 'negotiable instrument' means a promissory note, bill of exchange, or cheque payable either to order or to bearer—bank notes (currency notes) are excluded."
+    },
+    {
+      "id": 24,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is/are true about the Promissory Note:\n\na. Definition of Promissory Note is given in section 8 of the Negotiable Instrument Act\nb. Containing an unconditional undertaking\nc. To pay a certain sum of money only to a specific person or the bearer\nd. a document signed by the maker",
+      "options": ["I) a & b", "II) a & d", "III) b & d", "IV) c & d"],
+      "correctIndex": 2,
+      "explanation": "Under section 4 of the Negotiable Instruments Act, 1881 (not section 8), a promissory note is an instrument in writing (not a bank-note or currency-note) containing an unconditional undertaking (b), signed by the maker (d), to pay a certain sum of money only to, or to the order of, a certain person, or to the bearer."
+    },
+    {
+      "id": 25,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Dishonour of Negotiable Instrument by Non Payment is covered under section in Negotiable Instrument Act 1881",
+      "options": ["Section 90", "Section 91", "Section 92", "Section 93"],
+      "correctIndex": 2,
+      "explanation": "In the Negotiable Instruments Act, 1881, Section 91 covers dishonour by non-acceptance, and Section 92 covers dishonour by non-payment."
+    },
+    {
+      "id": 26,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "If a Minor draw, indorse, deliver and negotiate Negotiable Instruments, it binds __",
+      "options": [
+        "All the parties except minor",
+        "All the parties including minor",
+        "Minor Only",
+        "Minor and Only Drawer"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under section 26 of the Negotiable Instruments Act, 1881, a minor may draw, indorse, deliver, and negotiate an instrument so as to bind all parties except himself."
+    },
+    {
+      "id": 27,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "When the note, bill or cheque is lost and not found or is destroyed, the person in possession of it or the bearer at the time of loss or destruction shall deemed to continue to be its holder.",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. Under section 8 (Explanation) of the Negotiable Instruments Act, 1881, where a note, bill, or cheque is lost and not found or is destroyed, the person in possession or bearer at the time of loss/destruction is deemed to continue to be its holder."
+    },
+    {
+      "id": 28,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In case of having no partnership agreement, what will be the percentage of profit sharing ratio between them?",
+      "options": [
+        "Unequal",
+        "Equal",
+        "It will depend on the experience of a partner",
+        "It will depend on a partner’s capital"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under section 13(b) of the Partnership Act, 1932, subject to contract between the partners, partners share profits equally and contribute equally to losses."
+    },
+    {
+      "id": 29,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In which kind of partnership business, one partner has unlimited liability and other partners have limited liability?",
+      "options": [
+        "Partnership-at-will",
+        "Limited partnership",
+        "General partnership",
+        "Particular partnership"
+      ],
+      "correctIndex": 1,
+      "explanation": "A Limited Partnership features at least one general partner with unlimited liability alongside limited partners whose liability is capped at their capital contribution."
+    },
+    {
+      "id": 30,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Firm and partners – Persons who have entered into partnership with one another are called individually “partners” and collectively “a firm” and the name under which their business is carried on is called the “firm name”.",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. This reproduces the exact wording of section 4 of the Partnership Act, 1932."
+    },
+    {
+      "id": 31,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "All of the followings are true except:",
+      "options": [
+        "The partnership is an association between two or more persons and all persons must be competent to contract.",
+        "There can be no partnership consisting of a single individual.",
+        "The partnership Act 1932 limits the number of partners to 50.",
+        "If the number gets reduced to one, for any reason, it ceases to be a partnership."
+      ],
+      "correctIndex": 2,
+      "explanation": "The maximum number of partners (20 for ordinary business, 10 for banking) is fixed by section 4 of the Companies Act, 1994—not by the Partnership Act, 1932 (which itself sets no numeric cap of 50)."
+    },
+    {
+      "id": 32,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "If the partnership agreement does not specify what the rights or duties of the partners should be in particular circumstances, the rules set out in the Partnership Act 1932 are assumed to apply.",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. Sections 11–17 of the Partnership Act, 1932 provide default implied rules that apply in the absence of an express agreement to the contrary."
+    },
+    {
+      "id": 33,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "All of the following are correct EXCEPT:",
+      "options": [
+        "To constitute a partnership, the parties must have agreed to carry on a business.",
+        "An agreement to carry on business at a future time does not result in partnership unless that time arrives and the business is commenced.",
+        "If the purpose is to carry on some charitable work it will not be a partnership.",
+        "None"
+      ],
+      "correctIndex": 3,
+      "explanation": "All three statements (a, b, and c) accurately state partnership law requirements under section 4 of the Partnership Act, 1932; therefore 'None' of them is incorrect."
+    },
+    {
+      "id": 34,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is true about sleeping or dormant partner –",
+      "options": [
+        "Sleeping partner is not known as such as a partner to third parties dealing with the firm.",
+        "He may or may not take active part to conduct the business of the firm.",
+        "He is equally liable along with other partners for all the debts of the firm, even though his existence is kept a secret from the outsiders dealing with the firm.",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "A dormant/sleeping partner contributes capital and shares profits/losses without taking active management part or being held out to third parties, yet remains fully liable with co-partners for firm debts."
+    },
+    {
+      "id": 35,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Every partner is bound to act within the scope of his actual or apparent authority. Where he exceeds the authority conferred on him and the firm suffers a loss. Which of the following shall be true?",
+      "options": [
+        "All the partners of the firm shall individually bear this loss.",
+        "All the partners shall jointly and severally bear this loss",
+        "Only the defaulting partner",
+        "None"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under section 13(f) of the Partnership Act, 1932, a partner must indemnify the firm for any loss caused to it by his wilful neglect or unauthorized acts in the conduct of the firm's business."
+    },
+    {
+      "id": 36,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Can a partner even exceed his authority in order to save the firm from any loss in case of any emergency?",
+      "options": ["Yes", "No"],
+      "correctIndex": 0,
+      "explanation": "Yes. Under section 21 of the Partnership Act, 1932, a partner has authority in an emergency to do all such acts for the purpose of protecting the firm from loss as would be done by a person of ordinary prudence in his own case."
+    },
+    {
+      "id": 37,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The legal representative of the deceased partner or the outgoing partner, is entitled at his option to:",
+      "options": [
+        "Such share of the profits as in proportionate to his share in the property of the firm",
+        "Interest at the rate of 6% on the amount of his share in the property of the firm.",
+        "Both A&B",
+        "None"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under section 37 of the Partnership Act, 1932, where surviving/continuing partners carry on business without final settlement, the outgoing partner or estate may opt for either a proportionate share of profits or 6% per annum interest."
+    },
+    {
+      "id": 38,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A contract is",
+      "options": [
+        "A set of promise forming consideration for each other.",
+        "An agreement acceptable to both the parties about common thing.",
+        "An understanding between the parties about a common thing.",
+        "An agreement enforceable by law."
+      ],
+      "correctIndex": 3,
+      "explanation": "Section 2(h) of the Contract Act, 1872 defines a contract succinctly: 'An agreement enforceable by law is a contract.'"
+    },
+    {
+      "id": 39,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A person has the capacity to enter into contract if:",
+      "options": [
+        "He is a major and sound mind.",
+        "If he can fully understand the nature of his contract.",
+        "If he is not disqualified from contracting by any law to which he is subject.",
+        "all of the above."
+      ],
+      "correctIndex": 3,
+      "explanation": "Under sections 11 and 12 of the Contract Act, 1872, contractual capacity requires age of majority, sound mind (capable of understanding and forming a rational judgment), and not being disqualified by law."
+    },
+    {
+      "id": 40,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The correct sequence in the formation of a contract is:",
+      "options": [
+        "Offer, acceptance, agreement, consideration.",
+        "Agreement, consideration, offer, acceptance.",
+        "Offer, Consideration, acceptance, agreement.",
+        "Offer, acceptance, consideration, agreement."
+      ],
+      "correctIndex": 3,
+      "explanation": "Under the Contract Act, 1872, an offer plus acceptance creates a promise; a promise (or reciprocal promises) supported by consideration forms an agreement (enforceable as a contract)."
+    },
+    {
+      "id": 41,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "An agreement made without free consent is:",
+      "options": [
+        "Always void",
+        "Voidable",
+        "Unlawful",
+        "Either void or voidable."
+      ],
+      "correctIndex": 3,
+      "explanation": "When consent is caused by coercion, undue influence, fraud, or misrepresentation (sections 19 & 19A), the contract is voidable; when caused by bilateral mistake as to an essential matter of fact (section 20), the agreement is void."
+    },
+    {
+      "id": 42,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Unlawful detaining or threatening to detain any property with the intention of causing any person to enter into an agreement would amount to ……………….. as per the Contract Act 1872 ?",
+      "options": [
+        "Duress",
+        "Undue influence.",
+        "Coercion",
+        "Unlawful detention."
+      ],
+      "correctIndex": 2,
+      "explanation": "Section 15 of the Contract Act, 1872 explicitly defines 'Coercion' to include the unlawful detaining, or threatening to detain, any property to the prejudice of any person with the intention of causing any person to enter into an agreement."
+    },
+    {
+      "id": 43,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Mr. X by a misrepresentation, leads Mr. Z erroneously to believe that five hundred maunds of Sugar are made annually at Mr. X's factory. Mr. Z examines the accounts of the factory, which show that only four hundred maunds of Sugar have been made. After this Mr. Z buys the factory. The contract would be",
+      "options": [
+        "Voidable",
+        "Void.",
+        "Not voidable",
+        "not enforceable."
+      ],
+      "correctIndex": 2,
+      "explanation": "Illustration (b) to section 19 of the Contract Act, 1872: because Mr. Z's consent was not actually induced by the misrepresentation—he checked the accounts himself and discovered the true output—the contract is valid and NOT voidable."
+    },
+    {
+      "id": 44,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A contract is not voidable merely because it was caused by one of the parties to it being under a mistake as to a matter of fact. Is the statement True or False?",
+      "options": ["True", "False."],
+      "correctIndex": 0,
+      "explanation": "True. Section 22 of the Contract Act, 1872 states that a contract is not voidable merely because it was caused by one of the parties to it being under a unilateral mistake as to a matter of fact."
+    },
+    {
+      "id": 45,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "When the person to whom the proposal is made signifies his assent thereto the proposal is said to be accepted; then it is called",
+      "options": [
+        "Proposal",
+        "Promise",
+        "Agreement",
+        "Proposal to agreement"
+      ],
+      "correctIndex": 1,
+      "explanation": "Section 2(b) of the Contract Act, 1872: 'When the person to whom the proposal is made signifies his assent thereto, the proposal is said to be accepted. A proposal, when accepted, becomes a promise.'"
+    },
+    {
+      "id": 46,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "As per section 6 of the Contract Act, 1872 proposal may be revoked due to:",
+      "options": [
+        "By the communication of notice of revocation by the proposer to the other party;",
+        "By the lapse of the time prescribed in such proposal for its acceptance, or, if no time is so prescribed, by the lapse of a reasonable time, without communication of the acceptance;",
+        "By the death or insanity of the proposer, if the fact of his death or insanity comes to the knowledge of the acceptor before acceptance",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Section 6 of the Contract Act, 1872 lists all of these grounds (notice of revocation, lapse of time, failure of condition precedent, and death/insanity known before acceptance) as ways a proposal is revoked."
+    },
+    {
+      "id": 47,
+      "subject": "Law",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The term \"Contingent\" means:",
+      "options": [
+        "Possible but not assured",
+        "Doubtful or uncertain",
+        "Both (a) and (b)",
+        "None of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "In contract law (sections 31–36 of the Contract Act, 1872), a contingent contract depends on an uncertain future collateral event that is possible but not assured."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "CA Exam Engine",
+  "short_name": "CA Exam Engine",
+  "description": "Free CA online exam & practice platform for Bangladesh (ICAB Certificate Level). Timed mock tests across all 7 CA subjects with instant review & leaderboards.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#00416B",
+  "background_color": "#f8fafc",
+  "icons": [
+    {
+      "src": "/ca-crest-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/ca-crest-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/ca-crest-180x180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/ca-crest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ca-crest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

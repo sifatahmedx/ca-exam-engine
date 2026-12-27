@@ -1,7 +1,10 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { HistoryEntry } from '../domain/types';
+import { scoreAttempt } from '../domain/scoring';
+import type { AnswerValue, Exam, HistoryEntry } from '../domain/types';
 import {
+  HISTORY_DB_NAME,
+  HISTORY_DB_VERSION,
   MAX_HISTORY_ENTRIES,
   clearHistory,
   deleteHistoryEntry,
@@ -11,52 +14,36 @@ import {
 } from './historyDb';
 
 function makeEntry(index: number, submittedAt: number): HistoryEntry {
+  const exam: Exam = {
+    examTitle: `CA Exam #${index}`,
+    durationMinutes: 45,
+    passPercentage: 50,
+    questions: [
+      {
+        id: 1,
+        subject: 'Accounting',
+        kind: 'single-choice',
+        marks: 2,
+        question: `Question ${index}`,
+        options: ['A', 'B', 'C', 'D'],
+        correctIndex: 0,
+      },
+    ],
+  };
+  const answers: Record<number, AnswerValue> = {
+    1: { kind: 'single-choice', selectedIndex: 0 },
+  };
   return {
     id: `entry-${index}`,
-    exam: {
-      examTitle: `Exam #${index}`,
-      durationMinutes: 45,
-      negativeMark: 0.25,
-      questions: [
-        {
-          id: 1,
-          subject: 'Bangla',
-          question: `প্রশ্ন ${index}`,
-          options: ['ক', 'খ', 'গ', 'ঘ'],
-          correctIndex: 0,
-        },
-      ],
-    },
-    answers: { 1: 0 },
+    exam,
+    answers,
     flaggedIds: [],
-    overrides: { durationMinutes: 45, negativeMark: 0.25 },
+    overrides: { durationMinutes: 45, passPercentage: 50 },
     startedAt: submittedAt - 60_000,
     submittedAt,
     timeTakenSeconds: 60,
     autoSubmittedReason: null,
-    result: {
-      correct: 1,
-      wrong: 0,
-      unanswered: 0,
-      attempted: 1,
-      total: 1,
-      negativeMarksDeducted: 0,
-      netScore: 1,
-      accuracy: 100,
-      bySubject: [
-        {
-          subject: 'Bangla',
-          correct: 1,
-          wrong: 0,
-          unanswered: 0,
-          attempted: 1,
-          total: 1,
-          negativeMarksDeducted: 0,
-          netScore: 1,
-          accuracy: 100,
-        },
-      ],
-    },
+    result: scoreAttempt(exam, answers),
   };
 }
 
@@ -75,6 +62,11 @@ describe('historyDb IndexedDB persistence (ADR-0001)', () => {
     });
   });
 
+  it('uses ca-exam-engine-db v1', () => {
+    expect(HISTORY_DB_NAME).toBe('ca-exam-engine-db');
+    expect(HISTORY_DB_VERSION).toBe(1);
+  });
+
   it('saves, lists newest-first, fetches by id, deletes, and clears HistoryEntries', async () => {
     const older = makeEntry(1, 1_000);
     const newer = makeEntry(2, 2_000);
@@ -90,7 +82,7 @@ describe('historyDb IndexedDB persistence (ADR-0001)', () => {
 
     const fetched = await getHistoryEntry('entry-3');
     expect(fetched.available).toBe(true);
-    expect(fetched.entry?.exam.examTitle).toBe('Exam #3');
+    expect(fetched.entry?.exam.examTitle).toBe('CA Exam #3');
 
     const missing = await getHistoryEntry('does-not-exist');
     expect(missing.available).toBe(true);
@@ -119,7 +111,6 @@ describe('historyDb IndexedDB persistence (ADR-0001)', () => {
     const listed = await listHistory();
     expect(listed.available).toBe(true);
     expect(listed.entries).toHaveLength(15);
-    // Newest 15 kept: entry-18 down to entry-4; oldest 3 (entry-1..entry-3) evicted
     expect(listed.entries[0].id).toBe('entry-18');
     expect(listed.entries[14].id).toBe('entry-4');
     expect((await getHistoryEntry('entry-1')).entry).toBeNull();

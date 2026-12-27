@@ -3,9 +3,14 @@ export function formatScore(value: number): string {
   return Number.isInteger(safe) ? String(safe) : Number(safe.toFixed(2)).toString();
 }
 
+export function formatPercentage(value: number): string {
+  const safe = Object.is(value, -0) ? 0 : value;
+  return `${Number.isInteger(safe) ? safe : Number(safe.toFixed(2))}%`;
+}
+
 export function formatAccuracy(accuracy: number | null): string {
   if (accuracy === null) return '—';
-  return `${Number.isInteger(accuracy) ? accuracy : Number(accuracy.toFixed(2))}%`;
+  return formatPercentage(accuracy);
 }
 
 export function formatTimestamp(epochMs: number): string {

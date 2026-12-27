@@ -1,0 +1,678 @@
+{
+  "examTitle": "ICAB Certificate Level Principles of Taxation Sample Paper",
+  "subject": "Principles of Taxation",
+  "durationMinutes": 90,
+  "passPercentage": 50,
+  "keyStatus": "unofficial-ai",
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Principles of Taxation",
+      "section": "Section A: Computational Cases",
+      "marks": 10,
+      "kind": "multi-part",
+      "question": "Case 1: Answer both parts based on Bangladesh Income Tax provisions.",
+      "parts": [
+        {
+          "id": "1a",
+          "label": "Part A",
+          "kind": "single-choice",
+          "marks": 5,
+          "prompt": "Mrs. Kishwar’s taxable salary income during the year is Tk. 10,00,000 and interest income from savings certificate (sanchayapatra) is Tk. 2,00,000. Her total income is Tk. 12,00,000. Her actual investment during the year is Tk. 3,50,000.\n\nRequirement: She will get tax credit on investment allowance on __________",
+          "options": [
+            "Taka 2,00,000",
+            "Taka 2,50,000",
+            "Taka 3,00,000",
+            "Taka 3,50,000"
+          ],
+          "correctIndex": 1,
+          "explanation": "Under s.82C of the Income Tax Ordinance 1984, interest on sanchayapatra is final-taxed income and is excluded when computing eligible income for investment tax credit. Eligible total income = Tk. 10,00,000; maximum allowable investment = 25% × 10,00,000 = Taka 2,50,000 (lower than actual investment Tk. 3,50,000 and the statutory ceiling)."
+        },
+        {
+          "id": "1b",
+          "label": "Part B",
+          "kind": "single-choice",
+          "marks": 5,
+          "prompt": "ABC Company Ltd. is a private limited company declaring income from business Tk. 10,00,000, capital gain Tk. 10,00,000 and dividend income Tk. 10,00,000, thus total income Tk. 30,00,000.\n\nRequirement: Applying tax rate, how much tax comes before considering TDS if any?",
+          "options": [
+            "Taka 6,00,000",
+            "Taka 6,25,000",
+            "Taka 6,50,000",
+            "Taka 6,75,000"
+          ],
+          "correctIndex": 3,
+          "explanation": "Applying Finance Act 2020 rates (matching the question paper period): business income @ 32.5% = Tk. 3,25,000 + capital gain @ 15% = Tk. 1,50,000 + dividend income @ 20% = Tk. 2,00,000 = Taka 6,75,000. (Under later Finance Acts where the non-listed company rate was reduced to 30%/27.5%, the figure would change accordingly.)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "subject": "Principles of Taxation",
+      "section": "Section A: Computational Cases",
+      "marks": 10,
+      "kind": "multi-part",
+      "question": "Case 2: Answer both VAT compliance scenarios under the VAT & SD Act, 2012.",
+      "parts": [
+        {
+          "id": "2a",
+          "label": "Part A",
+          "kind": "single-choice",
+          "marks": 5,
+          "prompt": "A Ltd. has a factory for manufacturing Shampoo and imported raw material from China. Further, A Ltd. purchased empty bottles through Tax Invoice (VAT-6.3) for Taka 150,000 plus 15% VAT paid to B Ltd. through: (a) Taka 50,000 pay order; (b) Taka 50,000 cheque; (c) Taka 20,000 standing instruction; (d) Taka 42,500 cash; and (e) Taka 10,000 bank transfer. Subsequently, A Ltd. took input tax credit of Taka 22,500, having duly submitted VAT-4.3.\n\nRequirement: Confirm the input tax credit amount as per section 46 of the VAT & SD Act, 2012.",
+          "options": [
+            "Input tax credit Tk. Nil",
+            "Input tax credit Tk. 22,500",
+            "Input tax credit Tk. 19,500",
+            "None of the above"
+          ],
+          "correctIndex": 0,
+          "explanation": "Under section 46(1)(b) of the VAT & SD Act, 2012, for any supply exceeding Tk. 100,000, the entire consideration must be paid through banking channels (or mobile financial services). Because Tk. 42,500 was paid in cash, input tax credit is disallowed in full (Tk. Nil)."
+        },
+        {
+          "id": "2b",
+          "label": "Part B",
+          "kind": "single-choice",
+          "marks": 5,
+          "prompt": "HANSA, a premium residence, is a service oriented public limited company registered under HS code S001.10 and provided hotel and catering service to MNO Bangladesh Ltd. which is a withholding entity. HANSA issued an invoice of Tk. 200,000 with Mushak 6.3 challan to MNO Bangladesh Ltd.\n\nRequirement: What will be the withholding VDS application (ignore TDS) while making payment by MNO Bangladesh Ltd. to HANSA?",
+          "options": [
+            "Paid Tk 230,000 including 15% VAT of Tk. 30,000",
+            "Paid Tk 210,000 including 5% VAT of Tk. 10,000",
+            "Paid Tk 200,000 and deduct 15% VAT Tk. 30,000",
+            "Paid Tk 200,000 and deduct 5% VAT Tk. 10,000"
+          ],
+          "correctIndex": 0,
+          "explanation": "When a supplier issues a valid Mushak 6.3 tax invoice at the standard 15% VAT rate (HS code S001.10), no VAT Deduction at Source (VDS) applies; MNO Bangladesh Ltd. pays the full invoice amount of Tk. 230,000 (Tk. 200,000 + 15% VAT of Tk. 30,000)."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Income tax and VAT are ……………………………… :",
+      "options": [
+        "direct tax and indirect tax respectively.",
+        "indirect tax and direct tax respectively.",
+        "both direct taxes.",
+        "both indirect taxes."
+      ],
+      "correctIndex": 0,
+      "explanation": "Income tax is levied directly on the taxpayer's income (a direct tax), whereas VAT is levied on consumption and collected through suppliers (an indirect tax)."
+    },
+    {
+      "id": 4,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "According to recent MoU with NBR, which software shall be used for authentication of audited financial statements?",
+      "options": [
+        "Document Management System (DMS)",
+        "Document Verification System (DVS).",
+        "Document Control System (DCS)",
+        "Document System Validation (DSV)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under the MoU between ICAB and NBR, ICAB's Document Verification System (DVS) generates Document Verification Codes (DVCs) to authenticate audited financial statements."
+    },
+    {
+      "id": 5,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In case of loss on business, how much entertainment is allowable as per Rule-65?",
+      "options": [
+        "5% of total income",
+        "1% of total business income",
+        "5% of total shown entertainment expenses",
+        "Nil"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under Rule 65 of the Income Tax Rules 1984, allowable entertainment expense is calculated on business income/profit slabs; when there is a business loss (no positive profit), the allowable deduction is Nil."
+    },
+    {
+      "id": 6,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "When is the deadline to deposit withheld income tax?",
+      "options": [
+        "End of the month in which deduction is made",
+        "1st week of the following month",
+        "2nd week of the following month",
+        "End of the following month"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under Rule 13 of the Income Tax Rules 1984, taxes deducted/collected at source during a month (other than June) must be deposited to the government treasury within two weeks (the 2nd week) from the end of that month."
+    },
+    {
+      "id": 7,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following statement is correct?",
+      "options": [
+        "Bad debt is allowable expenditure but provision for bad debt is not allowable expenditure.",
+        "Provision for bad debt is allowable expenditure but bad debt is not allowable expenditure.",
+        "Both bad debt and provision for bad debt are allowable expenditure.",
+        "Neither bad debt nor provision for bad debt is allowable expenditure."
+      ],
+      "correctIndex": 0,
+      "explanation": "Under section 29(1)(xv) of ITO 1984, actual irrecoverable bad debts written off are deductible, whereas general provisions/reserves for bad debts are disallowed."
+    },
+    {
+      "id": 8,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which schedule of IT ordinance 1984 deals with the computation of the profits and gains of insurance business?",
+      "options": [
+        "First Schedule",
+        "Second Schedule",
+        "Third Schedule",
+        "Fourth Schedule"
+      ],
+      "correctIndex": 3,
+      "explanation": "The Fourth Schedule of the Income Tax Ordinance 1984 sets out special rules for computing profits and gains of life and general insurance businesses."
+    },
+    {
+      "id": 9,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following statements is correct?",
+      "options": [
+        "Tax evasion is illegal and tax avoidance is legal.",
+        "Tax evasion is legal and tax avoidance is illegal.",
+        "Both tax evasion and tax avoidance are legal.",
+        "Both tax evasion and tax avoidance are illegal."
+      ],
+      "correctIndex": 0,
+      "explanation": "Tax evasion involves illegal concealment or misrepresentation to escape tax liability, whereas tax avoidance uses lawful provisions and reliefs to minimize tax."
+    },
+    {
+      "id": 10,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the followings is the Perquisite?",
+      "options": [
+        "Basic Salary",
+        "Festival Bonus",
+        "House Rent Allowance",
+        "Overtime"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under section 2(45) of ITO 1984, allowances and benefits such as House Rent Allowance constitute perquisites, whereas basic salary, bonus, and overtime are excluded from the statutory definition of perquisite for s.30(e) excess perquisite limits."
+    },
+    {
+      "id": 11,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is the tax rate of Association of Person?",
+      "options": ["15%", "Slab rate", "30%", "25%"],
+      "correctIndex": 1,
+      "explanation": "An Association of Persons (AOP) is taxed at individual progressive slab rates rather than a flat corporate rate."
+    },
+    {
+      "id": 12,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What will be the Tax Day for a company if its accounting year ended on 30 June 2021?",
+      "options": [
+        "30 November 2021",
+        "31 January 2021",
+        "15 September 2022",
+        "15 January 2022"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under section 2(62A) of ITO 1984, Tax Day for a company is the 15th day of the 7th month following the end of the income year—so for a 30 June 2021 year-end, Tax Day is 15 January 2022."
+    },
+    {
+      "id": 13,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "For company tax-payer, capital gain from sale of shares of listed companies is _________",
+      "options": [
+        "Taxable @5%",
+        "Taxable @10%",
+        "Taxable @15%",
+        "Tax-free"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under SRO 196/Ain/Income Tax/2015, capital gains derived by a company from transfer of securities of listed companies are taxable at a reduced rate of 10%."
+    },
+    {
+      "id": 14,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The loss computed under the head “Capital Gains” in excess of BDT ……………… shall be carried forward as per section 40 of the Income Tax Ordinance, 1984.",
+      "options": ["5,000", "10,000", "15,000", "20,000"],
+      "correctIndex": 0,
+      "explanation": "Section 40(2) of the Income Tax Ordinance 1984 allows carrying forward capital losses only to the extent the loss exceeds BDT 5,000."
+    },
+    {
+      "id": 15,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "For how many years, income tax on business income is exempted for private power generation company?",
+      "options": ["5 years", "10 years", "15 years", "20 years"],
+      "correctIndex": 2,
+      "explanation": "Under Private Sector Power Generation Policy SROs, qualifying private power generation companies enjoy a 15-year tax exemption on business income from commencement of commercial production."
+    },
+    {
+      "id": 16,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "How much time the DCT can extend the time to file tax return at his own capacity?",
+      "options": ["1 month", "2 months", "3 months", "4 months"],
+      "correctIndex": 1,
+      "explanation": "Under section 75(5) of ITO 1984, the Deputy Commissioner of Taxes (DCT) can extend the return filing deadline up to 2 months on application (with approval from IJCT required for an additional 2 months)."
+    },
+    {
+      "id": 17,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "At what frequency shall withholding tax return be filed with the DCT?",
+      "options": ["Monthly", "Quarterly", "Half-yearly", "Yearly"],
+      "correctIndex": 2,
+      "explanation": "Under section 75A of ITO 1984 (as amended prior to monthly transition), withholding tax returns were filed half-yearly."
+    },
+    {
+      "id": 18,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is the exemption limit for an individual assessee whose only source of income is agriculture?",
+      "options": [
+        "One lakh taka",
+        "Two lakh taka",
+        "Three lakh taka",
+        "Nil"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under the Sixth Schedule (Part A, Para 29) of ITO 1984, income up to Tk. 2,00,000 (two lakh taka) is exempt for an individual whose only source of income is agriculture."
+    },
+    {
+      "id": 19,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "As per section 82C of ITO, 1984 on which of the following income, no further tax is payable if tax at source deducted properly?",
+      "options": [
+        "Income from import business",
+        "Income from export business",
+        "Capital gain from sale of land",
+        "Income from winning from lotteries"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under section 82C(4), TDS under section 55 on winnings from lotteries/crossword puzzles constitutes final settlement of tax liability, whereas import, export, and land transfer under s.82C(2) are minimum taxes where regular tax may exceed TDS."
+    },
+    {
+      "id": 20,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Spot assessment is applicable for ______________",
+      "options": [
+        "Individual",
+        "Firm",
+        "Association of Person",
+        "All of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under section 82D of ITO 1984 read with applicable rules, spot assessment applies to new assessees carrying on business/profession including individuals, firms, and AOPs."
+    },
+    {
+      "id": 21,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In case of “Assessment in case of income escaping assessment u/s 93”, a notice may be issued by the DCT if the assessee concealed the particulars of his income for any year which is within………… from the end of the assessment year for which the assessment is to be made.",
+      "options": ["5 years", "6 years", "7 years", "8 years"],
+      "correctIndex": 1,
+      "explanation": "Under section 93(3) of ITO 1984, where income has escaped assessment due to concealment or failure to file a return, notice may be issued within 6 years from the end of that assessment year."
+    },
+    {
+      "id": 22,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is the threshold limit of aggregated international transaction(s) for furnishing a report from CA or CMA in connection with Transfer Pricing?",
+      "options": ["One Crore", "Two Crore", "Three Crore", "Four Crore"],
+      "correctIndex": 2,
+      "explanation": "Under section 107F of the Income Tax Ordinance 1984, every person entering into aggregate international transactions exceeding Tk. 3 Crore in an income year must furnish a Transfer Pricing certificate from a CA or CMA."
+    },
+    {
+      "id": 23,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What rate may be used on income arising outside Bangladesh from any country with which there is no reciprocal agreement for relief or avoidance of double taxation?",
+      "options": [
+        "Slab rate",
+        "Average rate",
+        "Corporate rate",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under section 144(4) of ITO 1984 (unilateral relief), credit is granted at the lower of the Bangladesh average rate of tax or the foreign rate of tax."
+    },
+    {
+      "id": 24,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "An assessee shall not be eligible for application to ADR if he fails to—",
+      "options": [
+        "submit the return of income for the relevant year or years",
+        "pay tax payable under section 74",
+        "pay advance income tax under section 64",
+        "Either of a or b"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under section 152II / 152J of ITO 1984, an assessee cannot apply for Alternative Dispute Resolution (ADR) unless the return for the relevant year has been filed and tax u/s 74 has been paid."
+    },
+    {
+      "id": 25,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "No appeal shall lie against any order of assessment under section 153 if the assessee fails to—",
+      "options": [
+        "deduct applicable withholding tax",
+        "pay advance income tax under section 64",
+        "pay tax payable under section 74",
+        "All of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under section 153(3) of ITO 1984, no appeal lies against an assessment order unless the assessee has paid the tax payable on the basis of the return under section 74."
+    },
+    {
+      "id": 26,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Tax is a penal payment.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. A tax is a compulsory statutory contribution for public revenue, not a fine or penalty for wrongdoing."
+    },
+    {
+      "id": 27,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Public revenue consists of tax revenue and borrowing only.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Public revenue also includes non-tax revenue (fees, administrative receipts, state enterprise surpluses, dividends, grants, etc.)."
+    },
+    {
+      "id": 28,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Dividend and interest on securities are taxable when it is actually received.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Under ITO 1984, interest on securities is generally assessed on accrual/due basis (or as accounted), while deemed dividends or declared dividends follow specific statutory rules rather than purely actual cash receipt."
+    },
+    {
+      "id": 29,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Tax payment is not expenditure but VAT payment is expenditure.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Both income tax paid on profits and recoverable VAT (where input tax credit is available) are not allowable income-tax business expenditures; unrecoverable input VAT forms part of cost rather than every VAT payment being an expense."
+    },
+    {
+      "id": 30,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Every TIN holder shall have to file return of income compulsorily as per section 75.",
+      "options": ["True", "False"],
+      "correctIndex": 1,
+      "explanation": "False. Certain TIN holders (such as non-residents with no fixed base in Bangladesh or persons obtaining a TIN solely for purchasing land/credit cards when exempted under specific rules prior to universal amendments) were excluded under section 75(1)(c) exceptions."
+    },
+    {
+      "id": 31,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Where shall Business Identification Number (BIN) have to be used?",
+      "options": [
+        "all imports-exports",
+        "making any supply to a withholding entity",
+        "participation in any tender",
+        "all of the above"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under the VAT & SD Act, 2012 and VAT Rules 2016, a BIN must be quoted on imports/exports, supplies to withholding entities, participation in tenders, and banking/commercial registrations."
+    },
+    {
+      "id": 32,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "What is Tax as per new VAT Act?",
+      "options": [
+        "Value Added Tax (VAT)",
+        "VAT & Turnover Tax",
+        "VAT, Turnover Tax & SD",
+        "VAT, Turnover Tax, SD, and Interest, Penalty or Fine regarding realization of arrear"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under section 2(24) of the VAT & SD Act, 2012, 'Tax' means VAT, Turnover Tax, or Supplementary Duty, and includes interest, penalty, or fine payable for arrear recovery."
+    },
+    {
+      "id": 33,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which schedule mentions the Goods & Service with reduced or specific VAT rate?",
+      "options": [
+        "First Schedule",
+        "Second Schedule",
+        "Third Schedule",
+        "None of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "In the VAT & SD Act, 2012: First Schedule covers exempted goods/services, Second Schedule covers goods/services subject to Supplementary Duty, and Third Schedule lists truncated/reduced and specific VAT rates."
+    },
+    {
+      "id": 34,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which formula should be used for calculation of VAT at import stage?",
+      "options": [
+        "VAT = (Assessable Value + CD + RD) × rate of SD",
+        "VAT = (Assessable Value + CD + RD) × rate of VAT",
+        "VAT = (Assessable Value + CD + SD + RD) × rate of VAT",
+        "VAT = (Assessable Value + CD + SD + RD + ATV) × rate of VAT"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under section 28(1) of the VAT & SD Act, 2012, VAT at the import stage is computed on the sum of Assessable Value + Customs Duty (CD) + Regulatory Duty (RD) + Supplementary Duty (SD), multiplied by the VAT rate."
+    },
+    {
+      "id": 35,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which products and services shall not be treated as Input?",
+      "options": [
+        "Purchase of Raw Materials from local market;",
+        "Fuel and electricity purchases of production or manufacturing purposes;",
+        "Purchase of spare parts",
+        "Vehicle rental and lease"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under section 2(18A) of the VAT & SD Act, 2012, land, labour, building/construction, passenger vehicles, vehicle rental/lease, entertainment, and club/transport services for staff are excluded from the definition of Input."
+    },
+    {
+      "id": 36,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "When any person takes more input tax credit than entitlement in the return, how much shall be the penalty?",
+      "options": [
+        "BDT 25,000",
+        "BDT 100,000",
+        "Twice the amount of input tax taken",
+        "Twice the amount of input tax irregularly taken"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under section 85(1)(ga) of the VAT & SD Act, 2012, claiming irregular input tax credit attracts a penalty equal to twice the amount of input tax irregularly taken (note: amended to 50–100% in later Finance Acts)."
+    },
+    {
+      "id": 37,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "ABC Ltd. was incorporated on 20 February 2019 and turnover was as follows:\n\nDuring the quarter ended 31 March 2020, total turnover exceeds the enlistment threshold limit of Tk. 5,000,000. What will be the Turnover tax enlistment date for ABC Ltd.?",
+      "tables": [
+        {
+          "id": "tbl-tax-turnover",
+          "columns": ["Timeline", "Turnover (Tk.)", "Cumulative Turnover (Tk.)"],
+          "numericColumns": [1, 2],
+          "rows": [
+            { "label": "31 March 2019", "values": ["Nil", "Nil"], "kind": "line" },
+            { "label": "30 June 2019", "values": ["1,000,000", "1,000,000"], "kind": "line" },
+            { "label": "30 September 2019", "values": ["1,200,000", "2,200,000"], "kind": "line" },
+            { "label": "31 December 2019", "values": ["1,500,000", "3,700,000"], "kind": "line" },
+            { "label": "31 March 2020", "values": ["2,000,000", "5,700,000"], "kind": "line" }
+          ]
+        }
+      ],
+      "options": [
+        "31 March 2020",
+        "30 April 2020",
+        "30 June 2020",
+        "31 December 2020"
+      ],
+      "correctIndex": 1,
+      "explanation": "When 12-month rolling turnover exceeds the Tk. 5,000,000 turnover tax enlistment threshold at the end of 31 March 2020, the taxpayer must apply for turnover tax enlistment within 30 days—by 30 April 2020."
+    },
+    {
+      "id": 38,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "XYX Ltd. is a manufacturing company and operates its economic activities by supplying identical or similar goods from Dhaka and Gazipur office. Moreover, its factory is located at Chattogram. However, XYZ Ltd. keeps all the records centrally. What will be the registration status of XYX Ltd.?",
+      "options": [
+        "Separate unit registration for Dhaka, Gazipur and Chattogram;",
+        "Central registration for Dhaka and Gazipur and unit registration for Chattogram;",
+        "Central registration for Dhaka, Gazipur and Chattogram;",
+        "None of the above"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under section 5 of the VAT & SD Act, 2012, when an entity supplies identical or similar goods/services across multiple locations and maintains all accounting and VAT records centrally, it is eligible for a single Central Registration covering all units."
+    },
+    {
+      "id": 39,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Mr. Zohad imported a machinery where Assessment Value is Tk. 50,000, Custom Duty (CD) is 25%, Regulatory Duty (RD) is 10%, Supplementary Duty (SD) is 20%, Value Added Tax (VAT) is 15%, and Advance Tax (AT) is 5%. Calculate the Advance Tax (AT) from the following information:",
+      "options": [
+        "Tk. 12,150",
+        "Tk. 6,450",
+        "Tk. 13,500",
+        "Tk. 4,050"
+      ],
+      "correctIndex": 3,
+      "explanation": "CD = 25% × 50,000 = 12,500; RD = 10% × 50,000 = 5,000; SD = 20% × (50,000 + 12,500 + 5,000) = 13,500. Value for VAT & AT = 50,000 + 12,500 + 5,000 + 13,500 = Tk. 81,000. Advance Tax (5%) = 5% × 81,000 = Tk. 4,050."
+    },
+    {
+      "id": 40,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "UMPL Ltd. (a withholding entity) has an agreement with XYZ Ltd., Japan for making payment of royalty on yearly basis for using Brand name of a product in Bangladesh (1% of annual turnover). UMPL Ltd. got BIDA approval and submitted all documents to its AD Bank “SCM Ltd.” for remittance. Manager of SCM Ltd. informed CFO of UMPL Ltd. that bank will deduct 15% VAT during remittance as per rule 3(2) of VAT Collection at Source Rules, 2019. Who will deduct the VAT at source as per the VAT & SD Act, 2012?",
+      "options": [
+        "SCM will deduct VAT at source and provide 6.6 challan to UMPL;",
+        "UMPL will deduct VAT at source and provide 6.6 challan to SCM;",
+        "No withholding VAT at source since the payment will transfer out of the country;",
+        "None of the above;"
+      ],
+      "correctIndex": 1,
+      "explanation": "UMPL Ltd., as the withholding entity receiving an imported service (royalty) from a non-registered foreign supplier, is responsible for withholding/depositing the 15% VAT and providing the Mushak 6.6 certificate/treasury evidence to the AD Bank (SCM Ltd.) prior to outward remittance."
+    },
+    {
+      "id": 41,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Accusafe, Chartered Accountant, provides professional services to its clients in the field of auditing, taxation and advisory. Now, the concerned VAT circle asked for Mushak 4.3 (Input Output Co-efficient) from Accusafe. Should Accusafe have to submit Mushak 4.3?",
+      "options": [
+        "Yes",
+        "No",
+        "Optional",
+        "Accusafe may reply in writing to the circle that they need not to submit 4.3"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under Rule 21 of the VAT & SD Rules, 2016 and section 32(5), Form Mushak 4.3 (Input-Output Coefficient) applies to suppliers of goods (manufacturers) before making taxable supplies—pure service providers like Chartered Accountants are not required to submit Mushak 4.3."
+    },
+    {
+      "id": 42,
+      "subject": "Principles of Taxation",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "ABC & Co. Ltd. imported Generator from XYZ Limited, Singapore (non-resident, non-registered, no establishment in Bangladesh) with 1-year warranty. B Ltd. (in Bangladesh) contracted with XYZ Limited to provide warranty service to Noor & Co. Ltd. on behalf of XYZ Limited, receiving payment from XYZ Limited without charging fees to Noor & Co. Ltd. Mention the rate of VAT as per the VAT & SD Act, 2012.",
+      "options": ["15%", "10%", "0%", "None of the above"],
+      "correctIndex": 2,
+      "explanation": "Under section 24(7) of the VAT & SD Act, 2012, warranty repair/replacement services supplied locally under a contract with a non-resident foreign warrantor for goods imported into Bangladesh and paid by that foreign warrantor without charging the local customer are zero-rated (0% VAT)."
+    }
+  ]
+}

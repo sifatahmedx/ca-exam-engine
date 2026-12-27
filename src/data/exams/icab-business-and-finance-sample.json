@@ -1,0 +1,706 @@
+{
+  "examTitle": "BTF Level 1",
+  "subject": "Business, Technology & Finance",
+  "durationMinutes": 90,
+  "passPercentage": 50,
+  "keyStatus": "unofficial-ai",
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "One of PQR Ltd’s stakeholder groups is putting the company under pressure to improve its earnings per share. This group is most likely to comprise?",
+      "options": ["Employees", "Suppliers", "Customers", "Shareholders"],
+      "correctIndex": 3,
+      "explanation": "Earnings per share (EPS) directly measures profitability attributable to equity owners, so shareholders exert pressure to improve it."
+    },
+    {
+      "id": 2,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "It is reported that two large listed companies recently colluded with each other to fix the price of a product they both sell in Bangladesh. Collusion of this type is an example of market failure due to?",
+      "options": [
+        "Inequality of resources",
+        "External costs",
+        "Market power",
+        "Resource immobility"
+      ],
+      "correctIndex": 2,
+      "explanation": "Price-fixing collusion restricts competition and exploits dominant market power, causing market failure."
+    },
+    {
+      "id": 3,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "ABC Ltd. is a large group which processes waste for local authorities. It has stated that it seeks to provide.\n\n“Our shareholders with increased value, our customers with value for money, our employees with secure and interesting jobs and the public with safe and environmentally sustainable waste disposal.”\n\nThis is analysed below into four statements. Identify which one is ABC Ltd.’s primary business objective.",
+      "options": [
+        "To provide our shareholders with increased value",
+        "To provide our customers with value for money",
+        "To provide our employees with secure and interesting jobs",
+        "To provide the public with safe and environmentally sustainable waste disposal"
+      ],
+      "correctIndex": 0,
+      "explanation": "For a profit-seeking company, maximizing shareholder value is the primary business objective; customer, employee, and environmental goals are secondary objectives supporting it."
+    },
+    {
+      "id": 4,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Simian Ltd operates in the financial services sector. Its marketing director is developing the firm’s marketing plan. An external marketing consultant has recommended that the PESTEL framework should be used as part of this process. Which of the following statements correctly describes the reason why the PESTEL framework might prove useful?",
+      "options": [
+        "It will identify Simian Ltd’s strengths and weaknesses",
+        "It will allow a detailed analysis of the structure of the financial services industry",
+        "It will act as a detailed checklist to assist in understanding the different influences in Simian Ltd’s environment",
+        "It will help to identify the relative levels of interest and power of Simian Ltd’s stakeholders"
+      ],
+      "correctIndex": 2,
+      "explanation": "PESTEL (Political, Economic, Social, Technological, Environmental, Legal) serves as a checklist for analyzing macro-environmental influences. SWOT examines strengths/weaknesses, Porter's Five Forces analyzes industry structure, and Mendelow's matrix maps stakeholder power/interest."
+    },
+    {
+      "id": 5,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Candle Ltd is concerned about the risk management of its information systems function. The Systems Director has suggested that information systems management could be wholly outsourced to a third party provider.\n\nThis action would be a form of?",
+      "options": [
+        "Risk reduction",
+        "Risk transfer",
+        "Risk avoidance",
+        "Risk retention"
+      ],
+      "correctIndex": 1,
+      "explanation": "Outsourcing a function wholly to a third-party provider shifts the operational risk to that external party, which is an example of risk transfer."
+    },
+    {
+      "id": 6,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The key trade-off that lies at the heart of working capital management is that between?",
+      "options": [
+        "Business stability and solvency",
+        "Debtors and creditors",
+        "Current assets and current liabilities",
+        "Liquidity and profitability"
+      ],
+      "correctIndex": 3,
+      "explanation": "Holding higher liquid working capital reduces insolvency risk but lowers returns, creating the fundamental trade-off between liquidity and profitability."
+    },
+    {
+      "id": 7,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "There are two types of goals in the business those are to be accomplished to be successful in the competitive market. One of it is Non-operational or qualitative goals and another is Operational or quantitative goals. PISD Ltd has operational objectives for its manufacturing division is \"increasing manufacturing activities within a year\". Where operational goals are important and shall be SMART.\n\nOn which one of the SMART criteria for objectives does this objective fall down?",
+      "options": ["Specific", "Measurable", "Relevant", "Time Bound"],
+      "correctIndex": 1,
+      "explanation": "\"Increasing manufacturing activities within a year\" is time-bound (within a year) and relevant to the manufacturing division, but lacks a quantifiable target (e.g., percentage or unit increase), failing the Measurable criterion."
+    },
+    {
+      "id": 8,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Mr. Prashanta is the Chief Financial Officer (CFO) of a Company and he is also handling the secretarial issues. But due to work pressure he has to transfer some of the work pressure to his subordinate. His subordinate always try to deliver the output within the expected timeframe. But sometime he has to take some decision that are remain pending from the end of the subordinate having no power of decision. It creates extra pressure and less output from the subordinate level. Which of the following do you think absent in the effective output process of Mr. Prashanta?",
+      "options": [
+        "Lack of delegation",
+        "Absence of supervision",
+        "Lack of responsibility and follow-up",
+        "Lack of motivation to employees financially"
+      ],
+      "correctIndex": 0,
+      "explanation": "Effective delegation requires granting decision-making authority commensurate with assigned tasks; assigning workload without authority reflects a lack of proper delegation."
+    },
+    {
+      "id": 9,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Square Paints Limited has 1,000 workers in its production site they are being paid up by monthly wages within due time. But the Company is paying a low wages (but basic need can be filled) to its workers by taking the help of the labor union and all of them are on contractual basis. The work environment of the workers are also not much hygiene. It arrange a labor camp to its contractual workers.\n\nFrom the above situations which of the following needs are not being fully satisfied from the view point of Abraham Maslow's content theory: the hierarchy of needs?",
+      "options": [
+        "Safety/security needs",
+        "Social needs",
+        "Physical needs",
+        "Ego needs",
+        "Self-actualization needs"
+      ],
+      "correctIndex": 0,
+      "explanation": "Basic physical needs are met by wages and the labor camp, but contractual employment (lack of job security) and poor workplace hygiene directly leave safety/security needs unsatisfied."
+    },
+    {
+      "id": 10,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Leadership is one of the most successful tools for any organizational success and its market growth. Likert has suggested to ensure a better management and ensuring better management effectiveness any entity shall focus on the leadership style that should be benevolent, ........................... and …………………….?\n\nWhich of the followings will be appropriate words in the Likert leadership styles?",
+      "options": [
+        "Exploitative",
+        "Participative",
+        "Employee centered",
+        "Flexible",
+        "Consultative"
+      ],
+      "correctIndices": [1, 4],
+      "explanation": "Likert's four management systems are Exploitative-Authoritative, Benevolent-Authoritative, Consultative, and Participative. For better management effectiveness, Likert emphasized moving toward benevolent, consultative, and participative styles."
+    },
+    {
+      "id": 11,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Kotha is an IT specialist responsible for a new database which is used by all functions in the organization. If Trina, a human resources manager, attempted to alter the database parameters Kotha could prevent her from doing so by exercising functional authority.",
+      "options": ["Yes", "No"],
+      "correctIndex": 0,
+      "explanation": "Yes. Functional authority gives a specialist manager the right to enforce rules and controls within their area of expertise across other departments."
+    },
+    {
+      "id": 12,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "US Bangla Airline Limited is a renowned air transport service provider in Bangladesh. It is also listed with the stock market in Bangladesh. About 55% of its stake is held by US Ultimate Air Transport Limited. The Company is recently trying to expand its commercial fly services to different countries of the world. It is thinking about the expansion in different mode of expansion. It seek suggestion from the International experts on aviation. One of the expert has given the following statements.\n\n*Statement (1)* The ultimate control over the strategic alliance will not be diluted due to having low cross holding by the other entity.\n*Statement (2)* No Separate entity needs to be formed and there is low competition\n*Statement (3)* The agreement is hard to break\n*Statement (4)* Huge commitment then the joint venture and other arrangement alliances\n\nWhich of the statement (s) above are true?",
+      "options": [
+        "Statement (1) and (2)",
+        "Statement (3) and (4)",
+        "Statement (1), (2) and (4)",
+        "Statement (1), (3) and (4)",
+        "All of them are true."
+      ],
+      "correctIndex": 0,
+      "explanation": "In a strategic alliance, partners retain independent control with minimal/no cross-holding and do not need to create a separate legal entity (Statements 1 and 2). Alliances are generally easier to exit and require less commitment than joint ventures (making Statements 3 and 4 false)."
+    },
+    {
+      "id": 13,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "While issuing new shares by placing, issuing house:",
+      "options": [
+        "Offers share for sale to general public",
+        "Places share to Investing Institutions",
+        "Places share to general public",
+        "Offers share to Investing Institutions"
+      ],
+      "correctIndex": 1,
+      "explanation": "In a share placing, the issuing house arranges for new shares to be placed privately with selected investing institutions rather than offered to the general public."
+    },
+    {
+      "id": 14,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Stakeholders need the company’s corporate governance to ensure that the company follows good practice in corporate governance and business ethics.",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. Corporate governance frameworks give stakeholders assurance that the company is directed and controlled ethically and in accordance with good practice."
+    },
+    {
+      "id": 15,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "According to Competition Act 2012, Cartel activity is:",
+      "options": [
+        "Legal offence",
+        "Criminal offence",
+        "Moral offence",
+        "All of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Cartel price-fixing and market-sharing agreements are treated as serious criminal/statutory offences under competition law (consistent with ICAEW BTF framing; note: verify whether your ICAB study manual keys 'Legal offence' or 'Criminal offence' under Bangladesh's Competition Act 2012)."
+    },
+    {
+      "id": 16,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A tariff which is applied as a percentage of the goods imported is called as an Ad Valorem tariff:",
+      "options": ["True", "False"],
+      "correctIndex": 0,
+      "explanation": "True. An ad valorem tariff is charged as a fixed percentage of the monetary value of the imported goods (as opposed to a specific tariff per physical unit)."
+    },
+    {
+      "id": 17,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A high degree of mutual interdependency can be shown in case of:",
+      "options": [
+        "Duopoly",
+        "Oligopoly",
+        "Monopoly",
+        "Monopolistic competition",
+        "All of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "Mutual interdependence among a small number of dominant firms is the defining characteristic of an oligopoly (note: a duopoly is a two-firm special case of oligopoly)."
+    },
+    {
+      "id": 18,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following doesn’t affect demand?",
+      "options": [
+        "Fashion",
+        "Price of substitute goods",
+        "Cost of production",
+        "Changes in technology"
+      ],
+      "correctIndex": 2,
+      "explanation": "Cost of production is strictly a determinant of supply, not demand. Fashion and substitute prices directly shift demand, and technological changes can also influence consumer demand for goods."
+    },
+    {
+      "id": 19,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Where demand is inelastic, working capital is most likely to increase when",
+      "options": [
+        "Work in progress falls",
+        "Selling prices increase",
+        "The credit period allowed to customers is reduced",
+        "The credit period taken from suppliers is increased"
+      ],
+      "correctIndex": 1,
+      "explanation": "With inelastic demand, raising selling prices increases total sales revenue and therefore increases trade receivables, raising working capital. All other options reduce working capital."
+    },
+    {
+      "id": 20,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Novel Ltd. has been establishing its accounting and finance function. The company has been told that two purposes of published, audited financial statements are to help users to assess how effectively managers are running a business and to make judgements about the likely levels of risk and return in the future. Which of the following user groups of Novel Ltd.’s published, audited financial statements is most likely to use accounting information for these purposes?",
+      "options": [
+        "Community representatives",
+        "Employees",
+        "Shareholders",
+        "Managers"
+      ],
+      "correctIndex": 2,
+      "explanation": "Shareholders rely on published, audited financial statements to evaluate management stewardship and assess future risk and return on their equity investment."
+    },
+    {
+      "id": 21,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "When a company’s accounting and finance function prepares financial statements in accordance with legal rules and accounting standards, it is engaged in the support activity of",
+      "options": [
+        "Record-keeping and stewardship",
+        "Planning and control",
+        "External reporting",
+        "Internal reporting"
+      ],
+      "correctIndex": 2,
+      "explanation": "Preparing statutory financial statements in compliance with legal rules and accounting standards for outside stakeholders is external reporting."
+    },
+    {
+      "id": 22,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Tram Ltd’s finance and accounting section wants to provide information to management on the company’s balanced scorecard. This role would be undertaken as part of Tram Ltd’s",
+      "options": [
+        "Statutory audit requirement",
+        "Financial reporting function",
+        "Treasury management process",
+        "Performance measurement system"
+      ],
+      "correctIndex": 3,
+      "explanation": "The balanced scorecard tracks financial and non-financial KPIs as part of management's performance measurement system."
+    },
+    {
+      "id": 23,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Rust Ltd invoices customers at the beginning of the month following the month in which a sale is made. All of the cash to be received in respect of these invoices occurs within two calendar months of invoicing. The company receives in cash 45% of the total gross sales value in the month of invoicing. Because Rust Ltd operates in a market where there is poor creditworthiness bad debts are 20% of total gross sales value, but there is a 10% discount for settling accounts within a calendar month of invoicing. What percentage of the sales invoiced in the first month will be received as cash in the second month by Rust Ltd?",
+      "options": ["55.0%", "35.0%", "39.5%", "30.0%"],
+      "correctIndex": 3,
+      "explanation": "Cash received in month 1 is 45% of gross sales after a 10% settlement discount, so gross sales settled in month 1 = 45% / 0.90 = 50%. Bad debts account for 20%. Remaining gross sales collected as cash in month 2 = 100% − 50% − 20% = 30.0%."
+    },
+    {
+      "id": 24,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The post of independent directors cannot remain vacant for:",
+      "options": ["Thirty days", "Ninety days", "Forty-five days", "One eighty days"],
+      "correctIndex": 1,
+      "explanation": "Under the BSEC Corporate Governance Code 2018 (Condition 1(2)(e)), the post of an independent director cannot remain vacant for more than 90 days."
+    },
+    {
+      "id": 25,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "As per Companies Act 1994, the structure of Board of Directors must be:",
+      "options": [
+        "A supervisory board",
+        "A dual board",
+        "A unitary board",
+        "Both a and b"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under the Companies Act 1994 (Bangladesh), companies operate with a single unitary board of directors rather than a two-tier dual/supervisory board."
+    },
+    {
+      "id": 26,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Some businesses exist in relatively static environments. For example, raw material producers such as farmers often experience only slow environmental change. Other businesses are insulated from change by institutional factors. Solicitors, for example, have traditionally felt themselves to be protected from competition by regulation.\n\nWhich of the followings are not the part of the Four Ss model which describing static environment of the business strategy?",
+      "options": [
+        "Static",
+        "Single",
+        "Simple and Safe",
+        "Separate",
+        "Slow"
+      ],
+      "correctIndex": 3,
+      "explanation": "In the Four Ss description of static environments (Static, Single, Simple/Safe, Slow), 'Separate' is not part of the model."
+    },
+    {
+      "id": 27,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "MNO Ltd has just been informed of a significant new regulation with which it needs to comply immediately. In relation to this, which of the following statement is true?",
+      "options": [
+        "There has been a change in MNO Ltd's task environment which it can cope with using planning",
+        "There has been a change in MNO Ltd's general environment which it can cope with using crisis management",
+        "There has been a change in MNO Ltd's task environment which it can cope with using crisis management",
+        "There has been a change in MNO Ltd's general environment which it can cope with using planning",
+        "None of the above"
+      ],
+      "correctIndex": 1,
+      "explanation": "New government regulation is a change in the macro/general environment (PESTEL), and because compliance is required immediately without lead time, it must be addressed via crisis management."
+    },
+    {
+      "id": 28,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "PQ is the renowned electronic products manufacturing Company. It always focuses on improvement of the new products based on the demand of the market and competition among the industry. It also offers the customers the product at a competitive low cost and ensures the quality of the products. It also focuses on the segment market where it ensures the supply of the electronic products at niche market or specific product segment.\n\n*There are three 3 generic strategies suggested by Porter i.e. cost leadership, differentiation, focus (or niche)*\n\nWhich of the forces of the Porter 3 generic strategies PQ's business model/strategy are/is fall?",
+      "options": [
+        "Cost leadership, Differentiation and Market",
+        "Cost leadership, Differentiation and Focus",
+        "Cost leadership, Focus and Profitability",
+        "Differentiation, Market and Focus"
+      ],
+      "correctIndex": 1,
+      "explanation": "PQ's approach reflects all three of Porter's generic strategies: Cost leadership (competitive low cost), Differentiation (product improvement and quality), and Focus (niche/specific product segments)."
+    },
+    {
+      "id": 29,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Heller & Co is a firm of solicitors which has long been aware that the departure of one partner, Mike Heller, would constitute a crisis for the firm. It has therefore ensured that he is highly paid and that Sue Jones, another partner, shadows his work and knows his clients. On 15 June Mike walks out of the firm and provokes a serious crisis which the firm's very expensive PR consultants handle. The area of crisis management which Heller & Co has neglected to address in their management of the crisis is.",
+      "options": [
+        "Crisis prevention",
+        "Contingency planning",
+        "Analysis of the causes of Mike's actions on 15 June",
+        "Taking action to mitigate the crisis"
+      ],
+      "correctIndex": 2,
+      "explanation": "High pay addressed crisis prevention, Sue Jones shadowing clients was contingency planning, and hiring PR consultants mitigated the crisis. The neglected step is analyzing the root causes of Mike's departure."
+    },
+    {
+      "id": 30,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "When Youri Ltd has the following opening and closing balances on its trade receivables budget for next year, 2022:\n\nOpening balance on trade receivables (invoiced on 31 December 2020): BDT 56,000\nClosing balance on trade receivables (invoiced on 30 November 2021): BDT 72,000\n\nIn 2022 credit sales are expected to be BDT 276,000. The company offers a 10% discount on all amounts paid within one month of the invoice date. In 2022 the company expects 50% of eligible trade receivables to take advantage of this discount. How much cash does Youri Ltd expect to receive from trade receivables during the year?",
+      "options": [
+        "BDT 247,000",
+        "BDT 243,000",
+        "BDT 260,000",
+        "BDT 276,000"
+      ],
+      "correctIndex": 0,
+      "explanation": "Total receivables settled = Opening BDT 56,000 + Credit sales BDT 276,000 − Closing BDT 72,000 = BDT 260,000. Since 50% take the 10% early settlement discount, discount allowed = 260,000 × 50% × 10% = BDT 13,000. Expected cash = 260,000 − 13,000 = BDT 247,000."
+    },
+    {
+      "id": 31,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The financial statements for the year ended 31 December 2020 of Anson Ltd., a company listed on the Stock Exchange, depart from the requirements of certain relevant accounting standards and provisions of the Companies Acts. The company is therefore likely to be referred to which of the following regulatory bodies?",
+      "options": ["BSEC", "RJSC", "DSE", "None of the above"],
+      "correctIndex": 0,
+      "explanation": "The Bangladesh Securities and Exchange Commission (BSEC) is the primary capital-market regulator overseeing listed companies' compliance with financial reporting and accounting standards."
+    },
+    {
+      "id": 32,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The Finance Director of Trun Ltd is a chartered accountant. She has received notice that, in respect of Trun Ltd’s financial statements for the year ended 31 December 2020, she could be subject to disciplinary proceedings by the ICAB Council. The Council will be involved if the matter raises issues affecting?",
+      "options": [
+        "The public interest",
+        "The independence of the auditors",
+        "International accounting standards",
+        "All of the above"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consistent with ICAEW/ICAB disciplinary jurisdiction, the Council intervenes in serious matters raising issues affecting the public interest (note: verify whether local keys mark 'All of the above')."
+    },
+    {
+      "id": 33,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "In seeking to address the problem of the separation of ownership and control, corporate governance attempts to align the interests of which two of the following stakeholders?",
+      "options": [
+        "Investors",
+        "Employees",
+        "Regulators",
+        "Managers",
+        "Auditors"
+      ],
+      "correctIndices": [0, 3],
+      "explanation": "The agency problem arises from the separation of ownership (investors/shareholders) and control (managers/directors); corporate governance aligns their interests."
+    },
+    {
+      "id": 34,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The stewardship approach to corporate governance requires directors of limited companies",
+      "options": [
+        "To act at all times in the best interests of the company",
+        "To allow shareholders to see detailed accounting records upon request",
+        "To hold regular monthly meetings to answer shareholders’ questions",
+        "To consult the shareholders over difficult management decisions"
+      ],
+      "correctIndex": 0,
+      "explanation": "Under the stewardship approach, directors act as stewards of the company's assets and must act at all times in the best interests of the company."
+    },
+    {
+      "id": 35,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Sumatra Ltd operates its own internal audit function, choosing not to make use of an external supplier for these services. In light of this policy, it is vital that arrangements are established within the company to ensure that there is no compromise of the",
+      "options": [
+        "independence of the internal auditors",
+        "integrity of information security systems",
+        "stewardship of directors",
+        "rigour of financial reporting processes"
+      ],
+      "correctIndex": 0,
+      "explanation": "An in-house internal audit team faces familiarity and self-review risks, so safeguards (such as direct reporting to the audit committee) are vital to preserve internal auditor independence."
+    },
+    {
+      "id": 36,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "FGH Ltd’s external auditors have just won a contract with FGH Ltd to provide consultancy services. Which of the following entities would usually be expected to examine the implications of this situation?",
+      "options": [
+        "The board of directors",
+        "The remuneration committee",
+        "The audit committee",
+        "The non-executive directors"
+      ],
+      "correctIndex": 2,
+      "explanation": "The audit committee is responsible for monitoring external auditor independence and approving or reviewing non-audit consultancy engagements."
+    },
+    {
+      "id": 37,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The appointment of suitably qualified, independent auditors is the responsibility of a listed company’s",
+      "options": [
+        "shareholders",
+        "audit committee",
+        "board of directors",
+        "finance director"
+      ],
+      "correctIndex": 0,
+      "explanation": "While the audit committee recommends auditors, the formal appointment of external auditors at the AGM is the statutory responsibility of the shareholders."
+    },
+    {
+      "id": 38,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "A shopkeeper finds that if he sets the price of a particular product at BDT 9.00 per unit he sells, on average, 150 units of the product per month. However, at a price of BDT 10.00 per unit, he sells an average of 110 units per month. The price elasticity of demand for the product is",
+      "options": ["- 0.42", "- 2.40", "- 0.27", "- 0.11"],
+      "correctIndex": 1,
+      "explanation": "% change in quantity = (110 − 150) / 150 = −26.67%. % change in price = (10 − 9) / 9 = +11.11%. PED = −26.67% / +11.11% = −2.40."
+    },
+    {
+      "id": 39,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In order to value inventory, the most important information which the management accountant supplies is",
+      "options": [
+        "How many units are in inventory",
+        "The direct cost of each unit",
+        "Unit costs",
+        "How many cost centres there are"
+      ],
+      "correctIndex": 2,
+      "explanation": "Under IAS 2, inventory is valued using full production unit costs (direct costs plus absorbed production overheads), which the management accountant calculates."
+    },
+    {
+      "id": 40,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Strand Ltd operates in the fast moving consumer goods market, where it is a medium-sized player. When determining how much to charge its customers for one of its established products, the main influence on Strand Ltd will be its",
+      "options": ["Customers", "Costs", "Corporate objectives", "Competitors"],
+      "correctIndex": 3,
+      "explanation": "As a medium-sized participant selling an established product in a competitive FMCG market, Strand Ltd is largely a price-taker influenced primarily by competitors' prices."
+    },
+    {
+      "id": 41,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Ian has to make a decision about whether to allow overtime tonight to Gonzalez, a customer service adviser, but he is unsure whether this extra time is needed between 7pm and 9pm on a Wednesday. The type of information he needs to answer this query is",
+      "options": ["Planning", "Operational", "Tactical", "Strategic"],
+      "correctIndex": 1,
+      "explanation": "Day-to-day shift and overtime scheduling requires detailed, immediate operational information."
+    },
+    {
+      "id": 42,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is the CATIVA definition of verifiability of information processing?",
+      "options": [
+        "The data remains true to its sources and contains no errors",
+        "The process is not open to unauthorized intervention or amendment",
+        "The effectiveness of processing is open to scrutiny so that its quality can be judged",
+        "The trail from data through processing to output information can be followed through"
+      ],
+      "correctIndex": 3,
+      "explanation": "In the CATIVA model, Verifiability means an audit trail can be followed from input data through processing to output information. (Accuracy = a, Inalterability = b, Assessability = c.)"
+    },
+    {
+      "id": 43,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "For which of the following groups are a company's financial statements primarily prepared?",
+      "options": [
+        "The government",
+        "Shareholders",
+        "Potential investors",
+        "Lenders"
+      ],
+      "correctIndex": 1,
+      "explanation": "A company's published financial statements are primarily prepared for its existing shareholders as owners of the business."
+    },
+    {
+      "id": 44,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Which of the following is a downside risk for a business?",
+      "options": [
+        "That costs might rise",
+        "That revenue might rise",
+        "That controls may succeed",
+        "That quality might improve"
+      ],
+      "correctIndex": 0,
+      "explanation": "Downside risk refers to the possibility of an adverse outcome (such as rising costs), whereas higher revenue, effective controls, and improved quality are favorable outcomes."
+    },
+    {
+      "id": 45,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Klib Ltd operates in a politically unstable country. It has arranged that a consultancy firm with access to similar facilities as Klib Ltd has a complete set of backup files for Klib Ltd. This strategy is part of Klib Ltd's",
+      "options": [
+        "Risk management",
+        "Crisis management",
+        "Disaster recovery planning",
+        "Operational planning"
+      ],
+      "correctIndex": 2,
+      "explanation": "Maintaining off-site backup files and reciprocal/standby facilities to restore IT and operations after disruption is specifically disaster recovery planning."
+    },
+    {
+      "id": 46,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "In terms of risk management, choosing to transfer some risk is part of",
+      "options": [
+        "Risk awareness",
+        "Risk response",
+        "Risk assessment",
+        "Risk monitoring"
+      ],
+      "correctIndex": 1,
+      "explanation": "Risk response (TARA: Transfer, Avoid, Reduce, Accept) is the stage where management decides how to treat identified risks, including transferring risk."
+    },
+    {
+      "id": 47,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "The size of a risk facing a business is measured as",
+      "options": [
+        "Volatility × exposure",
+        "Impact × exposure",
+        "Impact × probability",
+        "Volatility × probability"
+      ],
+      "correctIndex": 2,
+      "explanation": "In risk assessment, gross risk exposure/size is measured as Impact (consequence) multiplied by Probability (likelihood)."
+    },
+    {
+      "id": 48,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Manikgonj Bank Ltd's staff appear to be oblivious to the importance of risk. For Manikgonj Bank Ltd this is",
+      "options": [
+        "A business risk",
+        "An enterprise risk",
+        "A financial risk",
+        "An operational risk"
+      ],
+      "correctIndex": 3,
+      "explanation": "Operational risk encompasses losses resulting from inadequate or failed internal processes, people, and systems—including staff risk awareness failures."
+    },
+    {
+      "id": 49,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Prince Ltd runs restaurants while Star Ltd operates a chain of cinemas. The two companies are",
+      "options": [
+        "Industry competitors",
+        "Generic competitors",
+        "Form competitors",
+        "Brand competitors"
+      ],
+      "correctIndex": 1,
+      "explanation": "Restaurants and cinemas offer completely different products/services but compete for the same discretionary consumer spending on leisure, making them generic competitors."
+    },
+    {
+      "id": 50,
+      "subject": "Business, Technology & Finance",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "PST Ltd's ‘TOY’ product has high market share in a market that is fully saturated. In terms of the BCG matrix, for PST Ltd the TOY is:",
+      "options": ["A star", "A cash cow", "A question mark", "A dog"],
+      "correctIndex": 1,
+      "explanation": "In the Boston Consulting Group (BCG) matrix, a product with high market share in a mature, low-growth (saturated) market is a cash cow."
+    }
+  ]
+}

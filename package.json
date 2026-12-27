@@ -4,9 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run build:pages && npx wrangler pages dev dist",
+    "dev:vite": "vite",
     "build": "vite build",
+    "build:pages": "node scripts/stage-pages.mjs",
     "preview": "vite preview",
+    "deploy": "npm run build:pages && npx wrangler pages deploy dist --project-name=caexam",
+    "deploy:redirect": "npx wrangler deploy --config redirect-worker/wrangler.toml",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDeadline,
+  formatHMMSS,
   formatMMSS,
   getRemainingSeconds,
   getTimeTakenSeconds,
@@ -66,5 +67,14 @@ describe('timer utilities (ADR-0002 wall-clock Deadline)', () => {
     expect(formatMMSS(45 * 60)).toBe('45:00');
     expect(formatMMSS(125 * 60 + 3)).toBe('125:03');
     expect(formatMMSS(-12)).toBe('00:00');
+  });
+
+  it('formats seconds as H:MM:SS for Moodle countdown display', () => {
+    expect(formatHMMSS(0)).toBe('0:00:00');
+    expect(formatHMMSS(2)).toBe('0:00:02');
+    expect(formatHMMSS(65)).toBe('0:01:05');
+    expect(formatHMMSS(90 * 60)).toBe('1:30:00');
+    expect(formatHMMSS(5034)).toBe('1:23:54');
+    expect(formatHMMSS(-12)).toBe('0:00:00');
   });
 });
