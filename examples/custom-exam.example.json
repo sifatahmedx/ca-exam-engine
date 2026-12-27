@@ -1,0 +1,217 @@
+{
+  "examTitle": "ICAB Certificate Level — Accounting Mini Example",
+  "subject": "Accounting",
+  "durationMinutes": 30,
+  "passPercentage": 50,
+  "keyStatus": "official",
+  "exhibits": [
+    {
+      "id": "ex-ledger",
+      "title": "Exhibit 1: Padma Traders — Selected Ledger Balances",
+      "text": "The following balances were extracted from the books of Padma Traders for the year ended 31 December 2024.",
+      "tables": [
+        {
+          "id": "tbl-balances",
+          "title": "Selected Ledger Balances (Extract)",
+          "columns": ["Account", "Debit (Tk.)", "Credit (Tk.)"],
+          "numericColumns": [1, 2],
+          "rows": [
+            { "label": "Trading and profit or loss items", "kind": "heading" },
+            { "label": "Sales revenue", "values": ["", "600,000"], "kind": "line", "indent": 1 },
+            { "label": "Opening inventory", "values": ["50,000", ""], "kind": "line", "indent": 1 },
+            { "label": "Purchases", "values": ["395,000", ""], "kind": "line", "indent": 1 },
+            { "label": "Operating expenses (before depreciation)", "values": ["90,000", ""], "kind": "line", "indent": 1 }
+          ]
+        }
+      ],
+      "notes": [
+        "a) Closing inventory at 31 December 2024 had a cost of Tk. 65,000 and a net realisable value of Tk. 62,000.",
+        "b) Depreciation on office equipment for the year is Tk. 20,000."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Accounting",
+      "section": "Section A: Scenario",
+      "marks": 10,
+      "kind": "scenario",
+      "exhibitId": "ex-ledger",
+      "question": "Using **Exhibit 1**, complete the Statement of Profit or Loss extract for Padma Traders for the year ended 31 December 2024.",
+      "proForma": {
+        "title": "Statement of Profit or Loss (Extract)",
+        "subtitle": "For the year ended 31 December 2024",
+        "valueColumnHeader": "Tk.",
+        "rows": [
+          { "id": "sec-pl", "kind": "section-header", "label": "Trading and operating results" },
+          {
+            "id": "note-basis",
+            "kind": "note",
+            "label": "Inventory basis",
+            "value": "IAS 2 (lower of cost and NRV)"
+          },
+          {
+            "id": "r-inv-basis",
+            "kind": "dropdown",
+            "label": "Closing inventory measurement",
+            "options": ["Cost (Tk. 65,000)", "Net realisable value (Tk. 62,000)"],
+            "correctIndex": 1,
+            "marks": 2,
+            "explanation": "NRV (Tk. 62,000) is lower than cost (Tk. 65,000)."
+          },
+          {
+            "id": "r-cos",
+            "kind": "numeric",
+            "label": "Cost of sales",
+            "correctValue": 383000,
+            "tolerance": 0,
+            "unitPrefix": "Tk.",
+            "marks": 2,
+            "explanation": "50,000 + 395,000 - 62,000 = Tk. 383,000."
+          },
+          {
+            "id": "r-gp",
+            "kind": "subtotal",
+            "label": "Gross profit",
+            "correctValue": 217000,
+            "tolerance": 0,
+            "unitPrefix": "Tk.",
+            "marks": 2,
+            "explanation": "600,000 - 383,000 = Tk. 217,000."
+          },
+          {
+            "id": "r-opex",
+            "kind": "dropdown-numeric",
+            "label": "Total operating expenses",
+            "options": ["Add depreciation", "Deduct depreciation"],
+            "correctIndex": 0,
+            "correctValue": 110000,
+            "tolerance": 0,
+            "unitPrefix": "Tk.",
+            "marks": 2,
+            "explanation": "Add Tk. 20,000 depreciation to Tk. 90,000 operating expenses = Tk. 110,000."
+          },
+          {
+            "id": "r-profit",
+            "kind": "total",
+            "label": "Profit for the year",
+            "correctValue": 107000,
+            "tolerance": 0,
+            "unitPrefix": "Tk.",
+            "marks": 2,
+            "explanation": "217,000 - 110,000 = Tk. 107,000."
+          }
+        ]
+      },
+      "explanation": "Apply IAS 2 for closing inventory and include annual depreciation in operating expenses."
+    },
+    {
+      "id": 2,
+      "subject": "Accounting",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "single-choice",
+      "question": "Under **IAS 2**, inventories must be measured at the lower of cost and which of the following?",
+      "options": [
+        "Fair value",
+        "Net realisable value",
+        "Replacement cost",
+        "Historical selling price"
+      ],
+      "correctIndex": 1,
+      "explanation": "IAS 2 requires inventories to be measured at the lower of cost and net realisable value."
+    },
+    {
+      "id": 3,
+      "subject": "Accounting",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "multiple-response",
+      "question": "Which **two** of the following are included in the cost of inventory under IAS 2?",
+      "options": [
+        "Purchase price less trade discounts",
+        "Abnormal waste of materials",
+        "Non-recoverable import duties",
+        "Selling and distribution costs"
+      ],
+      "correctIndices": [0, 2],
+      "explanation": "Purchase price (net of trade discounts) and non-recoverable import duties are included in cost; abnormal waste and selling costs are expensed."
+    },
+    {
+      "id": 4,
+      "subject": "Accounting",
+      "section": "Section B: Objective Questions",
+      "marks": 4,
+      "kind": "multi-part",
+      "question": "Office equipment costs Tk. 120,000, has a residual value of Tk. 20,000, and is depreciated straight-line over 5 years.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "a) Depreciable amount",
+          "kind": "single-choice",
+          "prompt": "Which basis is allocated over the asset's useful life?",
+          "options": ["Cost only", "Cost less residual value", "Estimated selling price"],
+          "correctIndex": 1,
+          "marks": 1
+        },
+        {
+          "id": "b",
+          "label": "b) Annual depreciation charge",
+          "kind": "numeric",
+          "correctValue": 20000,
+          "tolerance": 0,
+          "unitPrefix": "Tk.",
+          "marks": 2,
+          "explanation": "(120,000 - 20,000) / 5 = Tk. 20,000 per year."
+        },
+        {
+          "id": "c",
+          "label": "c) Journal entry",
+          "kind": "select-blank",
+          "template": "Depreciation is recorded by debiting {{b1}} and crediting {{b2}}.",
+          "blanks": [
+            {
+              "id": "b1",
+              "options": ["depreciation expense", "accumulated depreciation", "office equipment"],
+              "correctIndex": 0
+            },
+            {
+              "id": "b2",
+              "options": ["depreciation expense", "accumulated depreciation", "cash"],
+              "correctIndex": 1
+            }
+          ],
+          "marks": 1
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "subject": "Accounting",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "select-blank",
+      "question": "Select the correct entry side for each account type.",
+      "template": "An increase in a liability is recorded as a {{b1}}, and an increase in an asset is recorded as a {{b2}}.",
+      "blanks": [
+        { "id": "b1", "options": ["debit", "credit"], "correctIndex": 1 },
+        { "id": "b2", "options": ["debit", "credit"], "correctIndex": 0 }
+      ],
+      "explanation": "Assets have normal debit balances and liabilities have normal credit balances."
+    },
+    {
+      "id": 6,
+      "subject": "Accounting",
+      "section": "Section B: Objective Questions",
+      "marks": 2,
+      "kind": "numeric",
+      "question": "Opening trade receivables were Tk. 40,000, credit sales were Tk. 250,000, and cash received from credit customers was Tk. 215,000. Calculate closing trade receivables.",
+      "label": "Closing trade receivables",
+      "correctValue": 75000,
+      "tolerance": 0,
+      "unitPrefix": "Tk.",
+      "explanation": "40,000 + 250,000 - 215,000 = Tk. 75,000."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import customExamExampleRaw from '../../examples/custom-exam.example.json?raw';
 import { parseExamJson, stripAnswerSecrets, validateExamData } from '../domain/parser';
 import { scoreAttempt } from '../domain/scoring';
 import type { ProFormaRow } from '../domain/types';
@@ -88,6 +89,24 @@ describe('EXTRACTION_PROMPT', () => {
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('official answer sheet');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('"keyStatus": "official"');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('[ICAB 2025 Synthesis]');
+  });
+
+  it('validates examples/custom-exam.example.json covering all 6 question kinds', () => {
+    const parsed = parseExamJson(customExamExampleRaw);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const kinds = new Set(parsed.exam.questions.map((q) => q.kind));
+    expect(kinds).toEqual(
+      new Set([
+        'scenario',
+        'single-choice',
+        'multiple-response',
+        'multi-part',
+        'select-blank',
+        'numeric',
+      ]),
+    );
   });
 });
 

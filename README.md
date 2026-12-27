@@ -49,6 +49,18 @@ CA Exam Engine is a free, browser-based mock exam platform covering all seven IC
 - **Build & Tooling:** Vite, Vitest
 - **Hosting & Database:** Cloudflare Pages & D1
 
+## Project Structure
+
+```text
+src/                      # React app, exam logic, built-in papers, and tests
+public/                   # Static icons, SEO assets, and subject guide pages
+examples/                 # Sample custom exam JSON covering all question types
+scripts/                  # Cloudflare Pages build and staging script
+redirect-worker/          # Legacy redirect Worker forwarding to caexam.pages.dev
+wrangler.toml             # Cloudflare Pages and D1 database configuration
+.github/workflows/ci.yml  # CI checks (typecheck, tests, and production build)
+```
+
 ## Run Locally
 
 Want to run the frontend or test suite on your machine? Install dependencies and use the scripts below:
@@ -67,7 +79,7 @@ If you want to run or deploy the Cloudflare Pages + D1 backend for leaderboards 
 
 ## Contributing
 
-Bug reports, UI/code pull requests, and new mock papers are all welcome! Share exam papers through the in-app **+ Add Exam** workflow or submit them (along with bug reports) on [GitHub Issues](https://github.com/sifatahmedx/ca-exam-engine/issues).
+Bug reports, UI/code pull requests, and new mock papers are all welcome! Share exam papers through the in-app **+ Add Exam** workflow, or author and submit custom exam JSON files directly using [examples/custom-exam.example.json](examples/custom-exam.example.json) without relying on Gemini. Submit papers and bug reports on [GitHub Issues](https://github.com/sifatahmedx/ca-exam-engine/issues).
 
 Please use `pnpm` instead of `npm` or `yarn` so contributors stay on a single lockfile (`pnpm-lock.yaml`).
 
