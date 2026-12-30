@@ -61,7 +61,7 @@ const KNOWN_CA_CATALOG: Record<string, StaticExamCatalogEntry> = {
     keyStatus: 'unofficial-ai',
   },
   'icab-business-law-sample': {
-    label: 'ICAB Business Law Sample Paper',
+    label: 'ICAB Certificate Level Business Law Sample Paper',
     subjectGroup: 'Law',
     subjects: ['Law'],
     questionCount: 47,
@@ -71,7 +71,7 @@ const KNOWN_CA_CATALOG: Record<string, StaticExamCatalogEntry> = {
     keyStatus: 'unofficial-ai',
   },
   'icab-management-information-sample': {
-    label: 'ICAB Management Information Sample Paper',
+    label: 'ICAB Certificate Level Management Information Sample Paper',
     subjectGroup: 'Management Information',
     subjects: ['Management Information'],
     questionCount: 33,
@@ -81,7 +81,7 @@ const KNOWN_CA_CATALOG: Record<string, StaticExamCatalogEntry> = {
     keyStatus: 'unofficial-ai',
   },
   'icab-principles-of-taxation-sample': {
-    label: 'ICAB Principles of Taxation Sample Paper',
+    label: 'ICAB Certificate Level Principles of Taxation Sample Paper',
     subjectGroup: 'Principles of Taxation',
     subjects: ['Principles of Taxation'],
     questionCount: 42,
@@ -111,17 +111,25 @@ function inferSubjectGroup(slug: string): string {
   const lower = slug.toLowerCase();
   if (lower.includes('accounting')) return 'Accounting';
   if (lower.includes('assurance')) return 'Assurance';
+  if (/(?:^|[-_])law(?:$|[-_])/.test(lower) || lower.includes('business-law')) {
+    return 'Law';
+  }
   if (lower.includes('business') || lower.includes('finance')) {
     return 'Business, Technology & Finance';
   }
-  if (lower.includes('information-technology') || lower.includes('it')) {
+  if (
+    lower.includes('information-technology') ||
+    /(?:^|[-_])it(?:$|[-_])/.test(lower)
+  ) {
     return 'Information Technology';
   }
-  if (lower.includes('management-information') || lower.includes('mi')) {
+  if (
+    lower.includes('management-information') ||
+    /(?:^|[-_])mi(?:$|[-_])/.test(lower)
+  ) {
     return 'Management Information';
   }
   if (lower.includes('tax')) return 'Principles of Taxation';
-  if (lower.includes('law')) return 'Law';
   return 'Other';
 }
 
@@ -188,7 +196,9 @@ export function createCAExamRegistry(
 
   metas.sort(compareCAExams);
 
-  async function loadCAExam(slug: string): Promise<ParseExamResult> {
+  const parsedCache = new Map<string, Promise<ParseExamResult>>();
+
+  async function loadCAExamUncached(slug: string): Promise<ParseExamResult> {
     const loader = loaderBySlug.get(slug);
     if (!loader) {
       return {
@@ -236,6 +246,22 @@ export function createCAExamRegistry(
     }
 
     return validateExamData(raw);
+  }
+
+  async function loadCAExam(slug: string): Promise<ParseExamResult> {
+    const cached = parsedCache.get(slug);
+    if (cached) {
+      return cached;
+    }
+
+    const promise = loadCAExamUncached(slug).then((result) => {
+      if (!result.ok) {
+        parsedCache.delete(slug);
+      }
+      return result;
+    });
+    parsedCache.set(slug, promise);
+    return promise;
   }
 
   return {

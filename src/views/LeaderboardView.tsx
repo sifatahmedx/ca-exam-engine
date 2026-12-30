@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,21 +16,27 @@ import {
   inferCourseSlugFromSubject,
   type OfficialLeaderboardCourse,
 } from '../config/leaderboard';
+import { getCAExams } from '../data/caExams';
+import { formatHMMSS, formatMMSS } from '../domain/timer';
 import type {
   ExamLeaderboardData,
   LeaderboardData,
   LeaderboardEntry,
   LeaderboardExamDefinition,
   SavedCustomExam,
+  ValidationIssue,
 } from '../domain/types';
+import { getSavedCustomExamSummary } from '../storage/customExamsDb';
 import {
+  STUDENT_NAME_STORAGE_KEY,
   createEmptyLeaderboardData,
   fetchLeaderboard,
+  getCachedLeaderboardSnapshot,
   getDefaultLeaderboardExamDefinitions,
   loadSavedStudentName,
   toStudentKey,
 } from '../storage/leaderboard';
-import { formatPercentage, formatScore, getSubjectCounts } from '../utils/format';
+import { formatPercentage, formatScore } from '../utils/format';
 import { getSubjectBadgeClass } from '../utils/subjects';
 import { compareExamTitles } from '../utils/examOrder';
 
@@ -43,20 +49,18 @@ export interface LeaderboardViewProps {
   customExams?: SavedCustomExam[];
   initialFocus?: LeaderboardFocus | null;
   onBackToExams: () => void;
-  onSelectCourseExam: (slug: string) => void;
-  onSelectCustomExam?: (entry: SavedCustomExam) => void;
+  onSelectCourseExam: (
+    slug: string,
+  ) => Promise<ValidationIssue[] | void> | void;
+  onSelectCustomExam?: (
+    entry: SavedCustomExam,
+  ) => Promise<ValidationIssue[] | void> | void;
   onBrowseCourseExams?: (subject: string) => void;
 }
 
 function formatDurationCompact(totalSeconds: number): string {
   const safe = Math.max(0, Math.round(totalSeconds));
-  const hrs = Math.floor(safe / 3600);
-  const mins = Math.floor((safe % 3600) / 60);
-  const secs = safe % 60;
-  if (hrs > 0) {
-    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  return safe >= 3600 ? formatHMMSS(safe) : formatMMSS(safe);
 }
 
 function getRankBadgeClass(rank: number): string {
@@ -102,20 +106,32 @@ export function LeaderboardView({
   onSelectCustomExam,
   onBrowseCourseExams,
 }: LeaderboardViewProps) {
-  const [courses, setCourses] = useState<readonly OfficialLeaderboardCourse[]>(
-    OFFICIAL_LEADERBOARD_COURSES,
+  const [initialSnapshot] = useState(() => getCachedLeaderboardSnapshot());
+  const [courses, setCourses] = useState<readonly OfficialLeaderboardCourse[]>(() =>
+    initialSnapshot?.courseDefinitions && initialSnapshot.courseDefinitions.length > 0
+      ? initialSnapshot.courseDefinitions
+      : OFFICIAL_LEADERBOARD_COURSES,
   );
   const [examDefinitions, setExamDefinitions] = useState<LeaderboardExamDefinition[]>(
-    () => getDefaultLeaderboardExamDefinitions(),
+    () =>
+      initialSnapshot?.examDefinitions && initialSnapshot.examDefinitions.length > 0
+        ? initialSnapshot.examDefinitions
+        : getDefaultLeaderboardExamDefinitions(),
   );
   const [data, setData] = useState<LeaderboardData>(() =>
-    createEmptyLeaderboardData(),
+    initialSnapshot ? initialSnapshot.data : createEmptyLeaderboardData(),
   );
-  const [examBoards, setExamBoards] = useState<ExamLeaderboardData>({});
+  const [examBoards, setExamBoards] = useState<ExamLeaderboardData>(() =>
+    initialSnapshot?.exams ? initialSnapshot.exams : {},
+  );
   const [mode, setMode] = useState<'online' | 'local'>(() =>
-    LEADERBOARD_API_URL ? 'online' : 'local',
+    initialSnapshot
+      ? initialSnapshot.mode
+      : LEADERBOARD_API_URL
+        ? 'online'
+        : 'local',
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => initialSnapshot === null);
   const [syncError, setSyncError] = useState<string | undefined>(undefined);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string>(() =>
@@ -152,59 +168,148 @@ export function LeaderboardView({
     }
   }, [initialFocus, courses]);
 
-  const savedName = useMemo(() => loadSavedStudentName(), []);
+  const [savedName, setSavedName] = useState<string>(() => loadSavedStudentName());
   const savedStudentKey = savedName ? toStudentKey(savedName) : '';
 
-  const refresh = useCallback(async (options?: { silent?: boolean }) => {
-    const silent = options?.silent ?? false;
-    if (!silent) {
-      setLoading(true);
-    }
-    const res = await fetchLeaderboard();
-    if (res.courseDefinitions && res.courseDefinitions.length > 0) {
-      setCourses(res.courseDefinitions);
-    }
-    if (res.examDefinitions && res.examDefinitions.length > 0) {
-      setExamDefinitions(res.examDefinitions);
-    }
-    setData(res.data);
-    if (res.exams) {
-      setExamBoards(res.exams);
-    }
-    setMode(res.mode);
-    setSyncError(res.error);
-    if (res.mode === 'online' && !res.error) {
-      setLastSyncedAt(Date.now());
-    }
-    if (!silent) {
-      setLoading(false);
-    }
+  const mountedRef = useRef(true);
+  const inFlightRefreshRef = useRef<Promise<void> | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const lastVisibilitySyncRef = useRef<number>(0);
+
+  const bundledCASlugs = useMemo(
+    () => new Set(getCAExams().map((item) => item.slug)),
+    [],
+  );
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    const syncSavedName = () => {
+      const latest = loadSavedStudentName();
+      setSavedName((prev) => (prev === latest ? prev : latest));
+    };
+    syncSavedName();
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === STUDENT_NAME_STORAGE_KEY) {
+        syncSavedName();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', syncSavedName);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', syncSavedName);
+    };
+  }, [customExams, initialFocus]);
+
+  const refresh = useCallback(
+    async (options?: { silent?: boolean; forceRefresh?: boolean }) => {
+      if (inFlightRefreshRef.current) {
+        return inFlightRefreshRef.current;
+      }
+
+      const silent = options?.silent ?? false;
+      const forceRefresh = options?.forceRefresh ?? false;
+      if (!silent) {
+        setLoading(true);
+      }
+      const latestName = loadSavedStudentName();
+      setSavedName((prev) => (prev === latestName ? prev : latestName));
+
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      const task = (async () => {
+        try {
+          const res = await fetchLeaderboard(undefined, {
+            signal: controller.signal,
+            forceRefresh,
+          });
+          if (!mountedRef.current || controller.signal.aborted || res.aborted) {
+            return;
+          }
+          if (res.courseDefinitions && res.courseDefinitions.length > 0) {
+            setCourses(res.courseDefinitions);
+          }
+          if (res.examDefinitions && res.examDefinitions.length > 0) {
+            setExamDefinitions(res.examDefinitions);
+          }
+          setData(res.data);
+          if (res.exams) {
+            setExamBoards(res.exams);
+          }
+          setMode(res.mode);
+          setSyncError(res.error);
+          if (res.mode === 'online' && !res.error) {
+            setLastSyncedAt(Date.now());
+          }
+        } finally {
+          if (abortControllerRef.current === controller) {
+            abortControllerRef.current = null;
+          }
+          inFlightRefreshRef.current = null;
+          if (!silent && mountedRef.current) {
+            setLoading(false);
+          }
+        }
+      })();
+
+      inFlightRefreshRef.current = task;
+      return task;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    void refresh({ silent: initialSnapshot !== null });
+  }, [refresh, initialSnapshot]);
 
   useEffect(() => {
     if (!LEADERBOARD_API_URL) return;
 
-    const triggerVisibleSync = () => {
-      if (document.visibilityState === 'visible') {
-        void refresh({ silent: true });
+    let debounceTimer: number | null = null;
+    const VISIBILITY_DEDUPE_WINDOW_MS = 1_500;
+    const VISIBILITY_DEBOUNCE_MS = 100;
+
+    const scheduleVisibleSync = () => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastVisibilitySyncRef.current < VISIBILITY_DEDUPE_WINDOW_MS) {
+        return;
       }
+      if (debounceTimer !== null) return;
+      debounceTimer = window.setTimeout(() => {
+        debounceTimer = null;
+        if (document.visibilityState !== 'visible') return;
+        lastVisibilitySyncRef.current = Date.now();
+        void refresh({ silent: true, forceRefresh: true });
+      }, VISIBILITY_DEBOUNCE_MS);
     };
 
-    const intervalId = window.setInterval(
-      triggerVisibleSync,
-      AUTO_REFRESH_INTERVAL_MS,
-    );
-    window.addEventListener('focus', triggerVisibleSync);
-    document.addEventListener('visibilitychange', triggerVisibleSync);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        lastVisibilitySyncRef.current = Date.now();
+        void refresh({ silent: true, forceRefresh: true });
+      }
+    }, AUTO_REFRESH_INTERVAL_MS);
+
+    window.addEventListener('focus', scheduleVisibleSync);
+    document.addEventListener('visibilitychange', scheduleVisibleSync);
 
     return () => {
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+      }
       window.clearInterval(intervalId);
-      window.removeEventListener('focus', triggerVisibleSync);
-      document.removeEventListener('visibilitychange', triggerVisibleSync);
+      window.removeEventListener('focus', scheduleVisibleSync);
+      document.removeEventListener('visibilitychange', scheduleVisibleSync);
     };
   }, [refresh]);
 
@@ -219,21 +324,18 @@ export function LeaderboardView({
     for (const ce of customExams) {
       if (seen.has(ce.id)) continue;
       seen.add(ce.id);
-      const primarySubject =
-        ce.exam.subject?.trim() ||
-        getSubjectCounts(ce.exam.questions)[0]?.subject ||
-        'General';
+      const summary = getSavedCustomExamSummary(ce);
+      const primarySubject = summary.subject || 'General';
       const courseSlug =
         ce.courseSlug !== undefined
           ? ce.courseSlug
           : inferCourseSlugFromSubject(primarySubject);
-      const totalMarks = ce.exam.questions.reduce((sum, q) => sum + q.marks, 0);
       merged.push({
         examId: ce.id,
         courseSlug,
-        title: ce.exam.examTitle,
+        title: summary.examTitle,
         subject: primarySubject,
-        totalMarks: totalMarks > 0 ? totalMarks : 100,
+        totalMarks: summary.totalMarks > 0 ? summary.totalMarks : 100,
         examKind: 'custom',
         isOfficial: Boolean(ce.isOfficial),
         ...(ce.addedBy ? { addedBy: ce.addedBy } : {}),
@@ -425,7 +527,7 @@ export function LeaderboardView({
 
             <button
               type="button"
-              onClick={() => void refresh()}
+              onClick={() => void refresh({ forceRefresh: true })}
               disabled={loading}
               className="icab-btn-dynamic icab-glass-dark inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
@@ -566,29 +668,54 @@ export function LeaderboardView({
             ? selectedExam.totalMarks
             : course.totalMarks;
 
-          function handleAttemptClick() {
-            if (selectedExam) {
-              if (selectedExam.examKind === 'official') {
-                onSelectCourseExam(selectedExam.examId);
-                return;
-              }
-              const customMatch = customExamById.get(selectedExam.examId);
+          async function launchExamDefinition(examDef: LeaderboardExamDefinition) {
+            if (examDef.examKind === 'custom') {
+              const customMatch = customExamById.get(examDef.examId);
               if (customMatch && onSelectCustomExam) {
-                onSelectCustomExam(customMatch);
+                await onSelectCustomExam(customMatch);
                 return;
               }
               if (onBrowseCourseExams) {
                 onBrowseCourseExams(course.subject);
-                return;
               }
+              return;
+            }
+
+            if (bundledCASlugs.has(examDef.examId)) {
+              await onSelectCourseExam(examDef.examId);
+              return;
+            }
+
+            const customMatch = customExamById.get(examDef.examId);
+            if (customMatch && onSelectCustomExam) {
+              await onSelectCustomExam(customMatch);
+              return;
+            }
+            if (onBrowseCourseExams) {
+              onBrowseCourseExams(course.subject);
+              return;
+            }
+            await onSelectCourseExam(examDef.examId);
+          }
+
+          function handleAttemptClick() {
+            if (selectedExam) {
+              void launchExamDefinition(selectedExam);
+              return;
             }
 
             if (officialExams.length === 1) {
-              onSelectCourseExam(officialExams[0].examId);
+              void launchExamDefinition(officialExams[0]);
             } else if (officialExams.length > 1 && onBrowseCourseExams) {
               onBrowseCourseExams(course.subject);
+            } else if (officialExams.length === 0 && customCourseExams.length === 1) {
+              void launchExamDefinition(customCourseExams[0]);
+            } else if (bundledCASlugs.has(course.slug)) {
+              void onSelectCourseExam(course.slug);
+            } else if (onBrowseCourseExams) {
+              onBrowseCourseExams(course.subject);
             } else {
-              onSelectCourseExam(course.slug);
+              void onSelectCourseExam(course.slug);
             }
           }
 
@@ -643,7 +770,7 @@ export function LeaderboardView({
                 </div>
 
                 {/* Inline Exam Selector (shown when a course has multiple exams or Custom Exams) */}
-                {orderedTabs.length > 1 && (
+                {(orderedTabs.length > 1 || customCourseExams.length > 0) && (
                   <div className="space-y-2">
                     <div
                       role="group"
@@ -795,7 +922,7 @@ export function LeaderboardView({
                         {customMatch && onSelectCustomExam && (
                           <button
                             type="button"
-                            onClick={() => onSelectCustomExam(customMatch)}
+                            onClick={() => void onSelectCustomExam(customMatch)}
                             className="icab-btn-dynamic icab-glass-blue inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E]"
                           >
                             Attempt

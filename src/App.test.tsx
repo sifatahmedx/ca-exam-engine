@@ -13,14 +13,21 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { SetupView } from './views/SetupView';
+import { stripAnswerSecrets } from './domain/parser';
 import { TEST_CA_EXAM } from './test/fixtures';
 import {
+  ACTIVE_ATTEMPT_EXAM_STORAGE_KEY,
+  ACTIVE_ATTEMPT_PROGRESS_STORAGE_KEY,
   clearActiveAttempt,
   clearActiveResult,
   loadActiveAttempt,
   saveActiveAttempt,
 } from './storage/activeAttempt';
-import { clearCustomExams, listCustomExams } from './storage/customExamsDb';
+import {
+  clearCustomExams,
+  listCustomExams,
+  saveCustomExam,
+} from './storage/customExamsDb';
 import { clearHistory, listHistory } from './storage/historyDb';
 
 async function importTestExamViaModal(
@@ -29,7 +36,7 @@ async function importTestExamViaModal(
   addedBy = 'Sifat Ahmed',
 ) {
   await user.click(screen.getByRole('button', { name: /Add Exam/i }));
-  const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
+  const addDialog = await screen.findByRole('dialog', { name: /Add Exam/i });
   const uploaderInput = within(addDialog).getByLabelText(/Your Name/i);
   if ((uploaderInput as HTMLInputElement).value !== addedBy) {
     await user.clear(uploaderInput);
@@ -99,12 +106,14 @@ describe('CA Exam Engine UI integration', () => {
     expect(
       within(library).getByText('Information Technology Introductory Exam'),
     ).toBeInTheDocument();
-    expect(within(library).getByText('ICAB Business Law Sample Paper')).toBeInTheDocument();
     expect(
-      within(library).getByText('ICAB Management Information Sample Paper'),
+      within(library).getByText('ICAB Certificate Level Business Law Sample Paper'),
     ).toBeInTheDocument();
     expect(
-      within(library).getByText('ICAB Principles of Taxation Sample Paper'),
+      within(library).getByText('ICAB Certificate Level Management Information Sample Paper'),
+    ).toBeInTheDocument();
+    expect(
+      within(library).getByText('ICAB Certificate Level Principles of Taxation Sample Paper'),
     ).toBeInTheDocument();
 
     // No pre-exam AI Key badges; marks, duration, and exhibits displayed cleanly
@@ -164,7 +173,7 @@ describe('CA Exam Engine UI integration', () => {
     await user.click(within(filters).getByRole('button', { name: /^All/i }));
     expect(within(library).getByText('Assurance Level 1')).toBeInTheDocument();
     expect(
-      within(library).getByText('ICAB Principles of Taxation Sample Paper'),
+      within(library).getByText('ICAB Certificate Level Principles of Taxation Sample Paper'),
     ).toBeInTheDocument();
   });
 
@@ -265,14 +274,25 @@ describe('CA Exam Engine UI integration', () => {
     const startModal = await importTestExamViaModal(user);
     await startModalWithName(user, startModal);
 
-    // STRICT ANSWER ISOLATION during Attempt
-    expect(screen.getByRole('heading', { name: TEST_CA_EXAM.examTitle })).toBeInTheDocument();
+    // STRICT ANSWER ISOLATION during Attempt (DOM + localStorage)
+    expect(
+      await screen.findByRole('heading', { name: TEST_CA_EXAM.examTitle }),
+    ).toBeInTheDocument();
     expect(container.innerHTML).not.toContain('correctIndex');
     expect(container.innerHTML).not.toContain('correctIndices');
     expect(container.innerHTML).not.toContain('correctValue');
     expect(container.innerHTML).not.toContain('Add back non-cash depreciation.');
     expect(container.innerHTML).not.toContain('Operating cash flow extract per IAS 7.');
     expect(container.innerHTML).not.toContain('IAS 7 covers Statements of Cash Flows.');
+    const persistedExamRaw =
+      window.localStorage.getItem(ACTIVE_ATTEMPT_EXAM_STORAGE_KEY) ?? '';
+    const persistedProgressRaw =
+      window.localStorage.getItem(ACTIVE_ATTEMPT_PROGRESS_STORAGE_KEY) ?? '';
+    expect(persistedExamRaw).not.toContain('correctIndex');
+    expect(persistedExamRaw).not.toContain('correctIndices');
+    expect(persistedExamRaw).not.toContain('correctValue');
+    expect(persistedExamRaw).not.toContain('explanation');
+    expect(persistedProgressRaw).not.toContain(TEST_CA_EXAM.examTitle);
     expect(screen.queryByText(/Negative Mark/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: /Option label style/i })).not.toBeInTheDocument();
 
@@ -432,7 +452,7 @@ describe('CA Exam Engine UI integration', () => {
     );
 
     // Post-submission AI-generated answer warning banner on Result & Solution page
-    const aiWarning = screen.getByRole('note', {
+    const aiWarning = await screen.findByRole('note', {
       name: /AI-generated answer key warning/i,
     });
     expect(
@@ -511,7 +531,7 @@ describe('CA Exam Engine UI integration', () => {
     const startModal = await importTestExamViaModal(user);
     await startModalWithName(user, startModal);
 
-    await user.click(screen.getByRole('button', { name: /Next page/i }));
+    await user.click(await screen.findByRole('button', { name: /Next page/i }));
     const q2 = screen.getByRole('article', { name: 'Question 2' });
     await user.click(within(q2).getByRole('radio', { name: /IAS 7/i }));
     await user.click(within(q2).getByRole('button', { name: /Flag question/i }));
@@ -524,7 +544,7 @@ describe('CA Exam Engine UI integration', () => {
     firstRender.unmount();
     render(<App />);
 
-    const resumedQ2 = screen.getByRole('article', { name: 'Question 2' });
+    const resumedQ2 = await screen.findByRole('article', { name: 'Question 2' });
     expect(within(resumedQ2).getByRole('radio', { name: /IAS 7/i })).toBeChecked();
     expect(within(resumedQ2).getByRole('button', { name: /Remove flag/i })).toHaveAttribute(
       'aria-pressed',
@@ -534,9 +554,18 @@ describe('CA Exam Engine UI integration', () => {
 
   it('auto-submits immediately on reload under StrictMode when wall-clock Deadline expired while away', async () => {
     const now = Date.now();
+    await saveCustomExam({
+      id: 'local-expired-fixture',
+      exam: TEST_CA_EXAM,
+      addedAt: now - 20 * 60_000,
+      source: 'local',
+    });
     saveActiveAttempt({
       attemptId: 'expired-ca-attempt-1',
-      exam: TEST_CA_EXAM,
+      exam: stripAnswerSecrets(TEST_CA_EXAM),
+      examId: 'local-expired-fixture',
+      examKind: 'custom',
+      examSource: 'local',
       overrides: { durationMinutes: 10, passPercentage: 50 },
       startedAt: now - 15 * 60_000,
       endsAt: now - 5 * 60_000,
@@ -554,7 +583,7 @@ describe('CA Exam Engine UI integration', () => {
     );
 
     expect(
-      screen.getByText(/The wall-clock Deadline passed while you were away/i),
+      await screen.findByText(/The wall-clock Deadline passed while you were away/i),
     ).toBeInTheDocument();
     const summary = screen.getByRole('region', { name: /Score Summary/i });
     expect(within(summary).getAllByText('4')).toHaveLength(2);
@@ -580,7 +609,7 @@ describe('CA Exam Engine UI integration', () => {
 
     // Invalid JSON in Add Exam modal (verifies Gemini prompt picker collapsed by default + reveal dropdown)
     await user.click(screen.getByRole('button', { name: /Add Exam/i }));
-    const addDialog = screen.getByRole('dialog', { name: /Add Exam/i });
+    const addDialog = await screen.findByRole('dialog', { name: /Add Exam/i });
     expect(
       within(addDialog).getByText(/First have Google Gemini prepare your exam/i),
     ).toBeInTheDocument();
@@ -632,7 +661,7 @@ describe('CA Exam Engine UI integration', () => {
     // Start valid exam then discard
     const startModal = await importTestExamViaModal(user);
     await startModalWithName(user, startModal);
-    await user.click(screen.getByRole('button', { name: /^Discard$/i }));
+    await user.click(await screen.findByRole('button', { name: /^Discard$/i }));
     await user.click(screen.getByRole('button', { name: /Discard Attempt/i }));
 
     expect(screen.getByRole('heading', { name: /Exam Engine/i })).toBeInTheDocument();
@@ -649,7 +678,7 @@ describe('CA Exam Engine UI integration', () => {
     const leaderboardBtn = screen.getByRole('button', { name: /^Leaderboard$/i });
     await user.click(leaderboardBtn);
     expect(leaderboardBtn).toHaveClass('icab-glass-baby-pink');
-    const boardsRegion = screen.getByRole('region', { name: /Course Leaderboards/i });
+    const boardsRegion = await screen.findByRole('region', { name: /Course Leaderboards/i });
     expect(
       within(boardsRegion).getByText(
         /Best qualifying scores \(33%\+\) summed per course/i,
@@ -689,12 +718,14 @@ describe('CA Exam Engine UI integration', () => {
     await user.click(within(boardsRegion).getByRole('button', { name: /Back to Exams/i }));
     const library = screen.getByRole('region', { name: /Exams Library/i });
     await user.click(
-      within(library).getByRole('button', { name: /ICAB Business Law Sample Paper/i }),
+      within(library).getByRole('button', {
+        name: /ICAB Certificate Level Business Law Sample Paper/i,
+      }),
     );
     const startModalLow = await screen.findByRole('dialog', { name: /Start Exam/i });
     await startModalWithName(user, startModalLow, 'Nadia Islam');
 
-    await user.click(screen.getByRole('button', { name: /^Finish attempt$/i }));
+    await user.click(await screen.findByRole('button', { name: /^Finish attempt$/i }));
     await user.click(await screen.findByRole('button', { name: /Submit all and finish/i }));
     const submitDialogLow = await screen.findByRole('dialog', { name: /Confirmation/i });
     await user.click(
@@ -708,7 +739,7 @@ describe('CA Exam Engine UI integration', () => {
     });
 
     await user.click(screen.getByRole('button', { name: /View Leaderboard/i }));
-    const lawBoardAfterLow = screen.getByRole('article', {
+    const lawBoardAfterLow = await screen.findByRole('article', {
       name: 'Business Law Leaderboard',
     });
     expect(within(lawBoardAfterLow).getByText(/No qualifying attempts yet/i)).toBeInTheDocument();
@@ -716,10 +747,20 @@ describe('CA Exam Engine UI integration', () => {
     // Official Accounting attempt scoring 47.62% (>= 33%) via manual submit updates leaderboard
     await user.click(screen.getByRole('button', { name: /Back to Exams/i }));
     const now = Date.now();
+    await saveCustomExam({
+      id: 'icab-accounting-sample',
+      exam: TEST_CA_EXAM,
+      addedAt: now - 400_000,
+      source: 'local',
+      courseSlug: 'icab-accounting-sample',
+      isOfficial: true,
+    });
     saveActiveAttempt({
       attemptId: 'official-accounting-qualify',
-      exam: TEST_CA_EXAM,
+      exam: stripAnswerSecrets(TEST_CA_EXAM),
       examSlug: 'icab-accounting-sample',
+      examId: 'icab-accounting-sample',
+      examSource: 'local',
       studentName: 'Nadia Islam',
       overrides: { durationMinutes: 10, passPercentage: 50 },
       startedAt: now - 300_000,
@@ -741,7 +782,7 @@ describe('CA Exam Engine UI integration', () => {
 
     cleanup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /^Finish attempt$/i }));
+    await user.click(await screen.findByRole('button', { name: /^Finish attempt$/i }));
     await user.click(await screen.findByRole('button', { name: /Submit all and finish/i }));
     const submitDialogHigh = await screen.findByRole('dialog', { name: /Confirmation/i });
     await user.click(
@@ -755,7 +796,9 @@ describe('CA Exam Engine UI integration', () => {
     });
 
     await user.click(screen.getByRole('button', { name: /View Leaderboard/i }));
-    const accBoard = screen.getByRole('article', { name: 'Accounting Leaderboard' });
+    const accBoard = await screen.findByRole('article', {
+      name: 'Accounting Leaderboard',
+    });
     expect(within(accBoard).getByText('Nadia Islam')).toBeInTheDocument();
     expect(within(accBoard).getByText('47.62%')).toBeInTheDocument();
   });
@@ -785,13 +828,23 @@ describe('CA Exam Engine UI integration', () => {
   });
 
   it('auto-submits when live timer reaches 00:00', async () => {
-    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     const baseTime = new Date('2026-12-15T12:00:00Z').getTime();
+    await saveCustomExam({
+      id: 'live-timer-fixture',
+      exam: TEST_CA_EXAM,
+      addedAt: baseTime - 60_000,
+      source: 'local',
+    });
+
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(baseTime);
 
     saveActiveAttempt({
       attemptId: 'live-timer-ca-attempt',
-      exam: TEST_CA_EXAM,
+      exam: stripAnswerSecrets(TEST_CA_EXAM),
+      examId: 'live-timer-fixture',
+      examKind: 'custom',
+      examSource: 'local',
       overrides: { durationMinutes: 1, passPercentage: 50 },
       startedAt: baseTime,
       endsAt: baseTime + 2_000,
@@ -800,9 +853,9 @@ describe('CA Exam Engine UI integration', () => {
     });
 
     render(<App />);
-    expect(screen.getByRole('timer', { name: /Time remaining/i })).toHaveTextContent(
-      'Time left 0:00:02',
-    );
+    expect(
+      await screen.findByRole('timer', { name: /Time remaining/i }),
+    ).toHaveTextContent('Time left 0:00:02');
 
     await act(async () => {
       vi.advanceTimersByTime(2_500);
@@ -811,7 +864,7 @@ describe('CA Exam Engine UI integration', () => {
     vi.useRealTimers();
 
     expect(
-      screen.getByText(/submitted automatically when the timer reached 00:00/i),
+      await screen.findByText(/submitted automatically when the timer reached 00:00/i),
     ).toBeInTheDocument();
     expect(loadActiveAttempt()).toBeNull();
   });
@@ -966,7 +1019,7 @@ describe('CA Exam Engine UI integration', () => {
     expect(assignSpy).not.toHaveBeenCalled();
     expect(window.location.search).toBe('?tab=guide');
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         level: 1,
         name: /CA Online Exam Bangladesh Guide & FAQ/i,
       }),
@@ -1032,5 +1085,98 @@ describe('CA Exam Engine UI integration', () => {
     expect(
       within(filters).getByRole('button', { name: /^Accounting/i }),
     ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('pre-filters Exams Library on boot when landing on /?subject=<Subject> from static SEO pages', () => {
+    window.history.replaceState(null, '', '/?subject=Law');
+    render(<App />);
+
+    const filters = screen.getByRole('group', { name: /Filter Exams by Subject/i });
+    expect(within(filters).getByRole('button', { name: /^Law/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const library = screen.getByRole('region', { name: /Exams Library/i });
+    expect(
+      within(library).getByText('ICAB Certificate Level Business Law Sample Paper'),
+    ).toBeInTheDocument();
+    expect(within(library).queryByText('Assurance Level 1')).not.toBeInTheDocument();
+  });
+
+  it('opens StartExamModal when clicking Retake Exam from ResultView and supports navigating from ResultView to Guide', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const startModal = await importTestExamViaModal(user);
+    await startModalWithName(user, startModal, 'Sifat Ahmed');
+
+    await user.click(await screen.findByRole('button', { name: /^Finish attempt$/i }));
+    await user.click(await screen.findByRole('button', { name: /Submit all and finish/i }));
+    const confirmDialog = await screen.findByRole('dialog', { name: /Confirmation/i });
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: /Submit all and finish/i }),
+    );
+
+    await screen.findByRole('region', { name: /Score Summary/i });
+
+    // Retake Exam opens StartExamModal (allowing student to edit name/duration)
+    await user.click(screen.getByRole('button', { name: /Retake Exam/i }));
+    const retakeModal = await screen.findByRole('dialog', { name: /Start Exam/i });
+    expect(within(retakeModal).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
+    expect(within(retakeModal).getByLabelText(/Your Name/i)).toHaveValue('Sifat Ahmed');
+    await user.click(within(retakeModal).getByRole('button', { name: /^Cancel$/i }));
+
+    // Review from History -> navigate via footer Guide link without getting trapped in ResultView
+    const navTabs = screen.getByRole('tablist', { name: /Workspace sections/i });
+    await user.click(within(navTabs).getByRole('tab', { name: /^History/i }));
+    const historySection = screen.getByRole('region', { name: /Recent History/i });
+    await user.click(within(historySection).getByRole('button', { name: /Review/i }));
+
+    await screen.findByRole('region', { name: /Score Summary/i });
+    const footer = screen.getByRole('contentinfo');
+    await user.click(within(footer).getByRole('link', { name: /Exam Guides/i }));
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /CA Online Exam Bangladesh Guide & FAQ/i,
+      }),
+    ).toBeInTheDocument();
+    expect(window.location.search).toBe('?tab=guide');
+  });
+
+  it('closes History ResultView cleanly on browser popstate back navigation', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const startModal = await importTestExamViaModal(user);
+    await startModalWithName(user, startModal, 'Sifat Ahmed');
+    await user.click(await screen.findByRole('button', { name: /^Finish attempt$/i }));
+    await user.click(await screen.findByRole('button', { name: /Submit all and finish/i }));
+    const confirmDialog = await screen.findByRole('dialog', { name: /Confirmation/i });
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: /Submit all and finish/i }),
+    );
+    await screen.findByRole('region', { name: /Score Summary/i });
+
+    await user.click(screen.getByRole('button', { name: /Back to Exams/i }));
+    const navTabs = screen.getByRole('tablist', { name: /Workspace sections/i });
+    await user.click(within(navTabs).getByRole('tab', { name: /^History/i }));
+    const historySection = screen.getByRole('region', { name: /Recent History/i });
+    await user.click(within(historySection).getByRole('button', { name: /Review/i }));
+    await screen.findByRole('region', { name: /Score Summary/i });
+
+    // Simulate browser Back to History state (non-ResultView)
+    act(() => {
+      window.dispatchEvent(
+        new PopStateEvent('popstate', {
+          state: { tab: 'history', guideSubject: null, __caWorkspace: true, depth: 1 },
+        }),
+      );
+    });
+
+    expect(
+      await screen.findByRole('region', { name: /Recent History/i }),
+    ).toBeInTheDocument();
   });
 });

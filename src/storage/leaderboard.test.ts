@@ -3,9 +3,12 @@ import {
   LEADERBOARD_MIN_PERCENTAGE,
   OFFICIAL_LEADERBOARD_COURSES,
 } from '../config/leaderboard';
+import { TEST_CA_EXAM } from '../test/fixtures';
 import {
+  clearLeaderboardMemoryCache,
   computeCourseLeaderboard,
   fetchLeaderboard,
+  getCachedLeaderboardSnapshot,
   isCodeName,
   loadLocalExamLeaderboards,
   loadLocalLeaderboard,
@@ -20,6 +23,7 @@ import {
 describe('Leaderboard storage & 33% qualification rules', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    clearLeaderboardMemoryCache();
   });
 
   afterEach(() => {
@@ -601,5 +605,244 @@ describe('Leaderboard storage & 33% qualification rules', () => {
     expect(res.rank).toBe(1);
     expect(loadLocalLeaderboard()['icab-accounting-sample']).toHaveLength(0);
     expect(loadLocalExamLeaderboards()['custom-exam-123']).toHaveLength(1);
+  });
+
+  it('supports same-origin /api/leaderboard base, anonymous tokens, server reviewExam, and does not write local cache on below-threshold', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          token: 'anon-token-999',
+          anonymous: true,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          status: 'ineligible',
+          mode: 'online',
+          message: 'Anonymous practice graded server-side.',
+          earnedMarks: 15,
+          totalMarks: 21,
+          percentage: 71.43,
+          reviewExam: TEST_CA_EXAM,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          status: 'below-threshold',
+          mode: 'online',
+          earnedMarks: 2,
+          totalMarks: 21,
+          percentage: 9.52,
+          reviewExam: TEST_CA_EXAM,
+        }),
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    // Same-origin '/api/leaderboard' resolves apiBase === '' -> '/api/attempts/start'
+    const anonToken = await startServerAttempt(
+      {
+        examId: 'cloud-exam-1',
+        examKind: 'custom',
+        durationMinutes: 60,
+        anonymous: true,
+      },
+      '/api/leaderboard',
+    );
+    expect(anonToken).toBe('anon-token-999');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/attempts/start');
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toMatchObject({
+      examId: 'cloud-exam-1',
+      anonymous: true,
+    });
+
+    // Anonymous cloud submission receives reviewExam + server marks
+    const anonSubmit = await submitLeaderboardScore(
+      {
+        examId: 'cloud-exam-1',
+        examKind: 'custom',
+        serverAttemptToken: anonToken!,
+        answers: { 2: { kind: 'single-choice', selectedIndex: 1 } },
+        timeTakenSeconds: 300,
+        submittedAt: 5000,
+        anonymous: true,
+        requireServerGrading: true,
+      },
+      '/api/leaderboard',
+    );
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/attempts/submit');
+    expect(anonSubmit.status).toBe('ineligible');
+    expect(anonSubmit.earnedMarks).toBe(15);
+    expect(anonSubmit.percentage).toBe(71.43);
+    expect(anonSubmit.reviewExam?.examTitle).toBe(TEST_CA_EXAM.examTitle);
+    expect(loadLocalExamLeaderboards()['cloud-exam-1']).toBeUndefined();
+
+    // Named attempt where client thought 80% but server grades below-threshold:
+    // MUST NOT write stale client score into local leaderboard cache!
+    const belowRes = await submitLeaderboardScore(
+      {
+        courseSlug: 'icab-accounting-sample',
+        studentName: 'Sifat Ahmed',
+        serverAttemptToken: 'tok-low',
+        answers: {},
+        earnedMarks: 80,
+        totalMarks: 100,
+        percentage: 80,
+        timeTakenSeconds: 600,
+        submittedAt: 6000,
+      },
+      '/api/leaderboard',
+    );
+    expect(belowRes.status).toBe('below-threshold');
+    expect(belowRes.earnedMarks).toBe(2);
+    expect(belowRes.reviewExam?.examTitle).toBe(TEST_CA_EXAM.examTitle);
+    expect(loadLocalLeaderboard()['icab-accounting-sample']).toHaveLength(0);
+    expect(loadLocalExamLeaderboards()['icab-accounting-sample']).toBeUndefined();
+  });
+
+  it('uses computeCourseLeaderboard for local multi-exam course aggregation without overwriting cumulative marks', async () => {
+    // Submit first official exam under Accounting
+    await submitLeaderboardScore({
+      examId: 'icab-accounting-sample',
+      courseSlug: 'icab-accounting-sample',
+      examKind: 'official',
+      isOfficial: true,
+      examTitle: 'Accounting Paper 1',
+      studentName: 'Nadia Islam',
+      earnedMarks: 80,
+      totalMarks: 100,
+      percentage: 80,
+      timeTakenSeconds: 1000,
+      submittedAt: 1000,
+    });
+
+    // Submit second official exam under Accounting -> should SUM to 150 / 200, NOT overwrite with 70!
+    await submitLeaderboardScore({
+      examId: 'icab-accounting-paper-2',
+      courseSlug: 'icab-accounting-sample',
+      examKind: 'official',
+      isOfficial: true,
+      examTitle: 'Accounting Paper 2',
+      studentName: 'Nadia Islam',
+      earnedMarks: 70,
+      totalMarks: 100,
+      percentage: 70,
+      timeTakenSeconds: 900,
+      submittedAt: 2000,
+    });
+
+    const accBoard = loadLocalLeaderboard()['icab-accounting-sample'];
+    expect(accBoard).toHaveLength(1);
+    expect(accBoard[0]).toMatchObject({
+      studentName: 'Nadia Islam',
+      earnedMarks: 150,
+      totalMarks: 200,
+      averagePercentage: 75,
+      examsCompleted: 2,
+      totalOfficialExams: 2,
+      timeTakenSeconds: 1900,
+    });
+  });
+
+  it('caches snapshot + definitions from POST /api/attempts/submit and supports AbortSignal', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        status: 'updated',
+        courseDefinitions: [
+          {
+            slug: 'icab-accounting-sample',
+            courseName: 'Accounting',
+            shortLabel: 'Accounting',
+            subject: 'Accounting',
+            totalMarks: 100,
+          },
+        ],
+        examDefinitions: [
+          {
+            examId: 'icab-accounting-sample',
+            courseSlug: 'icab-accounting-sample',
+            title: 'Accounting Sample',
+            subject: 'Accounting',
+            totalMarks: 100,
+            examKind: 'official',
+            isOfficial: true,
+          },
+        ],
+        courses: {
+          'icab-accounting-sample': [
+            {
+              courseSlug: 'icab-accounting-sample',
+              studentKey: 'name:sifatahmed',
+              studentName: 'Sifat Ahmed',
+              earnedMarks: 88,
+              totalMarks: 100,
+              percentage: 88,
+              timeTakenSeconds: 800,
+              submittedAt: 2000,
+            },
+          ],
+        },
+        exams: {
+          'icab-accounting-sample': [
+            {
+              examId: 'icab-accounting-sample',
+              courseSlug: 'icab-accounting-sample',
+              studentKey: 'name:sifatahmed',
+              studentName: 'Sifat Ahmed',
+              earnedMarks: 88,
+              totalMarks: 100,
+              percentage: 88,
+              timeTakenSeconds: 800,
+              submittedAt: 2000,
+            },
+          ],
+        },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await submitLeaderboardScore(
+      {
+        courseSlug: 'icab-accounting-sample',
+        studentName: 'Sifat Ahmed',
+        serverAttemptToken: 'tok-snap',
+        answers: {},
+        earnedMarks: 88,
+        totalMarks: 100,
+        percentage: 88,
+        timeTakenSeconds: 800,
+        submittedAt: 2000,
+      },
+      'https://example.test/api/leaderboard',
+    );
+
+    const snapshot = getCachedLeaderboardSnapshot();
+    expect(snapshot?.mode).toBe('online');
+    expect(snapshot?.data['icab-accounting-sample'][0].earnedMarks).toBe(88);
+    expect(snapshot?.courseDefinitions).toHaveLength(1);
+    expect(snapshot?.examDefinitions).toHaveLength(1);
+
+    // Aborted fetch returns cleanly without error banner
+    const controller = new AbortController();
+    controller.abort();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new DOMException('Aborted', 'AbortError')),
+    );
+    const abortedRes = await fetchLeaderboard(
+      'https://example.test/api/leaderboard',
+      { signal: controller.signal, forceRefresh: true },
+    );
+    expect(abortedRes.aborted).toBe(true);
+    expect(abortedRes.error).toBeUndefined();
   });
 });

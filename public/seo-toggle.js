@@ -70,13 +70,13 @@
 
     var delay = prefersReducedMotion() ? 0 : delayMs;
     if (delay <= 0) {
-      window.location.replace(href);
+      window.location.assign(href);
       return;
     }
 
     navTimer = window.setTimeout(function () {
       navTimer = null;
-      window.location.replace(href);
+      window.location.assign(href);
     }, delay);
   }
 
@@ -101,11 +101,16 @@
     e.preventDefault();
   });
 
-  // Prevent iPadOS Safari / Android Chrome from hijacking touchmove during slide
+  // Prevent iPadOS Safari / Android Chrome from hijacking touchmove once drag passes 8px threshold
   track.addEventListener(
     'touchmove',
     function (e) {
-      if (drag !== null && e.cancelable) {
+      if (drag === null || !e.cancelable) return;
+      var touch = e.touches && e.touches[0];
+      var passedThreshold =
+        drag.isDragging ||
+        (touch !== undefined && Math.abs(touch.clientX - drag.startX) >= 8);
+      if (passedThreshold) {
         e.preventDefault();
       }
     },
@@ -209,6 +214,8 @@
       if (!drag || drag.pointerId !== endEvent.pointerId) return;
 
       var wasDragging = drag.isDragging;
+      var pointerType = drag.pointerType;
+      var trackWidth = drag.trackWidth;
       var finalProgress = drag.latestProgress;
 
       detachWindowListeners();
@@ -223,8 +230,48 @@
           slideToAndNavigate(0, options[0].href, 150);
         } else if (targetIdx === 1) {
           slideToAndNavigate(1, options[1].href, 150);
+        } else if (!isOnGuidePage()) {
+          slideToAndNavigate(2, options[2].href, 150);
         } else {
           snapToRest();
+        }
+        return;
+      }
+
+      if (
+        endEvent.type === 'pointerup' &&
+        pointerType === 'touch' &&
+        trackWidth > 0
+      ) {
+        var liveRect = track.getBoundingClientRect();
+        if (liveRect && liveRect.width > 0) {
+          var slop = 16;
+          var withinBounds =
+            endEvent.clientX >= liveRect.left - slop &&
+            endEvent.clientX <= liveRect.right + slop &&
+            endEvent.clientY >= liveRect.top - slop &&
+            endEvent.clientY <= liveRect.bottom + slop;
+
+          if (withinBounds) {
+            var tapTargetIdx = clamp(
+              Math.floor(
+                (endEvent.clientX - liveRect.left) /
+                  (liveRect.width / options.length)
+              ),
+              0,
+              MAX_INDEX
+            );
+            lastHandledPointerTime = Date.now();
+            if (tapTargetIdx === 0) {
+              slideToAndNavigate(0, options[0].href, 190);
+            } else if (tapTargetIdx === 1) {
+              slideToAndNavigate(1, options[1].href, 190);
+            } else if (!isOnGuidePage()) {
+              slideToAndNavigate(2, options[2].href, 0);
+            } else {
+              snapToRest();
+            }
+          }
         }
       }
     }
@@ -241,13 +288,30 @@
   });
 
   track.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      slideToAndNavigate(1, options[1].href, 190);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      snapToRest();
+    if (
+      e.key !== 'ArrowLeft' &&
+      e.key !== 'ArrowRight' &&
+      e.key !== 'Home' &&
+      e.key !== 'End'
+    ) {
+      return;
     }
+    e.preventDefault();
+    var focusedIndex = options.indexOf(document.activeElement);
+    var currentIndex = focusedIndex >= 0 ? focusedIndex : REST_INDEX;
+    var nextIndex = currentIndex;
+
+    if (e.key === 'ArrowLeft') {
+      nextIndex = Math.max(0, currentIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      nextIndex = Math.min(MAX_INDEX, currentIndex + 1);
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = MAX_INDEX;
+    }
+
+    options[nextIndex].focus();
   });
 
   window.addEventListener('pageshow', resetToRestingState);

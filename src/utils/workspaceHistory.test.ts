@@ -4,6 +4,7 @@ import {
   initWorkspaceHistory,
   navigateWorkspaceHistory,
   parseRouteFromLocation,
+  parseSubjectFilterFromLocation,
   readWorkspaceHistoryState,
 } from './workspaceHistory';
 
@@ -74,6 +75,36 @@ describe('workspaceHistory', () => {
       expect(
         buildUrlForRoute({ tab: 'guide', guideSubject: 'business-law' }),
       ).toBe('/?tab=guide&subject=business-law');
+    });
+
+    it('respects custom basePath (BASE_URL) and preserves URL hash', () => {
+      expect(
+        buildUrlForRoute(
+          { tab: 'exams', guideSubject: null },
+          { basePath: '/ca-exam-engine/', hash: '#top' },
+        ),
+      ).toBe('/ca-exam-engine/#top');
+      expect(
+        buildUrlForRoute(
+          { tab: 'guide', guideSubject: 'accounting' },
+          { basePath: '/ca-exam-engine', hash: '#guide-faq' },
+        ),
+      ).toBe('/ca-exam-engine/?tab=guide&subject=accounting#guide-faq');
+    });
+  });
+
+  describe('parseSubjectFilterFromLocation', () => {
+    it('reads /?subject=<Subject> for homepage pre-filtering and ignores non-exams tabs', () => {
+      expect(parseSubjectFilterFromLocation('?subject=Accounting')).toBe('Accounting');
+      expect(
+        parseSubjectFilterFromLocation(
+          '?subject=Business%2C%20Technology%20%26%20Finance',
+        ),
+      ).toBe('Business, Technology & Finance');
+      expect(parseSubjectFilterFromLocation('?subject=business-law')).toBe('Law');
+      expect(parseSubjectFilterFromLocation('?tab=guide&subject=accounting')).toBeNull();
+      expect(parseSubjectFilterFromLocation('?tab=history&subject=Law')).toBeNull();
+      expect(parseSubjectFilterFromLocation('')).toBeNull();
     });
   });
 
@@ -332,6 +363,23 @@ describe('workspaceHistory', () => {
           guideSubject: 'information-technology',
           __caWorkspace: true,
           depth: 1,
+          fromGuideOverview: true,
+        },
+      });
+
+      // Returning from depth-1 Guide subject (pushed from depth-0 Guide overview) pops via go(-1) instead of duplicating Guide
+      const backToGuide0 = navigateWorkspaceHistory(toSubject.nextState, {
+        tab: 'guide',
+        guideSubject: null,
+      });
+      expect(backToGuide0).toEqual({
+        method: 'go',
+        delta: -1,
+        nextState: {
+          tab: 'guide',
+          guideSubject: null,
+          __caWorkspace: true,
+          depth: 0,
         },
       });
     });

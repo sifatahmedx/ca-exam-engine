@@ -2,6 +2,7 @@ import { clampExamDurationMinutes } from './timer';
 import type {
   AttemptExam,
   AttemptProFormaRow,
+  AttemptProFormaStatement,
   AttemptQuestion,
   AttemptSelectBlankDef,
   AttemptSubPart,
@@ -11,6 +12,7 @@ import type {
   FinancialTable,
   FinancialTableRow,
   FinancialTableRowKind,
+  ParseAttemptExamResult,
   ParseExamResult,
   ProFormaRow,
   ProFormaStatement,
@@ -20,6 +22,22 @@ import type {
   SubPart,
   ValidationIssue,
 } from './types';
+
+export const MAX_EXAM_TITLE_LENGTH = 160;
+export const MAX_QUESTIONS_PER_EXAM = 250;
+
+const FORBIDDEN_IDENTIFIER_KEYS = new Set([
+  '__proto__',
+  'constructor',
+  'prototype',
+  'toString',
+  'valueOf',
+  'hasOwnProperty',
+]);
+
+function isForbiddenIdentifierKey(id: string): boolean {
+  return FORBIDDEN_IDENTIFIER_KEYS.has(id);
+}
 
 const FINANCIAL_ROW_KINDS = new Set<FinancialTableRowKind>([
   'heading',
@@ -512,7 +530,22 @@ function validateSelectBlankBlock(
   rawBlanks: unknown,
   basePath: string,
   issues: ValidationIssue[],
-): { template: string; blanks: SelectBlankDef[] } {
+  requireAnswers: true,
+): { template: string; blanks: SelectBlankDef[] };
+function validateSelectBlankBlock(
+  rawTemplate: unknown,
+  rawBlanks: unknown,
+  basePath: string,
+  issues: ValidationIssue[],
+  requireAnswers: false,
+): { template: string; blanks: AttemptSelectBlankDef[] };
+function validateSelectBlankBlock(
+  rawTemplate: unknown,
+  rawBlanks: unknown,
+  basePath: string,
+  issues: ValidationIssue[],
+  requireAnswers: boolean,
+): { template: string; blanks: Array<SelectBlankDef | AttemptSelectBlankDef> } {
   let template = '';
   if (typeof rawTemplate !== 'string' || rawTemplate.trim().length === 0) {
     issues.push({
@@ -523,7 +556,7 @@ function validateSelectBlankBlock(
     template = rawTemplate;
   }
 
-  const blanks: SelectBlankDef[] = [];
+  const blanks: Array<SelectBlankDef | AttemptSelectBlankDef> = [];
   const blankIds = new Set<string>();
 
   if (!Array.isArray(rawBlanks) || rawBlanks.length === 0) {
@@ -547,7 +580,12 @@ function validateSelectBlankBlock(
         });
       } else {
         id = rawBlank.id.trim();
-        if (blankIds.has(id)) {
+        if (isForbiddenIdentifierKey(id)) {
+          issues.push({
+            path: `${blankPath}.id`,
+            message: `Blank id "${id}" is a reserved identifier and cannot be used.`,
+          });
+        } else if (blankIds.has(id)) {
           issues.push({
             path: `${blankPath}.id`,
             message: `Duplicate blank id "${id}".`,
@@ -570,15 +608,20 @@ function validateSelectBlankBlock(
         null,
         issues,
       );
-      const correctIndex = validateCorrectIndex(
-        rawBlank.correctIndex,
-        options.length,
-        `${blankPath}.correctIndex`,
-        issues,
-      );
 
-      if (id) {
-        blanks.push({ id, options, correctIndex });
+      if (requireAnswers) {
+        const correctIndex = validateCorrectIndex(
+          rawBlank.correctIndex,
+          options.length,
+          `${blankPath}.correctIndex`,
+          issues,
+        );
+
+        if (id) {
+          blanks.push({ id, options, correctIndex });
+        }
+      } else if (id) {
+        blanks.push({ id, options });
       }
     });
   }
@@ -605,7 +648,22 @@ function validateSubPart(
   basePath: string,
   issues: ValidationIssue[],
   seenPartIds: Set<string>,
-): SubPart | null {
+  requireAnswers: true,
+): SubPart | null;
+function validateSubPart(
+  rawPart: unknown,
+  basePath: string,
+  issues: ValidationIssue[],
+  seenPartIds: Set<string>,
+  requireAnswers: false,
+): AttemptSubPart | null;
+function validateSubPart(
+  rawPart: unknown,
+  basePath: string,
+  issues: ValidationIssue[],
+  seenPartIds: Set<string>,
+  requireAnswers: boolean,
+): SubPart | AttemptSubPart | null {
   if (!isRecord(rawPart)) {
     issues.push({ path: basePath, message: 'Each SubPart must be an object.' });
     return null;
@@ -616,7 +674,12 @@ function validateSubPart(
     issues.push({ path: `${basePath}.id`, message: 'SubPart id must be a non-empty string.' });
   } else {
     id = rawPart.id.trim();
-    if (seenPartIds.has(id)) {
+    if (isForbiddenIdentifierKey(id)) {
+      issues.push({
+        path: `${basePath}.id`,
+        message: `SubPart id "${id}" is a reserved identifier and cannot be used.`,
+      });
+    } else if (seenPartIds.has(id)) {
       issues.push({ path: `${basePath}.id`, message: `Duplicate SubPart id "${id}".` });
     } else {
       seenPartIds.add(id);
@@ -625,11 +688,9 @@ function validateSubPart(
 
   const label = readOptionalString(rawPart.label, `${basePath}.label`, issues, true);
   const marks = readOptionalPositiveNumber(rawPart.marks, `${basePath}.marks`, issues);
-  const explanation = readOptionalString(
-    rawPart.explanation,
-    `${basePath}.explanation`,
-    issues,
-  );
+  const explanation = requireAnswers
+    ? readOptionalString(rawPart.explanation, `${basePath}.explanation`, issues)
+    : undefined;
 
   const kind = rawPart.kind;
   if (kind === 'single-choice') {
@@ -641,33 +702,64 @@ function validateSubPart(
       5,
       issues,
     );
-    const correctIndex = validateCorrectIndex(
-      rawPart.correctIndex,
-      options.length,
-      `${basePath}.correctIndex`,
-      issues,
-    );
-    const part: SubPart = {
+    if (requireAnswers) {
+      const correctIndex = validateCorrectIndex(
+        rawPart.correctIndex,
+        options.length,
+        `${basePath}.correctIndex`,
+        issues,
+      );
+      const part: SubPart = {
+        id,
+        kind: 'single-choice',
+        options,
+        correctIndex,
+      };
+      if (label !== undefined) part.label = label;
+      if (prompt !== undefined) part.prompt = prompt;
+      if (marks !== undefined) part.marks = marks;
+      if (explanation !== undefined) part.explanation = explanation;
+      return part;
+    }
+    const part: AttemptSubPart = {
       id,
       kind: 'single-choice',
       options,
-      correctIndex,
     };
     if (label !== undefined) part.label = label;
     if (prompt !== undefined) part.prompt = prompt;
     if (marks !== undefined) part.marks = marks;
-    if (explanation !== undefined) part.explanation = explanation;
     return part;
   }
 
   if (kind === 'select-blank') {
+    if (requireAnswers) {
+      const { template, blanks } = validateSelectBlankBlock(
+        rawPart.template,
+        rawPart.blanks,
+        basePath,
+        issues,
+        true,
+      );
+      const part: SubPart = {
+        id,
+        kind: 'select-blank',
+        template,
+        blanks,
+      };
+      if (label !== undefined) part.label = label;
+      if (marks !== undefined) part.marks = marks;
+      if (explanation !== undefined) part.explanation = explanation;
+      return part;
+    }
     const { template, blanks } = validateSelectBlankBlock(
       rawPart.template,
       rawPart.blanks,
       basePath,
       issues,
+      false,
     );
-    const part: SubPart = {
+    const part: AttemptSubPart = {
       id,
       kind: 'select-blank',
       template,
@@ -675,26 +767,11 @@ function validateSubPart(
     };
     if (label !== undefined) part.label = label;
     if (marks !== undefined) part.marks = marks;
-    if (explanation !== undefined) part.explanation = explanation;
     return part;
   }
 
   if (kind === 'numeric') {
     const prompt = readOptionalString(rawPart.prompt, `${basePath}.prompt`, issues);
-    let correctValue = 0;
-    if (typeof rawPart.correctValue !== 'number' || !Number.isFinite(rawPart.correctValue)) {
-      issues.push({
-        path: `${basePath}.correctValue`,
-        message: 'correctValue must be a finite number.',
-      });
-    } else {
-      correctValue = rawPart.correctValue;
-    }
-    const tolerance = readOptionalTolerance(
-      rawPart.tolerance,
-      `${basePath}.tolerance`,
-      issues,
-    );
     const unitPrefix = readOptionalString(
       rawPart.unitPrefix,
       `${basePath}.unitPrefix`,
@@ -707,18 +784,44 @@ function validateSubPart(
       issues,
       true,
     );
-    const part: SubPart = {
+    if (requireAnswers) {
+      let correctValue = 0;
+      if (typeof rawPart.correctValue !== 'number' || !Number.isFinite(rawPart.correctValue)) {
+        issues.push({
+          path: `${basePath}.correctValue`,
+          message: 'correctValue must be a finite number.',
+        });
+      } else {
+        correctValue = rawPart.correctValue;
+      }
+      const tolerance = readOptionalTolerance(
+        rawPart.tolerance,
+        `${basePath}.tolerance`,
+        issues,
+      );
+      const part: SubPart = {
+        id,
+        kind: 'numeric',
+        correctValue,
+      };
+      if (label !== undefined) part.label = label;
+      if (prompt !== undefined) part.prompt = prompt;
+      if (tolerance !== undefined) part.tolerance = tolerance;
+      if (unitPrefix !== undefined) part.unitPrefix = unitPrefix;
+      if (unitSuffix !== undefined) part.unitSuffix = unitSuffix;
+      if (marks !== undefined) part.marks = marks;
+      if (explanation !== undefined) part.explanation = explanation;
+      return part;
+    }
+    const part: AttemptSubPart = {
       id,
       kind: 'numeric',
-      correctValue,
     };
     if (label !== undefined) part.label = label;
     if (prompt !== undefined) part.prompt = prompt;
-    if (tolerance !== undefined) part.tolerance = tolerance;
     if (unitPrefix !== undefined) part.unitPrefix = unitPrefix;
     if (unitSuffix !== undefined) part.unitSuffix = unitSuffix;
     if (marks !== undefined) part.marks = marks;
-    if (explanation !== undefined) part.explanation = explanation;
     return part;
   }
 
@@ -733,7 +836,20 @@ function validateProFormaStatement(
   rawProForma: unknown,
   basePath: string,
   issues: ValidationIssue[],
-): ProFormaStatement | null {
+  requireAnswers: true,
+): ProFormaStatement | null;
+function validateProFormaStatement(
+  rawProForma: unknown,
+  basePath: string,
+  issues: ValidationIssue[],
+  requireAnswers: false,
+): AttemptProFormaStatement | null;
+function validateProFormaStatement(
+  rawProForma: unknown,
+  basePath: string,
+  issues: ValidationIssue[],
+  requireAnswers: boolean,
+): ProFormaStatement | AttemptProFormaStatement | null {
   if (!isRecord(rawProForma)) {
     issues.push({ path: basePath, message: 'proForma must be an object.' });
     return null;
@@ -762,7 +878,7 @@ function validateProFormaStatement(
     true,
   );
 
-  const rows: ProFormaRow[] = [];
+  const rows: Array<ProFormaRow | AttemptProFormaRow> = [];
   const seenRowIds = new Set<string>();
   let interactiveCount = 0;
 
@@ -784,7 +900,12 @@ function validateProFormaStatement(
         issues.push({ path: `${rowPath}.id`, message: 'Row id must be a non-empty string.' });
       } else {
         id = rawRow.id.trim();
-        if (seenRowIds.has(id)) {
+        if (isForbiddenIdentifierKey(id)) {
+          issues.push({
+            path: `${rowPath}.id`,
+            message: `Row id "${id}" is a reserved identifier and cannot be used.`,
+          });
+        } else if (seenRowIds.has(id)) {
           issues.push({ path: `${rowPath}.id`, message: `Duplicate ProFormaRow id "${id}".` });
         } else {
           seenRowIds.add(id);
@@ -841,13 +962,116 @@ function validateProFormaStatement(
       }
 
       const marks = readOptionalPositiveNumber(rawRow.marks, `${rowPath}.marks`, issues);
-      const explanation = readOptionalString(
-        rawRow.explanation,
-        `${rowPath}.explanation`,
-        issues,
-      );
+      const explanation = requireAnswers
+        ? readOptionalString(rawRow.explanation, `${rowPath}.explanation`, issues)
+        : undefined;
 
       if (kind === 'numeric' || kind === 'subtotal' || kind === 'total') {
+        const unitPrefix = readOptionalString(
+          rawRow.unitPrefix,
+          `${rowPath}.unitPrefix`,
+          issues,
+          true,
+        );
+        const unitSuffix = readOptionalString(
+          rawRow.unitSuffix,
+          `${rowPath}.unitSuffix`,
+          issues,
+          true,
+        );
+        if (requireAnswers) {
+          let correctValue = 0;
+          if (
+            typeof rawRow.correctValue !== 'number' ||
+            !Number.isFinite(rawRow.correctValue)
+          ) {
+            issues.push({
+              path: `${rowPath}.correctValue`,
+              message: 'correctValue must be a finite number.',
+            });
+          } else {
+            correctValue = rawRow.correctValue;
+          }
+          const tolerance = readOptionalTolerance(
+            rawRow.tolerance,
+            `${rowPath}.tolerance`,
+            issues,
+          );
+          const row: ProFormaRow = { id, kind, label, correctValue };
+          if (indent !== undefined) row.indent = indent;
+          if (tolerance !== undefined) row.tolerance = tolerance;
+          if (marks !== undefined) row.marks = marks;
+          if (unitPrefix !== undefined) row.unitPrefix = unitPrefix;
+          if (unitSuffix !== undefined) row.unitSuffix = unitSuffix;
+          if (explanation !== undefined) row.explanation = explanation;
+          rows.push(row);
+          return;
+        }
+        const row: AttemptProFormaRow = { id, kind, label };
+        if (indent !== undefined) row.indent = indent;
+        if (marks !== undefined) row.marks = marks;
+        if (unitPrefix !== undefined) row.unitPrefix = unitPrefix;
+        if (unitSuffix !== undefined) row.unitSuffix = unitSuffix;
+        rows.push(row);
+        return;
+      }
+
+      if (kind === 'dropdown') {
+        const options = validateOptionsArray(
+          rawRow.options,
+          `${rowPath}.options`,
+          2,
+          null,
+          issues,
+        );
+        if (requireAnswers) {
+          const correctIndex = validateCorrectIndex(
+            rawRow.correctIndex,
+            options.length,
+            `${rowPath}.correctIndex`,
+            issues,
+          );
+          const row: ProFormaRow = { id, kind: 'dropdown', label, options, correctIndex };
+          if (indent !== undefined) row.indent = indent;
+          if (marks !== undefined) row.marks = marks;
+          if (explanation !== undefined) row.explanation = explanation;
+          rows.push(row);
+          return;
+        }
+        const row: AttemptProFormaRow = { id, kind: 'dropdown', label, options };
+        if (indent !== undefined) row.indent = indent;
+        if (marks !== undefined) row.marks = marks;
+        rows.push(row);
+        return;
+      }
+
+      // dropdown-numeric
+      const options = validateOptionsArray(
+        rawRow.options,
+        `${rowPath}.options`,
+        2,
+        null,
+        issues,
+      );
+      const unitPrefix = readOptionalString(
+        rawRow.unitPrefix,
+        `${rowPath}.unitPrefix`,
+        issues,
+        true,
+      );
+      const unitSuffix = readOptionalString(
+        rawRow.unitSuffix,
+        `${rowPath}.unitSuffix`,
+        issues,
+        true,
+      );
+      if (requireAnswers) {
+        const correctIndex = validateCorrectIndex(
+          rawRow.correctIndex,
+          options.length,
+          `${rowPath}.correctIndex`,
+          issues,
+        );
         let correctValue = 0;
         if (
           typeof rawRow.correctValue !== 'number' ||
@@ -865,19 +1089,14 @@ function validateProFormaStatement(
           `${rowPath}.tolerance`,
           issues,
         );
-        const unitPrefix = readOptionalString(
-          rawRow.unitPrefix,
-          `${rowPath}.unitPrefix`,
-          issues,
-          true,
-        );
-        const unitSuffix = readOptionalString(
-          rawRow.unitSuffix,
-          `${rowPath}.unitSuffix`,
-          issues,
-          true,
-        );
-        const row: ProFormaRow = { id, kind, label, correctValue };
+        const row: ProFormaRow = {
+          id,
+          kind: 'dropdown-numeric',
+          label,
+          options,
+          correctIndex,
+          correctValue,
+        };
         if (indent !== undefined) row.indent = indent;
         if (tolerance !== undefined) row.tolerance = tolerance;
         if (marks !== undefined) row.marks = marks;
@@ -887,86 +1106,16 @@ function validateProFormaStatement(
         rows.push(row);
         return;
       }
-
-      if (kind === 'dropdown') {
-        const options = validateOptionsArray(
-          rawRow.options,
-          `${rowPath}.options`,
-          2,
-          null,
-          issues,
-        );
-        const correctIndex = validateCorrectIndex(
-          rawRow.correctIndex,
-          options.length,
-          `${rowPath}.correctIndex`,
-          issues,
-        );
-        const row: ProFormaRow = { id, kind: 'dropdown', label, options, correctIndex };
-        if (indent !== undefined) row.indent = indent;
-        if (marks !== undefined) row.marks = marks;
-        if (explanation !== undefined) row.explanation = explanation;
-        rows.push(row);
-        return;
-      }
-
-      // dropdown-numeric
-      const options = validateOptionsArray(
-        rawRow.options,
-        `${rowPath}.options`,
-        2,
-        null,
-        issues,
-      );
-      const correctIndex = validateCorrectIndex(
-        rawRow.correctIndex,
-        options.length,
-        `${rowPath}.correctIndex`,
-        issues,
-      );
-      let correctValue = 0;
-      if (
-        typeof rawRow.correctValue !== 'number' ||
-        !Number.isFinite(rawRow.correctValue)
-      ) {
-        issues.push({
-          path: `${rowPath}.correctValue`,
-          message: 'correctValue must be a finite number.',
-        });
-      } else {
-        correctValue = rawRow.correctValue;
-      }
-      const tolerance = readOptionalTolerance(
-        rawRow.tolerance,
-        `${rowPath}.tolerance`,
-        issues,
-      );
-      const unitPrefix = readOptionalString(
-        rawRow.unitPrefix,
-        `${rowPath}.unitPrefix`,
-        issues,
-        true,
-      );
-      const unitSuffix = readOptionalString(
-        rawRow.unitSuffix,
-        `${rowPath}.unitSuffix`,
-        issues,
-        true,
-      );
-      const row: ProFormaRow = {
+      const row: AttemptProFormaRow = {
         id,
         kind: 'dropdown-numeric',
         label,
         options,
-        correctIndex,
-        correctValue,
       };
       if (indent !== undefined) row.indent = indent;
-      if (tolerance !== undefined) row.tolerance = tolerance;
       if (marks !== undefined) row.marks = marks;
       if (unitPrefix !== undefined) row.unitPrefix = unitPrefix;
       if (unitSuffix !== undefined) row.unitSuffix = unitSuffix;
-      if (explanation !== undefined) row.explanation = explanation;
       rows.push(row);
     });
 
@@ -978,13 +1127,18 @@ function validateProFormaStatement(
     }
   }
 
-  const proForma: ProFormaStatement = { title, rows };
+  const proForma = { title, rows } as ProFormaStatement | AttemptProFormaStatement;
   if (subtitle !== undefined) proForma.subtitle = subtitle;
   if (valueColumnHeader !== undefined) proForma.valueColumnHeader = valueColumnHeader;
   return proForma;
 }
 
-export function validateExamData(data: unknown): ParseExamResult {
+function validateExamInternal(data: unknown, requireAnswers: true): ParseExamResult;
+function validateExamInternal(data: unknown, requireAnswers: false): ParseAttemptExamResult;
+function validateExamInternal(
+  data: unknown,
+  requireAnswers: boolean,
+): ParseExamResult | ParseAttemptExamResult {
   const issues: ValidationIssue[] = [];
 
   if (!isRecord(data)) {
@@ -1003,6 +1157,12 @@ export function validateExamData(data: unknown): ParseExamResult {
     });
   } else {
     examTitle = data.examTitle.trim();
+    if (examTitle.length > MAX_EXAM_TITLE_LENGTH) {
+      issues.push({
+        path: 'examTitle',
+        message: `examTitle must be at most ${MAX_EXAM_TITLE_LENGTH} characters.`,
+      });
+    }
   }
 
   // subject (optional)
@@ -1073,14 +1233,19 @@ export function validateExamData(data: unknown): ParseExamResult {
     exhibitIds,
   );
 
-  // questions (required, non-empty)
+  // questions (required, 1..MAX_QUESTIONS_PER_EXAM)
   const seenQuestionIds = new Set<number>();
-  const normalizedQuestions: Question[] = [];
+  const normalizedQuestions: Array<Question | AttemptQuestion> = [];
 
   if (!Array.isArray(data.questions) || data.questions.length === 0) {
     issues.push({
       path: 'questions',
       message: 'questions must be a non-empty array.',
+    });
+  } else if (data.questions.length > MAX_QUESTIONS_PER_EXAM) {
+    issues.push({
+      path: 'questions',
+      message: `Exam cannot exceed ${MAX_QUESTIONS_PER_EXAM} questions (found ${data.questions.length}).`,
     });
   } else {
     data.questions.forEach((rawQuestion, idx) => {
@@ -1223,12 +1388,10 @@ export function validateExamData(data: unknown): ParseExamResult {
         }
       }
 
-      // explanation (optional)
-      const explanation = readOptionalString(
-        rawQuestion.explanation,
-        `${basePath}.explanation`,
-        issues,
-      );
+      // explanation (optional; omitted in attempt mode)
+      const explanation = requireAnswers
+        ? readOptionalString(rawQuestion.explanation, `${basePath}.explanation`, issues)
+        : undefined;
 
       // kind
       const rawKind = rawQuestion.kind;
@@ -1242,7 +1405,7 @@ export function validateExamData(data: unknown): ParseExamResult {
       }
       const kind = rawKind as Question['kind'];
 
-      const base: QuestionBase = {
+      const base: Omit<QuestionBase, 'explanation'> & { explanation?: string } = {
         id: coercedId ?? -1,
         subject,
         marks,
@@ -1254,7 +1417,7 @@ export function validateExamData(data: unknown): ParseExamResult {
       if (questionExhibitIds !== undefined && questionExhibitIds.length > 0) {
         base.exhibitIds = questionExhibitIds;
       }
-      if (explanation !== undefined) base.explanation = explanation;
+      if (requireAnswers && explanation !== undefined) base.explanation = explanation;
 
       if (kind === 'single-choice') {
         const options = validateOptionsArray(
@@ -1264,18 +1427,26 @@ export function validateExamData(data: unknown): ParseExamResult {
           5,
           issues,
         );
-        const correctIndex = validateCorrectIndex(
-          rawQuestion.correctIndex,
-          options.length,
-          `${basePath}.correctIndex`,
-          issues,
-        );
-        if (coercedId !== null) {
+        if (requireAnswers) {
+          const correctIndex = validateCorrectIndex(
+            rawQuestion.correctIndex,
+            options.length,
+            `${basePath}.correctIndex`,
+            issues,
+          );
+          if (coercedId !== null) {
+            normalizedQuestions.push({
+              ...base,
+              kind: 'single-choice',
+              options,
+              correctIndex,
+            });
+          }
+        } else if (coercedId !== null) {
           normalizedQuestions.push({
             ...base,
             kind: 'single-choice',
             options,
-            correctIndex,
           });
         }
         return;
@@ -1289,121 +1460,180 @@ export function validateExamData(data: unknown): ParseExamResult {
           6,
           issues,
         );
-        const correctIndices: number[] = [];
-        const seenCorrect = new Set<number>();
+        if (requireAnswers) {
+          const correctIndices: number[] = [];
+          const seenCorrect = new Set<number>();
 
-        if (!Array.isArray(rawQuestion.correctIndices)) {
-          issues.push({
-            path: `${basePath}.correctIndices`,
-            message: 'correctIndices must be an array of at least 2 unique option indices.',
-          });
-        } else {
-          if (rawQuestion.correctIndices.length < 2) {
+          if (!Array.isArray(rawQuestion.correctIndices)) {
             issues.push({
               path: `${basePath}.correctIndices`,
-              message: 'multiple-response must have at least 2 correctIndices.',
+              message: 'correctIndices must be an array of at least 2 unique option indices.',
+            });
+          } else {
+            if (rawQuestion.correctIndices.length < 2) {
+              issues.push({
+                path: `${basePath}.correctIndices`,
+                message: 'multiple-response must have at least 2 correctIndices.',
+              });
+            }
+            rawQuestion.correctIndices.forEach((rawIdx, cIdx) => {
+              if (typeof rawIdx !== 'number' || !Number.isInteger(rawIdx)) {
+                issues.push({
+                  path: `${basePath}.correctIndices[${cIdx}]`,
+                  message: 'correctIndices entries must be integers.',
+                });
+              } else if (rawIdx < 0 || (options.length > 0 && rawIdx >= options.length)) {
+                issues.push({
+                  path: `${basePath}.correctIndices[${cIdx}]`,
+                  message: `correctIndices entry ${rawIdx} is out of bounds for ${options.length} options.`,
+                });
+              } else if (seenCorrect.has(rawIdx)) {
+                issues.push({
+                  path: `${basePath}.correctIndices[${cIdx}]`,
+                  message: `Duplicate correctIndex ${rawIdx} in correctIndices.`,
+                });
+              } else {
+                seenCorrect.add(rawIdx);
+                correctIndices.push(rawIdx);
+              }
             });
           }
-          rawQuestion.correctIndices.forEach((rawIdx, cIdx) => {
-            if (typeof rawIdx !== 'number' || !Number.isInteger(rawIdx)) {
-              issues.push({
-                path: `${basePath}.correctIndices[${cIdx}]`,
-                message: 'correctIndices entries must be integers.',
-              });
-            } else if (rawIdx < 0 || (options.length > 0 && rawIdx >= options.length)) {
-              issues.push({
-                path: `${basePath}.correctIndices[${cIdx}]`,
-                message: `correctIndices entry ${rawIdx} is out of bounds for ${options.length} options.`,
-              });
-            } else if (seenCorrect.has(rawIdx)) {
-              issues.push({
-                path: `${basePath}.correctIndices[${cIdx}]`,
-                message: `Duplicate correctIndex ${rawIdx} in correctIndices.`,
-              });
-            } else {
-              seenCorrect.add(rawIdx);
-              correctIndices.push(rawIdx);
-            }
-          });
-        }
 
-        if (coercedId !== null) {
-          normalizedQuestions.push({
-            ...base,
-            kind: 'multiple-response',
-            options,
-            correctIndices,
-          });
+          if (coercedId !== null) {
+            normalizedQuestions.push({
+              ...base,
+              kind: 'multiple-response',
+              options,
+              correctIndices,
+            });
+          }
+        } else {
+          let requiredSelections = 0;
+          const rawReq = rawQuestion.requiredSelections;
+          if (
+            typeof rawReq === 'number' &&
+            Number.isInteger(rawReq) &&
+            rawReq >= 1 &&
+            (options.length === 0 || rawReq <= options.length)
+          ) {
+            requiredSelections = rawReq;
+          } else {
+            issues.push({
+              path: `${basePath}.requiredSelections`,
+              message:
+                'requiredSelections must be an integer between 1 and options.length.',
+            });
+          }
+          if (coercedId !== null) {
+            normalizedQuestions.push({
+              ...base,
+              kind: 'multiple-response',
+              options,
+              requiredSelections,
+            });
+          }
         }
         return;
       }
 
       if (kind === 'multi-part') {
-        const parts: SubPart[] = [];
         const seenPartIds = new Set<string>();
-        if (!Array.isArray(rawQuestion.parts) || rawQuestion.parts.length === 0) {
-          issues.push({
-            path: `${basePath}.parts`,
-            message: 'multi-part question must have a non-empty parts array.',
-          });
-        } else {
-          rawQuestion.parts.forEach((rawPart, pIdx) => {
-            const part = validateSubPart(
-              rawPart,
-              `${basePath}.parts[${pIdx}]`,
-              issues,
-              seenPartIds,
-            );
-            if (part) parts.push(part);
-          });
-        }
+        if (requireAnswers) {
+          const parts: SubPart[] = [];
+          if (!Array.isArray(rawQuestion.parts) || rawQuestion.parts.length === 0) {
+            issues.push({
+              path: `${basePath}.parts`,
+              message: 'multi-part question must have a non-empty parts array.',
+            });
+          } else {
+            rawQuestion.parts.forEach((rawPart, pIdx) => {
+              const part = validateSubPart(
+                rawPart,
+                `${basePath}.parts[${pIdx}]`,
+                issues,
+                seenPartIds,
+                true,
+              );
+              if (part) parts.push(part);
+            });
+          }
 
-        if (coercedId !== null) {
-          normalizedQuestions.push({
-            ...base,
-            kind: 'multi-part',
-            parts,
-          });
+          if (coercedId !== null) {
+            normalizedQuestions.push({
+              ...base,
+              kind: 'multi-part',
+              parts,
+            });
+          }
+        } else {
+          const parts: AttemptSubPart[] = [];
+          if (!Array.isArray(rawQuestion.parts) || rawQuestion.parts.length === 0) {
+            issues.push({
+              path: `${basePath}.parts`,
+              message: 'multi-part question must have a non-empty parts array.',
+            });
+          } else {
+            rawQuestion.parts.forEach((rawPart, pIdx) => {
+              const part = validateSubPart(
+                rawPart,
+                `${basePath}.parts[${pIdx}]`,
+                issues,
+                seenPartIds,
+                false,
+              );
+              if (part) parts.push(part);
+            });
+          }
+
+          if (coercedId !== null) {
+            normalizedQuestions.push({
+              ...base,
+              kind: 'multi-part',
+              parts,
+            });
+          }
         }
         return;
       }
 
       if (kind === 'select-blank') {
-        const { template, blanks } = validateSelectBlankBlock(
-          rawQuestion.template,
-          rawQuestion.blanks,
-          basePath,
-          issues,
-        );
-        if (coercedId !== null) {
-          normalizedQuestions.push({
-            ...base,
-            kind: 'select-blank',
-            template,
-            blanks,
-          });
+        if (requireAnswers) {
+          const { template, blanks } = validateSelectBlankBlock(
+            rawQuestion.template,
+            rawQuestion.blanks,
+            basePath,
+            issues,
+            true,
+          );
+          if (coercedId !== null) {
+            normalizedQuestions.push({
+              ...base,
+              kind: 'select-blank',
+              template,
+              blanks,
+            });
+          }
+        } else {
+          const { template, blanks } = validateSelectBlankBlock(
+            rawQuestion.template,
+            rawQuestion.blanks,
+            basePath,
+            issues,
+            false,
+          );
+          if (coercedId !== null) {
+            normalizedQuestions.push({
+              ...base,
+              kind: 'select-blank',
+              template,
+              blanks,
+            });
+          }
         }
         return;
       }
 
       if (kind === 'numeric') {
-        let correctValue = 0;
-        if (
-          typeof rawQuestion.correctValue !== 'number' ||
-          !Number.isFinite(rawQuestion.correctValue)
-        ) {
-          issues.push({
-            path: `${basePath}.correctValue`,
-            message: 'correctValue must be a finite number.',
-          });
-        } else {
-          correctValue = rawQuestion.correctValue;
-        }
-        const tolerance = readOptionalTolerance(
-          rawQuestion.tolerance,
-          `${basePath}.tolerance`,
-          issues,
-        );
         const unitPrefix = readOptionalString(
           rawQuestion.unitPrefix,
           `${basePath}.unitPrefix`,
@@ -1423,13 +1653,42 @@ export function validateExamData(data: unknown): ParseExamResult {
           true,
         );
 
-        if (coercedId !== null) {
-          const numericQ: Question = {
+        if (requireAnswers) {
+          let correctValue = 0;
+          if (
+            typeof rawQuestion.correctValue !== 'number' ||
+            !Number.isFinite(rawQuestion.correctValue)
+          ) {
+            issues.push({
+              path: `${basePath}.correctValue`,
+              message: 'correctValue must be a finite number.',
+            });
+          } else {
+            correctValue = rawQuestion.correctValue;
+          }
+          const tolerance = readOptionalTolerance(
+            rawQuestion.tolerance,
+            `${basePath}.tolerance`,
+            issues,
+          );
+
+          if (coercedId !== null) {
+            const numericQ: Question = {
+              ...base,
+              kind: 'numeric',
+              correctValue,
+            };
+            if (tolerance !== undefined) numericQ.tolerance = tolerance;
+            if (unitPrefix !== undefined) numericQ.unitPrefix = unitPrefix;
+            if (unitSuffix !== undefined) numericQ.unitSuffix = unitSuffix;
+            if (label !== undefined) numericQ.label = label;
+            normalizedQuestions.push(numericQ);
+          }
+        } else if (coercedId !== null) {
+          const numericQ: AttemptQuestion = {
             ...base,
             kind: 'numeric',
-            correctValue,
           };
-          if (tolerance !== undefined) numericQ.tolerance = tolerance;
           if (unitPrefix !== undefined) numericQ.unitPrefix = unitPrefix;
           if (unitSuffix !== undefined) numericQ.unitSuffix = unitSuffix;
           if (label !== undefined) numericQ.label = label;
@@ -1446,11 +1705,19 @@ export function validateExamData(data: unknown): ParseExamResult {
         issues,
         inlineExhibitIds,
       );
-      const proForma = validateProFormaStatement(
-        rawQuestion.proForma,
-        `${basePath}.proForma`,
-        issues,
-      );
+      const proForma = requireAnswers
+        ? validateProFormaStatement(
+            rawQuestion.proForma,
+            `${basePath}.proForma`,
+            issues,
+            true,
+          )
+        : validateProFormaStatement(
+            rawQuestion.proForma,
+            `${basePath}.proForma`,
+            issues,
+            false,
+          );
 
       const resolvedExhibitCount =
         (inlineExhibits?.length ?? 0) +
@@ -1465,12 +1732,12 @@ export function validateExamData(data: unknown): ParseExamResult {
       }
 
       if (coercedId !== null && proForma) {
-        const scenarioQ: Question = {
+        const scenarioQ = {
           ...base,
           kind: 'scenario',
           proForma,
-        };
-        if (inlineExhibits && inlineExhibits.length > 0) {
+        } as Question | AttemptQuestion;
+        if (inlineExhibits && inlineExhibits.length > 0 && scenarioQ.kind === 'scenario') {
           scenarioQ.exhibits = inlineExhibits;
         }
         normalizedQuestions.push(scenarioQ);
@@ -1482,19 +1749,27 @@ export function validateExamData(data: unknown): ParseExamResult {
     return { ok: false, issues };
   }
 
-  const exam: Exam = {
+  const exam = {
     examTitle,
     durationMinutes,
     passPercentage,
     questions: normalizedQuestions,
-  };
+  } as Exam | AttemptExam;
   if (examSubject !== undefined) exam.subject = examSubject;
   if (keyStatus !== undefined) exam.keyStatus = keyStatus;
   if (normalizedExhibits && normalizedExhibits.length > 0) {
     exam.exhibits = normalizedExhibits;
   }
 
-  return { ok: true, exam };
+  return { ok: true, exam } as ParseExamResult | ParseAttemptExamResult;
+}
+
+export function validateExamData(data: unknown): ParseExamResult {
+  return validateExamInternal(data, true);
+}
+
+export function validateAttemptExamData(data: unknown): ParseAttemptExamResult {
+  return validateExamInternal(data, false);
 }
 
 export function parseExamJson(rawInput: string): ParseExamResult {

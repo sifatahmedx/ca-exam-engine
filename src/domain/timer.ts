@@ -6,7 +6,7 @@ const SHORT_EXAM_WARNING_RATIO = 0.2;
 
 export function clampExamDurationMinutes(minutes: number): number {
   if (!Number.isFinite(minutes) || minutes <= 0) return 1;
-  return Math.min(MAX_EXAM_DURATION_MINUTES, minutes);
+  return Math.max(1, Math.min(MAX_EXAM_DURATION_MINUTES, minutes));
 }
 
 export function createDeadline(startedAt: number, durationMinutes: number): number {

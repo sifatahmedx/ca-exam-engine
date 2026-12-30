@@ -1,4 +1,8 @@
-import { getSubjectGuideBySlug, type GuideSubjectSlug } from '../data/guideData';
+import {
+  GUIDE_SUBJECTS,
+  getSubjectGuideBySlug,
+  type GuideSubjectSlug,
+} from '../data/guideData';
 
 export type WorkspaceTab = 'exams' | 'history' | 'guide' | 'leaderboard';
 
@@ -10,12 +14,40 @@ export interface WorkspaceRoute {
 export interface WorkspaceHistoryState extends WorkspaceRoute {
   __caWorkspace: true;
   depth: 0 | 1 | 2;
+  /** True when a depth-1 guide subject entry was pushed directly from a depth-0 guide overview entry. */
+  fromGuideOverview?: true;
 }
 
 export interface WorkspaceNavigationPlan {
   nextState: WorkspaceHistoryState;
   method: 'noop' | 'push' | 'replace' | 'go';
   delta?: number;
+}
+
+export interface BuildUrlOptions {
+  basePath?: string;
+  hash?: string;
+}
+
+const CANONICAL_EXAM_SUBJECTS: ReadonlyMap<string, string> = new Map(
+  GUIDE_SUBJECTS.map((guide) => [
+    guide.examFilterSubject.toLowerCase(),
+    guide.examFilterSubject,
+  ]),
+);
+
+function normalizeBasePath(basePath?: string): string {
+  const raw = (basePath ?? import.meta.env.BASE_URL ?? '/').trim();
+  if (!raw || raw === '/') return '/';
+  const withLeading = raw.startsWith('/') ? raw : `/${raw}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
+function normalizeHash(hash?: string): string {
+  if (!hash) return '';
+  const trimmed = hash.trim();
+  if (!trimmed || trimmed === '#') return '';
+  return trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
 }
 
 function normalizeRoute(route: WorkspaceRoute): WorkspaceRoute {
@@ -51,21 +83,60 @@ export function parseRouteFromLocation(search?: string): WorkspaceRoute {
   return { tab: 'exams', guideSubject: null };
 }
 
-export function buildUrlForRoute(route: WorkspaceRoute): string {
+/**
+ * Reads `/?subject=<Subject>` query parameter on boot (e.g. from static subject
+ * guide SEO page CTAs) so the Exams Library opens pre-filtered to that subject.
+ * Returns null when `tab` is not Exams or when no subject parameter is present.
+ */
+export function parseSubjectFilterFromLocation(search?: string): string | null {
+  const rawSearch =
+    search !== undefined
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  const params = new URLSearchParams(rawSearch);
+  const rawTab = params.get('tab');
+  if (rawTab && rawTab !== 'exams') {
+    return null;
+  }
+
+  const rawSubject = params.get('subject')?.trim();
+  if (!rawSubject) return null;
+
+  const exactCanonical = CANONICAL_EXAM_SUBJECTS.get(rawSubject.toLowerCase());
+  if (exactCanonical) {
+    return exactCanonical;
+  }
+
+  const fromSlug = getSubjectGuideBySlug(rawSubject.toLowerCase());
+  if (fromSlug) {
+    return fromSlug.examFilterSubject;
+  }
+
+  return rawSubject;
+}
+
+export function buildUrlForRoute(
+  route: WorkspaceRoute,
+  options?: BuildUrlOptions,
+): string {
   const normalized = normalizeRoute(route);
+  const base = normalizeBasePath(options?.basePath);
+  const hash = normalizeHash(options?.hash);
 
   if (normalized.tab === 'history') {
-    return '/?tab=history';
+    return `${base}?tab=history${hash}`;
   }
   if (normalized.tab === 'leaderboard') {
-    return '/?tab=leaderboard';
+    return `${base}?tab=leaderboard${hash}`;
   }
   if (normalized.tab === 'guide') {
     return normalized.guideSubject
-      ? `/?tab=guide&subject=${encodeURIComponent(normalized.guideSubject)}`
-      : '/?tab=guide';
+      ? `${base}?tab=guide&subject=${encodeURIComponent(normalized.guideSubject)}${hash}`
+      : `${base}?tab=guide${hash}`;
   }
-  return '/';
+  return `${base}${hash}`;
 }
 
 export function initWorkspaceHistory(
@@ -133,6 +204,24 @@ export function navigateWorkspaceHistory(
       };
     }
 
+    if (
+      current.tab === 'guide' &&
+      current.guideSubject !== null &&
+      current.depth === 1 &&
+      current.fromGuideOverview
+    ) {
+      return {
+        nextState: {
+          tab: 'guide',
+          guideSubject: null,
+          __caWorkspace: true,
+          depth: 0,
+        },
+        method: 'go',
+        delta: -1,
+      };
+    }
+
     if (current.tab === 'exams' && current.depth === 0) {
       return {
         nextState: {
@@ -167,6 +256,7 @@ export function navigateWorkspaceHistory(
             guideSubject: normalizedTarget.guideSubject,
             __caWorkspace: true,
             depth: nextDepth,
+            ...(current.depth === 0 ? { fromGuideOverview: true as const } : {}),
           },
           method: 'push',
         };
@@ -189,6 +279,9 @@ export function navigateWorkspaceHistory(
           guideSubject: normalizedTarget.guideSubject,
           __caWorkspace: true,
           depth: current.depth,
+          ...(current.depth === 1 && current.fromGuideOverview
+            ? { fromGuideOverview: true as const }
+            : {}),
         },
         method: 'replace',
       };
@@ -267,6 +360,12 @@ export function readWorkspaceHistoryState(
         guideSubject,
         __caWorkspace: true,
         depth: rawDepth,
+        ...(rawTab === 'guide' &&
+        guideSubject !== null &&
+        rawDepth === 1 &&
+        candidate.fromGuideOverview === true
+          ? { fromGuideOverview: true as const }
+          : {}),
       };
     }
   }

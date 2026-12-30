@@ -325,21 +325,21 @@ export const GUIDE_SUBJECTS: readonly SubjectGuideData[] = [
     marksLabel: '100 marks',
     durationLabel: '60 min',
     tablePracticeFormat:
-      'Objective practice questions on Bangladesh commercial & corporate statutes (100 marks / 60 min practice; question counts vary).',
+      'Objective practice questions on Bangladesh commercial & corporate statutes (100 marks / 60 min syllabus blueprint; bundled sample set is 47 questions / 94 marks, 60 min; question counts vary across papers).',
     tablePracticeBoldNote:
-      '(Main exam: written format — ICAB Syllabus 2025 specifies 50 marks / 60 min.)',
-    heroTags: ['100 marks (practice)', '60 min default', 'Main exam: Written format'],
+      '(Main exam: written format — 100 marks / 60 min.)',
+    heroTags: ['100 marks blueprint (sample: 47Q / 94)', '60 min default', 'Main exam: Written format'],
     heroTitle: 'Business Law — CA Online Mock Exam (ICAB Certificate Level)',
     heroIntro:
       'Business Law covers the statutory rules governing commercial agreements, business entities, negotiable instruments, and corporate duties in Bangladesh. Questions test precise legal definitions, statutory time limits, and exception clauses.',
     callout: {
       title: 'Important Exam Format Note',
-      text: 'The main ICAB Business Laws exam is held in written format (not MCQ). Note that the ICAB Syllabus 2025 specifies 50 marks and 60 minutes (15 / 10 / 10 / 15 across the four Acts); CA Exam Engine provides 100-mark / 60-minute CBT Mock sets with proportional weights (30% / 20% / 20% / 30%) to drill rapid statutory recall.',
+      text: 'The main ICAB Business Laws exam is held in written format (not MCQ) under the official 100-mark, 60-minute syllabus blueprint, with ICAB Syllabus 2025 specification grid weights split 15 / 15 / 10 / 10 out of 50 (30% / 30% / 20% / 20% across the Companies Act, Contract & Sale of Goods Acts, Negotiable Instruments Act, and Partnership Act). CA Exam Engine provides 60-minute CBT Mock sets using these proportional weights to drill rapid statutory recall — the bundled ICAB Business Law Sample Paper contains 47 questions / 94 marks (60 min), while other practice papers and custom uploads follow the 100-mark / 60-minute blueprint.',
     },
     practiceFormatSummary:
-      '100 marks, 60-minute CBT Mock sets focused on core Bangladesh commercial and corporate statutes (question counts may vary across papers and custom uploads).',
+      '60-minute CBT Mock sets focused on core Bangladesh commercial and corporate statutes (official syllabus blueprint: 100 marks / 60 min; bundled sample practice set: 47 questions / 94 marks, 60 min; question counts may vary across papers and custom uploads).',
     weightIntro:
-      'Official ICAB Syllabus 2025 specification grid (p.52), shown as proportional percentages across the four Acts alongside the 50-mark written exam split.',
+      'Official ICAB Syllabus 2025 specification grid (p.52), shown as proportional percentages (30% / 30% / 20% / 20%) across the four Acts alongside the 50-mark grid split (15 / 15 / 10 / 10).',
     weightRows: [
       {
         area: 'The Companies Act 1994',
@@ -513,7 +513,7 @@ export const GUIDE_SUBJECTS: readonly SubjectGuideData[] = [
     heroIntro:
       'Management Information equips CA candidates to measure costs, prepare operational budgets, analyse variances, evaluate performance, and support short-term managerial decisions with quantitative evidence.',
     practiceFormatSummary:
-      '20-mark Budgeted Income Statement & Balance Sheet scenario plus 32 short questions (2.5 marks each).',
+      'Scenario budgeting/costing items plus short objective questions — for example, the bundled sample paper pairs a 20-mark Budgeted Income Statement & Balance Sheet scenario with 32 short questions (2.5 marks each), while question counts vary across additional papers and custom uploads.',
     weightIntro:
       'Official ICAB Syllabus 2025 specification grid (p.37) showing exam weighting across all six examinable areas.',
     weightRows: [
@@ -613,47 +613,47 @@ export const GUIDE_SUBJECTS: readonly SubjectGuideData[] = [
       text: 'Tax laws, rules, and orders effective at least 3 months before the exam month are examinable (for example, changes effective up to 31 August apply to December exams).',
     },
     practiceFormatSummary:
-      'Two 10-mark multi-part tax cases plus 40 × 2-mark objective questions.',
+      'Multi-part Income Tax, VAT & Customs cases plus objective questions — for example, the bundled sample paper includes two 10-mark multi-part tax cases plus 40 × 2-mark objective questions, while question counts vary across additional papers and custom uploads.',
     weightIntro:
-      'Official ICAB Syllabus 2025 specification grid (p.42). Progress bars display range midpoints for visual comparison.',
+      'Official ICAB Syllabus 2025 specification grid (p.42). Progress bars show rounded midpoints summing to 100% within the official ranges for visual comparison.',
     weightRows: [
       {
         area: 'Value Added Tax (VAT, SD & ToT)',
-        weightPct: 33,
+        weightPct: 32,
         weightLabel: '30–35%',
-        weightSub: 'Midpoint 33%',
+        weightSub: 'Midpoint ~32%',
         topics:
           'VAT concept/chain/planning, registration & Turnover Tax enlistment, 1st/2nd/3rd Schedules, zero-rated & deemed exports, valuation & input-output coefficient, output tax, input tax credit, increasing/decreasing adjustments, VDS/withholding VAT, tax invoices/EFD/returns/refunds/drawback/audit, Excises & Salt Act 1944.',
       },
       {
         area: 'Income Tax — Business',
-        weightPct: 23,
+        weightPct: 22,
         weightLabel: '20–25%',
-        weightSub: 'Midpoint 23%',
+        weightSub: 'Midpoint ~22%',
         topics:
           'Income from business under ITA 2023, admissible vs inadmissible expenses, capital vs revenue, depreciation/initial/amortization allowances, set-off & carry-forward of losses, tax holiday & EPZ/exemptions, TDS & Section 163 minimum tax, advance tax.',
       },
       {
         area: 'Income Tax — Individuals',
-        weightPct: 18,
+        weightPct: 17,
         weightLabel: '15–20%',
-        weightSub: 'Midpoint 18%',
+        weightSub: 'Midpoint ~17%',
         topics:
           'Heads of income (employment & perquisites, rent/annual value, agriculture, business, capital gains, financial assets, other sources), residential status, investment tax rebate/credit, minimum tax & total tax liability computation.',
       },
       {
         area: 'Customs & Excise',
-        weightPct: 18,
+        weightPct: 17,
         weightLabel: '15–20%',
-        weightSub: 'Midpoint 18%',
+        weightSub: 'Midpoint ~17%',
         topics:
           'Customs Act 2023 & Finance Ordinance 2025, NBR/Customs structure, ASYCUDA World, prohibitions (Sec. 17), key definitions & sections, Pre-Arrival Processing (PAP), Article VII GATT Valuation / Rules 2000 / Minimum Value, clearance & provisional assessment, re-assessment/auction, untrue statements, offences, penalties & adjudication.',
       },
       {
         area: 'General Principles, Administration & Ethics',
-        weightPct: 13,
+        weightPct: 12,
         weightLabel: '10–15%',
-        weightSub: 'Midpoint 13%',
+        weightSub: 'Midpoint ~12%',
         topics:
           'Objectives/types of tax, NBR & tax authorities, Appellate Tribunal, returns & lifestyle statement, assessments, recovery & refunds, appeals & references, penalties/offences/prosecutions, ICAB Code of Ethics (conflict of interest, AML, tax evasion vs avoidance).',
       },
@@ -742,7 +742,7 @@ export const GUIDE_FAQS: readonly GuideFaqItem[] = [
   {
     question: 'What are the exam marks, timings, and formats across subjects?',
     answer:
-      'All CA Exam Engine Certificate Level exams are 100 marks with a 90-minute default timer, except Business Law (100 marks, 60 minutes) and Information Technology (50 marks, 60 minutes). Question counts vary across Level 1–3, Final, and custom uploaded papers. Note that the Business Law main ICAB exam is held in written format (not MCQ): ICAB Syllabus 2025 specifies 50 marks and 60 minutes (15/10/10/15 across the four Acts), while CA Exam Engine provides 100-mark, 60-minute CBT Mock sets with proportional weights (30%/20%/20%/30%).',
+      'All CA Exam Engine Certificate Level exams follow a 100-mark blueprint with a 90-minute default timer, except Business Law (100 marks / 60 minutes blueprint; the bundled sample practice set has 47 questions / 94 marks in 60 minutes) and Information Technology (50 marks, 60 minutes). Question counts vary across Level 1–3, Final, and custom uploaded papers. Note that the Business Law main ICAB exam is held in written format (not MCQ) under a 100-mark, 60-minute blueprint with ICAB Syllabus 2025 proportional Act weights of 30%/30%/20%/20% (15/15/10/10 across the Companies Act, Contract & Sale of Goods Acts, Negotiable Instruments Act, and Partnership Act).',
   },
   {
     question: 'How does the Information Technology (IT) main exam differ from the practice sets?',

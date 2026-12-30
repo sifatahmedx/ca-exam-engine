@@ -214,6 +214,53 @@ describe('scoreAttempt', () => {
     expect(res.correct).toBe(1);
     expect(res.bySection).toEqual([]);
   });
+
+  it('guards dynamic blank/part/row ID lookups with Object.hasOwn against prototype keys', () => {
+    const prototypeIdExam: Exam = {
+      examTitle: 'Prototype Lookup Safety',
+      durationMinutes: 10,
+      questions: [
+        {
+          id: 1,
+          subject: 'Law',
+          marks: 2,
+          kind: 'select-blank',
+          question: 'Blanks',
+          template: '{{toString}}',
+          blanks: [{ id: 'toString', options: ['A', 'B'], correctIndex: 0 }],
+        },
+        {
+          id: 2,
+          subject: 'Law',
+          marks: 2,
+          kind: 'multi-part',
+          question: 'Parts',
+          parts: [{ id: 'constructor', kind: 'numeric', correctValue: 42 }],
+        },
+        {
+          id: 3,
+          subject: 'Accounting',
+          marks: 2,
+          kind: 'scenario',
+          question: 'Scenario',
+          exhibits: [{ id: 'e1', text: 'Note' }],
+          proForma: {
+            title: 'Statement',
+            rows: [{ id: 'valueOf', kind: 'numeric', label: 'Row', correctValue: 100 }],
+          },
+        },
+      ],
+    };
+
+    const res = scoreAttempt(prototypeIdExam, {
+      1: { kind: 'select-blank', blanks: {} },
+      2: { kind: 'multi-part', parts: {} },
+      3: { kind: 'scenario', rows: {} },
+    });
+
+    expect(res.earnedMarks).toBe(0);
+    expect(res.unanswered).toBe(3);
+  });
 });
 
 describe('buildRetryExam', () => {

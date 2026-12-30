@@ -43,9 +43,8 @@ function sortNewestFirst(entries: HistoryEntry[]): HistoryEntry[] {
 }
 
 export async function listHistory(): Promise<HistoryListResult> {
-  let db: IDBDatabase | null = null;
   try {
-    db = await openAppDb();
+    const db = await openAppDb();
     const tx = db.transaction(HISTORY_STORE_NAME, 'readonly');
     const store = tx.objectStore(HISTORY_STORE_NAME);
     const rawEntries = (await requestToPromise(store.getAll())) as HistoryEntry[];
@@ -60,15 +59,12 @@ export async function listHistory(): Promise<HistoryListResult> {
       available: false,
       error: formatError(error),
     };
-  } finally {
-    db?.close();
   }
 }
 
 export async function getHistoryEntry(id: string): Promise<HistoryItemResult> {
-  let db: IDBDatabase | null = null;
   try {
-    db = await openAppDb();
+    const db = await openAppDb();
     const tx = db.transaction(HISTORY_STORE_NAME, 'readonly');
     const store = tx.objectStore(HISTORY_STORE_NAME);
     const found = (await requestToPromise(store.get(id))) as HistoryEntry | undefined;
@@ -83,32 +79,44 @@ export async function getHistoryEntry(id: string): Promise<HistoryItemResult> {
       available: false,
       error: formatError(error),
     };
-  } finally {
-    db?.close();
   }
 }
 
 export async function saveHistoryEntry(
   entry: HistoryEntry,
 ): Promise<HistoryMutationResult> {
-  let db: IDBDatabase | null = null;
   try {
-    db = await openAppDb();
+    const db = await openAppDb();
     const tx = db.transaction(HISTORY_STORE_NAME, 'readwrite');
     const store = tx.objectStore(HISTORY_STORE_NAME);
 
-    await requestToPromise(store.put(entry));
-    const allEntries = (await requestToPromise(store.getAll())) as HistoryEntry[];
-    const sorted = sortNewestFirst(allEntries);
+    store.put(entry);
 
     const evictedIds: string[] = [];
-    if (sorted.length > MAX_HISTORY_ENTRIES) {
-      const toEvict = sorted.slice(MAX_HISTORY_ENTRIES);
-      for (const oldEntry of toEvict) {
-        await requestToPromise(store.delete(oldEntry.id));
-        evictedIds.push(oldEntry.id);
-      }
-    }
+    const submittedAtIndex = store.index('submittedAt');
+
+    await new Promise<void>((resolve, reject) => {
+      let keptCount = 0;
+      const cursorReq = submittedAtIndex.openKeyCursor(null, 'prev');
+      cursorReq.onsuccess = () => {
+        const cursor = cursorReq.result;
+        if (!cursor) {
+          resolve();
+          return;
+        }
+        if (keptCount < MAX_HISTORY_ENTRIES) {
+          keptCount += 1;
+        } else {
+          const idKey = String(cursor.primaryKey);
+          evictedIds.push(idKey);
+          store.delete(cursor.primaryKey);
+        }
+        cursor.continue();
+      };
+      cursorReq.onerror = () => {
+        reject(cursorReq.error ?? new Error('Failed to prune history entries.'));
+      };
+    });
 
     await waitForTransaction(tx);
     return {
@@ -122,18 +130,15 @@ export async function saveHistoryEntry(
       available: false,
       error: formatError(error),
     };
-  } finally {
-    db?.close();
   }
 }
 
 export async function deleteHistoryEntry(id: string): Promise<HistoryMutationResult> {
-  let db: IDBDatabase | null = null;
   try {
-    db = await openAppDb();
+    const db = await openAppDb();
     const tx = db.transaction(HISTORY_STORE_NAME, 'readwrite');
     const store = tx.objectStore(HISTORY_STORE_NAME);
-    await requestToPromise(store.delete(id));
+    store.delete(id);
     await waitForTransaction(tx);
     return {
       ok: true,
@@ -145,18 +150,15 @@ export async function deleteHistoryEntry(id: string): Promise<HistoryMutationRes
       available: false,
       error: formatError(error),
     };
-  } finally {
-    db?.close();
   }
 }
 
 export async function clearHistory(): Promise<HistoryMutationResult> {
-  let db: IDBDatabase | null = null;
   try {
-    db = await openAppDb();
+    const db = await openAppDb();
     const tx = db.transaction(HISTORY_STORE_NAME, 'readwrite');
     const store = tx.objectStore(HISTORY_STORE_NAME);
-    await requestToPromise(store.clear());
+    store.clear();
     await waitForTransaction(tx);
     return {
       ok: true,
@@ -168,7 +170,5 @@ export async function clearHistory(): Promise<HistoryMutationResult> {
       available: false,
       error: formatError(error),
     };
-  } finally {
-    db?.close();
   }
 }

@@ -67,21 +67,60 @@ const EDGE_PUNCTUATION_RE =
   /^[\s"'“”‘’()[\]{},.;:!?—–-]+|[\s"'“”‘’()[\]{},.;:!?—–-]+$/g;
 const HAS_LATIN_LETTER_RE = /[a-zA-Z]/;
 const ACRONYM_RE = /^[A-Z0-9]{2,8}$/;
+const SYMBOL_ACRONYM_RE = /^[A-Z]{1,3}[&/][A-Z]{1,3}$/;
 const STRICT_ALPHA_ACRONYM_RE = /^[A-Z]{2,8}$/;
+const UPPERCASE_EMPHASIS_WORDS = new Set([
+  'EXCEPT', 'VOID', 'THREE', 'FOUR', 'TRUE', 'FALSE', 'ONLY', 'NOT',
+  'ALL', 'NONE', 'MOST', 'LEAST', 'FIRST', 'LAST', 'BOTH', 'EACH',
+  'MUST', 'NEVER', 'ALWAYS', 'ONE', 'TWO', 'FIVE', 'SIX', 'TEN',
+  'BEST', 'WORST', 'YES', 'NO', 'ANY', 'EVERY', 'EITHER', 'NEITHER',
+  'BEFORE', 'AFTER', 'UNDER', 'OVER', 'WITHIN', 'WITHOUT', 'BELOW',
+  'ABOVE', 'CORRECT', 'WRONG', 'INCORRECT', 'VALID', 'INVALID',
+  'EXACT', 'TOTAL', 'LESS', 'MORE', 'THAN', 'FROM', 'INTO', 'UPON',
+  'AND', 'OR', 'ARE', 'IS', 'BE', 'MAY', 'CAN', 'WILL', 'DOES', 'DID',
+  'HAS', 'HAVE', 'WHEN', 'WHICH', 'WHAT', 'WHO', 'WHERE', 'WHY', 'HOW',
+]);
 const ACRONYM_CONNECTOR_WORDS = new Set([
   'of', 'and', 'the', 'for', 'in', 'on', 'to', 'a', 'an', 'by', 'at', 'with', '&',
 ]);
 const OFF_TOPIC_WIKI_RE =
   /\b(film|album|song|band|singer|actor|actress|television|tv series|episode|novel|video game|footballer|cricketer|politician|municipality|village in|commune in|census-designated|river in|mountain in|species of|genus of|moth|beetle|asteroid|railway station|airport|football club|basketball|national research council)\b/i;
 
+const TRUSTED_AUDIO_EXACT_HOSTS = new Set([
+  'api.dictionaryapi.dev',
+  'ssl.gstatic.com',
+  'upload.wikimedia.org',
+]);
+
 const MAX_CACHE_ENTRIES = 150;
 const LOOKUP_TIMEOUT_MS = 6000;
 const MAX_WIKI_EXTRACT_CHARS = 280;
 const MAX_GOOGLE_QUERY_CHARS = 300;
 
-function isAcronymWord(word: string): boolean {
-  const trimmed = word.trim();
-  return ACRONYM_RE.test(trimmed) && /[A-Z]/.test(trimmed);
+export function stripAcronymInflection(word: string): string {
+  const normalized = word.trim().replace(/\u2019/g, "'");
+  const possessiveMatch = /^([A-Z0-9]{2,8}(?:[&/][A-Z0-9]{1,4})?)(?:'s|s')$/.exec(
+    normalized,
+  );
+  if (possessiveMatch) {
+    return possessiveMatch[1];
+  }
+  const pluralMatch = /^([A-Z0-9]{2,8})s$/.exec(normalized);
+  if (pluralMatch) {
+    return pluralMatch[1];
+  }
+  return normalized;
+}
+
+export function isAcronymWord(word: string): boolean {
+  const base = stripAcronymInflection(word);
+  if (!base || UPPERCASE_EMPHASIS_WORDS.has(base)) {
+    return false;
+  }
+  if (SYMBOL_ACRONYM_RE.test(base)) {
+    return true;
+  }
+  return ACRONYM_RE.test(base) && /[A-Z]/.test(base);
 }
 
 function escapeRegExp(value: string): string {
@@ -295,8 +334,8 @@ export function isHoverStopWord(word: string): boolean {
   const trimmed = word.trim();
   if (trimmed.length < 2) return true;
   if (!HAS_LATIN_LETTER_RE.test(trimmed)) return true;
-  // Never treat ALL-CAPS acronyms (e.g., IT, DR, CR, ERP) as stop-words
-  if (ACRONYM_RE.test(trimmed) && /[A-Z]/.test(trimmed)) {
+  // Never treat ALL-CAPS acronyms (e.g., IT, DR, CR, ERP, ISAs, R&D) as stop-words
+  if (isAcronymWord(trimmed)) {
     return false;
   }
   return HOVER_STOP_WORDS.has(trimmed.toLowerCase());
@@ -376,20 +415,39 @@ function setCachedResult(key: string, result: LookupResult): void {
   lookupCache.set(key, result);
 }
 
-function normalizeAudioUrl(raw: unknown): string | undefined {
+function isTrustedAudioHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  if (TRUSTED_AUDIO_EXACT_HOSTS.has(host)) {
+    return true;
+  }
+  return host.endsWith('.dictionaryapi.dev') && host.length > '.dictionaryapi.dev'.length;
+}
+
+export function normalizeAudioUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
+
+  let candidate: string;
   if (trimmed.startsWith('//')) {
-    return `https:${trimmed}`;
+    candidate = `https:${trimmed}`;
+  } else if (trimmed.startsWith('https://')) {
+    candidate = trimmed;
+  } else if (trimmed.startsWith('http://')) {
+    candidate = `https://${trimmed.slice('http://'.length)}`;
+  } else {
+    return undefined;
   }
-  if (trimmed.startsWith('https://')) {
-    return trimmed;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:') return undefined;
+    if (parsed.username || parsed.password) return undefined;
+    if (!isTrustedAudioHost(parsed.hostname)) return undefined;
+    return parsed.toString();
+  } catch {
+    return undefined;
   }
-  if (trimmed.startsWith('http://')) {
-    return `https://${trimmed.slice('http://'.length)}`;
-  }
-  return undefined;
 }
 
 function trimExtract(raw: string): string {
@@ -604,11 +662,15 @@ interface RawWikipediaSummary {
   };
 }
 
-async function fetchWikipediaSummary(
+async function fetchWikipediaSummaryBySlug(
+  slug: string,
   term: string,
   signal: AbortSignal,
-): Promise<{ result: WikipediaLookupResult | null; errored: boolean }> {
-  const slug = term.trim().toLowerCase().replace(/\s+/g, '_');
+): Promise<{
+  result: WikipediaLookupResult | null;
+  errored: boolean;
+  notFound: boolean;
+}> {
   const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`;
 
   let response: Response;
@@ -618,30 +680,30 @@ async function fetchWikipediaSummary(
     if (signal.aborted) {
       throw err;
     }
-    return { result: null, errored: true };
+    return { result: null, errored: true, notFound: false };
   }
 
   if (response.status === 404) {
-    return { result: null, errored: false };
+    return { result: null, errored: false, notFound: true };
   }
   if (!response.ok) {
-    return { result: null, errored: true };
+    return { result: null, errored: true, notFound: false };
   }
 
   let data: RawWikipediaSummary;
   try {
     data = (await response.json()) as RawWikipediaSummary;
   } catch {
-    return { result: null, errored: true };
+    return { result: null, errored: true, notFound: false };
   }
 
   if (data.type === 'disambiguation') {
-    return { result: null, errored: false };
+    return { result: null, errored: false, notFound: false };
   }
 
   const rawExtract = typeof data.extract === 'string' ? data.extract.trim() : '';
   if (!rawExtract) {
-    return { result: null, errored: false };
+    return { result: null, errored: false, notFound: false };
   }
 
   const resolvedTitle =
@@ -665,7 +727,30 @@ async function fetchWikipediaSummary(
       ...(articleUrl ? { articleUrl } : {}),
     },
     errored: false,
+    notFound: false,
   };
+}
+
+async function fetchWikipediaSummary(
+  term: string,
+  signal: AbortSignal,
+): Promise<{ result: WikipediaLookupResult | null; errored: boolean }> {
+  const originalSlug = term.trim().replace(/\s+/g, '_');
+  const lowerSlug = originalSlug.toLowerCase();
+
+  const primary = await fetchWikipediaSummaryBySlug(originalSlug, term, signal);
+  if (primary.result || primary.errored) {
+    return { result: primary.result, errored: primary.errored };
+  }
+
+  // Wikipedia page titles are case-insensitive only on the first letter;
+  // fall back to lowercased slug when uppercase letters appear after index 0.
+  if (primary.notFound && originalSlug.slice(1) !== lowerSlug.slice(1)) {
+    const fallback = await fetchWikipediaSummaryBySlug(lowerSlug, term, signal);
+    return { result: fallback.result, errored: fallback.errored };
+  }
+
+  return { result: null, errored: false };
 }
 
 function createLinkedController(callerSignal?: AbortSignal): {
@@ -727,18 +812,21 @@ export async function lookupSelection(
     options && !('aborted' in options) ? options.contextText : undefined;
 
   const isAcronym = selection.kind === 'word' && isAcronymWord(selection.cleanedText);
+  const acronymBase = isAcronym
+    ? stripAcronymInflection(selection.cleanedText)
+    : selection.cleanedText;
 
   // Layer 1: In-question parenthetical acronym detection (0ms local)
   if (isAcronym && contextText) {
-    const extracted = extractInQuestionAcronym(contextText, selection.cleanedText);
+    const extracted = extractInQuestionAcronym(contextText, acronymBase);
     if (extracted) {
-      const glossaryCandidate = lookupGlossary(selection.cleanedText, subject);
+      const glossaryCandidate = lookupGlossary(acronymBase, subject);
       const glossaryMatches =
         glossaryCandidate?.fullForm &&
         glossaryCandidate.fullForm.toLowerCase() === extracted.toLowerCase();
       return {
         source: 'context',
-        term: selection.cleanedText,
+        term: acronymBase,
         fullForm: extracted,
         ...(glossaryMatches
           ? {

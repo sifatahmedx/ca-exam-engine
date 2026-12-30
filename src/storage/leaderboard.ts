@@ -5,8 +5,10 @@ import {
   isOfficialLeaderboardCourse,
   type OfficialLeaderboardCourse,
 } from '../config/leaderboard';
+import { validateExamData } from '../domain/parser';
 import type {
   AnswerValue,
+  Exam,
   ExamLeaderboardData,
   LeaderboardData,
   LeaderboardEntry,
@@ -18,7 +20,31 @@ export const STUDENT_NAME_STORAGE_KEY = 'ca_exam_engine:student_name:v1';
 export const LEADERBOARD_LOCAL_STORAGE_KEY = 'ca_exam_engine:leaderboard_local:v1';
 export const LEADERBOARD_EXAMS_LOCAL_STORAGE_KEY =
   'ca_exam_engine:leaderboard_exams_local:v1';
+export const LEADERBOARD_META_LOCAL_STORAGE_KEY =
+  'ca_exam_engine:leaderboard_meta_local:v1';
+
 const MAX_STUDENT_NAME_LENGTH = 40;
+const LEADERBOARD_MEMORY_CACHE_TTL_MS = 10_000;
+
+interface LeaderboardMetaCache {
+  courseDefinitions?: OfficialLeaderboardCourse[];
+  examDefinitions?: LeaderboardExamDefinition[];
+}
+
+interface CachedLeaderboardSnapshot {
+  data: LeaderboardData;
+  courseDefinitions?: OfficialLeaderboardCourse[];
+  examDefinitions?: LeaderboardExamDefinition[];
+  exams: ExamLeaderboardData;
+  mode: 'online' | 'local';
+  fetchedAt: number;
+}
+
+let memorySnapshotCache: CachedLeaderboardSnapshot | null = null;
+
+export function clearLeaderboardMemoryCache(): void {
+  memorySnapshotCache = null;
+}
 
 function roundNumber(value: number, decimals: number): number {
   const factor = 10 ** decimals;
@@ -217,7 +243,9 @@ export function computeCourseLeaderboard(
   const byStudent = new Map<string, LeaderboardEntry[]>();
 
   for (const examDef of courseOfficialExams) {
-    const examEntries = examEntriesByExamId[examDef.examId] ?? [];
+    const examEntries = Object.hasOwn(examEntriesByExamId, examDef.examId)
+      ? examEntriesByExamId[examDef.examId]
+      : [];
     for (const item of examEntries) {
       if (item.percentage < minPercentage || item.totalMarks <= 0) continue;
       const list = byStudent.get(item.studentKey);
@@ -463,6 +491,46 @@ function parseExamDefinitions(
   return parsed.length > 0 ? parsed : undefined;
 }
 
+function loadLocalLeaderboardMeta(): LeaderboardMetaCache {
+  const storage = getStorage();
+  if (!storage) return {};
+  try {
+    const raw = storage.getItem(LEADERBOARD_META_LOCAL_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    return {
+      courseDefinitions: parseCourseDefinitions(parsed),
+      examDefinitions: parseExamDefinitions(parsed),
+    };
+  } catch {
+    return {};
+  }
+}
+
+function saveLocalLeaderboardMeta(meta: LeaderboardMetaCache): void {
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    const existing = loadLocalLeaderboardMeta();
+    const merged: LeaderboardMetaCache = {
+      ...(meta.courseDefinitions ?? existing.courseDefinitions
+        ? {
+            courseDefinitions:
+              meta.courseDefinitions ?? existing.courseDefinitions,
+          }
+        : {}),
+      ...(meta.examDefinitions ?? existing.examDefinitions
+        ? {
+            examDefinitions: meta.examDefinitions ?? existing.examDefinitions,
+          }
+        : {}),
+    };
+    storage.setItem(LEADERBOARD_META_LOCAL_STORAGE_KEY, JSON.stringify(merged));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 function normalizeLeaderboardPayload(
   raw: unknown,
   courseList: readonly OfficialLeaderboardCourse[] = OFFICIAL_LEADERBOARD_COURSES,
@@ -548,19 +616,30 @@ export function loadLocalLeaderboard(): LeaderboardData {
   try {
     const raw = storage.getItem(LEADERBOARD_LOCAL_STORAGE_KEY);
     if (!raw) return createEmptyLeaderboardData();
-    return normalizeLeaderboardPayload(JSON.parse(raw));
+    const meta = loadLocalLeaderboardMeta();
+    return normalizeLeaderboardPayload(
+      JSON.parse(raw),
+      meta.courseDefinitions ?? OFFICIAL_LEADERBOARD_COURSES,
+    );
   } catch {
     return createEmptyLeaderboardData();
   }
 }
 
-export function saveLocalLeaderboard(data: LeaderboardData): void {
+export function saveLocalLeaderboard(
+  data: LeaderboardData,
+  courseDefinitions?: readonly OfficialLeaderboardCourse[],
+): void {
   const storage = getStorage();
   if (!storage) return;
   try {
+    const courses =
+      courseDefinitions ??
+      loadLocalLeaderboardMeta().courseDefinitions ??
+      OFFICIAL_LEADERBOARD_COURSES;
     storage.setItem(
       LEADERBOARD_LOCAL_STORAGE_KEY,
-      JSON.stringify(normalizeLeaderboardPayload(data)),
+      JSON.stringify(normalizeLeaderboardPayload(data, courses)),
     );
   } catch {
     // Ignore storage quota errors
@@ -715,18 +794,94 @@ export interface FetchLeaderboardResult {
   exams?: ExamLeaderboardData;
   mode: 'online' | 'local';
   error?: string;
+  aborted?: boolean;
+}
+
+export interface FetchLeaderboardOptions {
+  signal?: AbortSignal;
+  forceRefresh?: boolean;
+}
+
+export function getCachedLeaderboardSnapshot(): FetchLeaderboardResult | null {
+  if (!memorySnapshotCache) return null;
+  return {
+    data: memorySnapshotCache.data,
+    ...(memorySnapshotCache.courseDefinitions
+      ? { courseDefinitions: memorySnapshotCache.courseDefinitions }
+      : {}),
+    ...(memorySnapshotCache.examDefinitions
+      ? { examDefinitions: memorySnapshotCache.examDefinitions }
+      : {}),
+    exams: memorySnapshotCache.exams,
+    mode: memorySnapshotCache.mode,
+  };
+}
+
+function updateSnapshotCaches(params: {
+  data: LeaderboardData;
+  exams: ExamLeaderboardData;
+  courseDefinitions?: OfficialLeaderboardCourse[];
+  examDefinitions?: LeaderboardExamDefinition[];
+  mode: 'online' | 'local';
+}): void {
+  saveLocalLeaderboardMeta({
+    courseDefinitions: params.courseDefinitions,
+    examDefinitions: params.examDefinitions,
+  });
+  saveLocalLeaderboard(params.data, params.courseDefinitions);
+  if (Object.keys(params.exams).length > 0) {
+    saveLocalExamLeaderboards(params.exams);
+  }
+  const existingMeta = loadLocalLeaderboardMeta();
+  memorySnapshotCache = {
+    data: params.data,
+    courseDefinitions:
+      params.courseDefinitions ?? existingMeta.courseDefinitions,
+    examDefinitions: params.examDefinitions ?? existingMeta.examDefinitions,
+    exams: params.exams,
+    mode: params.mode,
+    fetchedAt: Date.now(),
+  };
 }
 
 export async function fetchLeaderboard(
   apiUrlOverride?: string,
+  options?: FetchLeaderboardOptions,
 ): Promise<FetchLeaderboardResult> {
   const apiUrl = (apiUrlOverride ?? LEADERBOARD_API_URL).trim();
+  const cachedMeta = loadLocalLeaderboardMeta();
+
   if (!apiUrl) {
     return {
       data: loadLocalLeaderboard(),
-      examDefinitions: getDefaultLeaderboardExamDefinitions(),
+      ...(cachedMeta.courseDefinitions
+        ? { courseDefinitions: cachedMeta.courseDefinitions }
+        : {}),
+      examDefinitions:
+        cachedMeta.examDefinitions ?? getDefaultLeaderboardExamDefinitions(),
       exams: loadLocalExamLeaderboards(),
       mode: 'local',
+    };
+  }
+
+  // Serve fresh in-memory snapshot (e.g. immediately after POST /api/attempts/submit)
+  if (
+    apiUrlOverride === undefined &&
+    !options?.forceRefresh &&
+    memorySnapshotCache &&
+    memorySnapshotCache.mode === 'online' &&
+    Date.now() - memorySnapshotCache.fetchedAt < LEADERBOARD_MEMORY_CACHE_TTL_MS
+  ) {
+    return {
+      data: memorySnapshotCache.data,
+      ...(memorySnapshotCache.courseDefinitions
+        ? { courseDefinitions: memorySnapshotCache.courseDefinitions }
+        : {}),
+      ...(memorySnapshotCache.examDefinitions
+        ? { examDefinitions: memorySnapshotCache.examDefinitions }
+        : {}),
+      exams: memorySnapshotCache.exams,
+      mode: 'online',
     };
   }
 
@@ -735,6 +890,7 @@ export async function fetchLeaderboard(
     const response = await fetch(`${apiUrl}${separator}_t=${Date.now()}`, {
       method: 'GET',
       cache: 'no-store',
+      ...(options?.signal ? { signal: options.signal } : {}),
     });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
@@ -747,10 +903,15 @@ export async function fetchLeaderboard(
       courseDefinitions ?? OFFICIAL_LEADERBOARD_COURSES,
     );
     const normalizedExams = normalizeExamLeaderboardsPayload(payload);
-    saveLocalLeaderboard(normalized);
-    if (Object.keys(normalizedExams).length > 0) {
-      saveLocalExamLeaderboards(normalizedExams);
-    }
+
+    updateSnapshotCaches({
+      data: normalized,
+      exams: normalizedExams,
+      courseDefinitions,
+      examDefinitions,
+      mode: 'online',
+    });
+
     return {
       data: normalized,
       ...(courseDefinitions ? { courseDefinitions } : {}),
@@ -759,13 +920,31 @@ export async function fetchLeaderboard(
       mode: 'online',
     };
   } catch (error) {
+    if (options?.signal?.aborted) {
+      return {
+        data: memorySnapshotCache?.data ?? loadLocalLeaderboard(),
+        ...(cachedMeta.courseDefinitions
+          ? { courseDefinitions: cachedMeta.courseDefinitions }
+          : {}),
+        examDefinitions:
+          cachedMeta.examDefinitions ?? getDefaultLeaderboardExamDefinitions(),
+        exams: memorySnapshotCache?.exams ?? loadLocalExamLeaderboards(),
+        mode: memorySnapshotCache?.mode ?? 'local',
+        aborted: true,
+      };
+    }
+
     const message =
       error instanceof Error
         ? `Live leaderboard is temporarily unreachable (${error.message}). Showing cached scores on this device.`
         : 'Live leaderboard is temporarily unreachable. Showing cached scores on this device.';
     return {
       data: loadLocalLeaderboard(),
-      examDefinitions: getDefaultLeaderboardExamDefinitions(),
+      ...(cachedMeta.courseDefinitions
+        ? { courseDefinitions: cachedMeta.courseDefinitions }
+        : {}),
+      examDefinitions:
+        cachedMeta.examDefinitions ?? getDefaultLeaderboardExamDefinitions(),
       exams: loadLocalExamLeaderboards(),
       mode: 'local',
       error: message,
@@ -773,29 +952,37 @@ export async function fetchLeaderboard(
   }
 }
 
-function resolveApiBaseUrl(apiUrlOverride?: string): string {
+function resolveApiBaseUrl(apiUrlOverride?: string | null): string | null {
+  if (apiUrlOverride === null) return null;
   const candidate = (apiUrlOverride ?? LEADERBOARD_API_URL).trim();
-  if (!candidate) return '';
+  if (!candidate) return null;
   return candidate.replace(/\/api\/leaderboard\/?$/i, '').replace(/\/+$/, '');
 }
 
 export interface StartServerAttemptParams {
   examId?: string;
+  examKind?: 'official' | 'custom';
   courseSlug?: string | null;
-  studentName: string;
+  studentName?: string;
   durationMinutes: number;
+  anonymous?: boolean;
 }
 
 export async function startServerAttempt(
   params: StartServerAttemptParams,
-  apiUrlOverride?: string,
+  apiUrlOverride?: string | null,
 ): Promise<string | null> {
   const apiBase = resolveApiBaseUrl(apiUrlOverride);
-  if (!apiBase) return null;
+  if (apiBase === null) return null;
 
   const targetExamId = (params.examId ?? params.courseSlug ?? '').trim();
-  const normalizedName = normalizeStudentName(params.studentName);
-  if (!targetExamId || !normalizedName) {
+  const normalizedName = normalizeStudentName(params.studentName ?? '');
+  const isAnonymous = Boolean(params.anonymous) || normalizedName.length === 0;
+
+  if (!targetExamId) {
+    return null;
+  }
+  if (!params.anonymous && normalizedName.length === 0) {
     return null;
   }
 
@@ -807,9 +994,11 @@ export async function startServerAttempt(
       },
       body: JSON.stringify({
         examId: targetExamId,
+        ...(params.examKind ? { examKind: params.examKind } : {}),
         ...(params.courseSlug ? { courseSlug: params.courseSlug } : {}),
-        studentName: normalizedName,
+        ...(normalizedName ? { studentName: normalizedName } : {}),
         durationMinutes: params.durationMinutes,
+        ...(isAnonymous ? { anonymous: true } : {}),
       }),
     });
     if (!response.ok) {
@@ -818,10 +1007,15 @@ export async function startServerAttempt(
     const payload = (await response.json()) as {
       ok?: boolean;
       attemptToken?: unknown;
+      token?: unknown;
     };
-    return typeof payload.attemptToken === 'string' && payload.attemptToken.length > 0
-      ? payload.attemptToken
-      : null;
+    const token =
+      typeof payload.attemptToken === 'string' && payload.attemptToken.length > 0
+        ? payload.attemptToken
+        : typeof payload.token === 'string' && payload.token.length > 0
+          ? payload.token
+          : null;
+    return token;
   } catch {
     return null;
   }
@@ -836,17 +1030,143 @@ export interface SubmitLeaderboardScoreParams {
   studentName?: string;
   serverAttemptToken?: string;
   answers?: Record<number, AnswerValue>;
+  earnedMarks?: number;
+  totalMarks?: number;
+  percentage?: number;
+  timeTakenSeconds: number;
+  submittedAt: number;
+  isRetryAttempt?: boolean;
+  anonymous?: boolean;
+  /** True for cloud-only exams whose grading key lives strictly on the server. */
+  requireServerGrading?: boolean;
+}
+
+function buildOfficialDefsForLocalCourse(
+  courseSlug: string,
+  effectiveExamId: string,
+  examTitle: string | undefined,
+  totalMarks: number,
+  examKind: 'official' | 'custom' | undefined,
+): LeaderboardExamDefinition[] {
+  const cachedDefs =
+    memorySnapshotCache?.examDefinitions ??
+    loadLocalLeaderboardMeta().examDefinitions ??
+    [];
+  const defaultDefs = getDefaultLeaderboardExamDefinitions();
+
+  const byId = new Map<string, LeaderboardExamDefinition>();
+  for (const def of defaultDefs) {
+    byId.set(def.examId, def);
+  }
+  for (const def of cachedDefs) {
+    byId.set(def.examId, def);
+  }
+
+  const existingDef = byId.get(effectiveExamId);
+  if (!existingDef) {
+    const course = OFFICIAL_LEADERBOARD_COURSES.find((c) => c.slug === courseSlug);
+    byId.set(effectiveExamId, {
+      examId: effectiveExamId,
+      courseSlug,
+      title: examTitle?.trim() || course?.courseName || effectiveExamId,
+      subject: course?.subject || 'General',
+      totalMarks: totalMarks > 0 ? totalMarks : (course?.totalMarks ?? 100),
+      examKind: examKind ?? 'official',
+      isOfficial: true,
+    });
+  } else if (totalMarks > 0 && existingDef.totalMarks !== totalMarks) {
+    byId.set(effectiveExamId, {
+      ...existingDef,
+      totalMarks,
+    });
+  }
+
+  return Array.from(byId.values());
+}
+
+function applyLocalLeaderboardFallback(params: {
+  effectiveExamId: string;
+  courseSlug: string | undefined;
+  effectiveIsOfficial: boolean;
+  examTitle: string | undefined;
+  examKind: 'official' | 'custom' | undefined;
+  normalizedName: string;
+  studentKey: string;
   earnedMarks: number;
   totalMarks: number;
   percentage: number;
   timeTakenSeconds: number;
   submittedAt: number;
-  isRetryAttempt?: boolean;
+}): {
+  updated: boolean;
+  rank?: number;
+  totalRanked: number;
+  examRank?: number;
+  examTotalRanked: number;
+} {
+  const entry: LeaderboardEntry = {
+    courseSlug: params.courseSlug ?? params.effectiveExamId,
+    examId: params.effectiveExamId,
+    studentName: params.normalizedName,
+    studentKey: params.studentKey,
+    earnedMarks: params.earnedMarks,
+    totalMarks: params.totalMarks,
+    percentage: params.percentage,
+    timeTakenSeconds: Math.max(0, Math.round(params.timeTakenSeconds)),
+    submittedAt: params.submittedAt,
+  };
+
+  const localExamResult = upsertLocalExamLeaderboardEntry(
+    params.effectiveExamId,
+    entry,
+  );
+  const localExamRank = findStudentExamRank(
+    localExamResult.data,
+    params.effectiveExamId,
+    params.studentKey,
+  );
+
+  let updated = localExamResult.updated;
+  let activeRank: { rank?: number; totalRanked: number } = localExamRank;
+
+  if (
+    params.effectiveIsOfficial &&
+    isOfficialLeaderboardCourse(params.courseSlug)
+  ) {
+    const courseSlug = params.courseSlug;
+    const officialDefs = buildOfficialDefsForLocalCourse(
+      courseSlug,
+      params.effectiveExamId,
+      params.examTitle,
+      params.totalMarks,
+      params.examKind,
+    );
+
+    const computedCourseRows = computeCourseLeaderboard(
+      courseSlug,
+      officialDefs,
+      localExamResult.data,
+    );
+
+    const localCourseData = loadLocalLeaderboard();
+    localCourseData[courseSlug] = computedCourseRows;
+    saveLocalLeaderboard(localCourseData);
+    activeRank = findStudentRank(localCourseData, courseSlug, params.studentKey);
+    updated = localExamResult.updated;
+  }
+
+  return {
+    updated,
+    rank: activeRank.rank,
+    totalRanked: activeRank.totalRanked,
+    examRank: localExamRank.rank,
+    examTotalRanked: localExamRank.totalRanked,
+  };
 }
 
 export async function submitLeaderboardScore(
   params: SubmitLeaderboardScoreParams,
-  apiUrlOverride?: string,
+  apiUrlOverride?: string | null,
 ): Promise<LeaderboardSubmitOutcome> {
   const apiBase = resolveApiBaseUrl(apiUrlOverride);
   const normalizedName = normalizeStudentName(params.studentName ?? '');
@@ -864,13 +1184,9 @@ export async function submitLeaderboardScore(
       ? params.isOfficial && isOfficialLeaderboardCourse(courseSlug)
       : isOfficialLeaderboardCourse(courseSlug);
 
-  if (params.isRetryAttempt || !effectiveExamId || normalizedName.length === 0) {
-    return {
-      status: 'ineligible',
-      mode: apiBase ? 'online' : 'local',
-      message: '',
-    };
-  }
+  const earnedMarks = params.earnedMarks ?? 0;
+  const totalMarks = params.totalMarks ?? 0;
+  const percentage = params.percentage ?? 0;
 
   const course = isOfficialLeaderboardCourse(courseSlug)
     ? OFFICIAL_LEADERBOARD_COURSES.find((c) => c.slug === courseSlug)
@@ -879,10 +1195,34 @@ export async function submitLeaderboardScore(
     ? (course?.shortLabel ?? 'this course')
     : (params.examTitle?.trim() || 'this exam');
 
-  if (params.percentage < LEADERBOARD_MIN_PERCENTAGE) {
+  const mustCallServer =
+    Boolean(params.requireServerGrading) &&
+    apiBase !== null &&
+    Boolean(params.serverAttemptToken);
+
+  if (
+    !mustCallServer &&
+    (params.isRetryAttempt || !effectiveExamId || normalizedName.length === 0)
+  ) {
+    if (params.requireServerGrading) {
+      return {
+        status: 'error',
+        mode: apiBase !== null ? 'online' : 'local',
+        message:
+          'Unable to submit this cloud exam for server grading right now. Please retry when online.',
+      };
+    }
+    return {
+      status: 'ineligible',
+      mode: apiBase !== null ? 'online' : 'local',
+      message: '',
+    };
+  }
+
+  if (!mustCallServer && percentage < LEADERBOARD_MIN_PERCENTAGE) {
     return {
       status: 'below-threshold',
-      mode: apiBase ? 'online' : 'local',
+      mode: apiBase !== null ? 'online' : 'local',
       examId: effectiveExamId,
       courseSlug: courseSlug ?? null,
       isOfficial: effectiveIsOfficial,
@@ -890,70 +1230,86 @@ export async function submitLeaderboardScore(
     };
   }
 
-  const studentKey = toStudentKey(normalizedName);
-  const entry: LeaderboardEntry = {
-    courseSlug: courseSlug ?? effectiveExamId,
-    examId: effectiveExamId,
-    studentName: normalizedName,
-    studentKey,
-    earnedMarks: params.earnedMarks,
-    totalMarks: params.totalMarks,
-    percentage: params.percentage,
-    timeTakenSeconds: Math.max(0, Math.round(params.timeTakenSeconds)),
-    submittedAt: params.submittedAt,
-  };
+  const studentKey = normalizedName ? toStudentKey(normalizedName) : '';
 
-  const localExamResult = upsertLocalExamLeaderboardEntry(effectiveExamId, entry);
-  const localExamRank = findStudentExamRank(
-    localExamResult.data,
-    effectiveExamId,
-    studentKey,
-  );
-
-  let localCourseUpdated = localExamResult.updated;
-  let localCourseRank: { rank?: number; totalRanked: number } = localExamRank;
-  let localCourseData = loadLocalLeaderboard();
-  if (effectiveIsOfficial && isOfficialLeaderboardCourse(courseSlug)) {
-    const courseRes = upsertLocalLeaderboardEntry(entry);
-    localCourseUpdated = courseRes.updated;
-    localCourseData = courseRes.data;
-    localCourseRank = findStudentRank(localCourseData, courseSlug, studentKey);
-  }
-
-  const activeLocalRank = effectiveIsOfficial ? localCourseRank : localExamRank;
-
-  if (!apiBase) {
+  // 1. Offline mode (no cloud API configured)
+  if (apiBase === null) {
+    if (params.requireServerGrading) {
+      return {
+        status: 'error',
+        mode: 'local',
+        message: 'Cloud grading is unavailable while offline.',
+      };
+    }
+    const localRes = applyLocalLeaderboardFallback({
+      effectiveExamId: effectiveExamId!,
+      courseSlug,
+      effectiveIsOfficial,
+      examTitle: params.examTitle,
+      examKind: params.examKind,
+      normalizedName,
+      studentKey,
+      earnedMarks,
+      totalMarks,
+      percentage,
+      timeTakenSeconds: params.timeTakenSeconds,
+      submittedAt: params.submittedAt,
+    });
     return {
       status: 'local-only',
       mode: 'local',
-      rank: activeLocalRank.rank,
-      totalRanked: activeLocalRank.totalRanked,
+      rank: localRes.rank,
+      totalRanked: localRes.totalRanked,
       examId: effectiveExamId,
       courseSlug: courseSlug ?? null,
       isOfficial: effectiveIsOfficial,
-      examRank: localExamRank.rank,
-      examTotalRanked: localExamRank.totalRanked,
-      message: localCourseUpdated
-        ? `${targetLabel} Leaderboard updated locally for ${normalizedName}${activeLocalRank.rank ? ` (#${activeLocalRank.rank} of ${activeLocalRank.totalRanked})` : ''}.`
-        : `${targetLabel} score qualified (33%+); kept your higher personal best locally${activeLocalRank.rank ? ` (#${activeLocalRank.rank} of ${activeLocalRank.totalRanked})` : ''}.`,
+      examRank: localRes.examRank,
+      examTotalRanked: localRes.examTotalRanked,
+      message: localRes.updated
+        ? `${targetLabel} Leaderboard updated locally for ${normalizedName}${localRes.rank ? ` (#${localRes.rank} of ${localRes.totalRanked})` : ''}.`
+        : `${targetLabel} score qualified (33%+); kept your higher personal best locally${localRes.rank ? ` (#${localRes.rank} of ${localRes.totalRanked})` : ''}.`,
     };
   }
 
+  // 2. Online mode without server attempt token
   if (!params.serverAttemptToken) {
+    if (params.requireServerGrading) {
+      return {
+        status: 'error',
+        mode: 'online',
+        message:
+          'Could not establish a verified attempt session for server grading. Please retry.',
+      };
+    }
+    const localRes = applyLocalLeaderboardFallback({
+      effectiveExamId: effectiveExamId!,
+      courseSlug,
+      effectiveIsOfficial,
+      examTitle: params.examTitle,
+      examKind: params.examKind,
+      normalizedName,
+      studentKey,
+      earnedMarks,
+      totalMarks,
+      percentage,
+      timeTakenSeconds: params.timeTakenSeconds,
+      submittedAt: params.submittedAt,
+    });
     return {
       status: 'local-only',
       mode: 'local',
-      rank: activeLocalRank.rank,
-      totalRanked: activeLocalRank.totalRanked,
+      rank: localRes.rank,
+      totalRanked: localRes.totalRanked,
       examId: effectiveExamId,
       courseSlug: courseSlug ?? null,
       isOfficial: effectiveIsOfficial,
-      examRank: localExamRank.rank,
-      examTotalRanked: localExamRank.totalRanked,
+      examRank: localRes.examRank,
+      examTotalRanked: localRes.examTotalRanked,
       message: `${targetLabel} score saved on this device (start a fresh attempt while online to submit verified rankings).`,
     };
   }
 
+  // 3. Online server-graded submission (NEVER mutate local leaderboard cache before server confirms!)
   try {
     const response = await fetch(`${apiBase}/api/attempts/submit`, {
       method: 'POST',
@@ -963,18 +1319,38 @@ export async function submitLeaderboardScore(
       body: JSON.stringify({
         attemptToken: params.serverAttemptToken,
         answers: params.answers ?? {},
+        ...(params.isRetryAttempt ? { isRetryAttempt: true } : {}),
       }),
     });
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      let detail = `HTTP ${response.status}`;
+      try {
+        const errPayload = (await response.json()) as { error?: unknown };
+        if (
+          typeof errPayload?.error === 'string' &&
+          errPayload.error.trim().length > 0
+        ) {
+          detail = errPayload.error.trim();
+        }
+      } catch {
+        // Keep HTTP status detail
+      }
+      throw new Error(detail);
     }
+
     const payload = (await response.json()) as {
       ok?: boolean;
       status?: string;
+      message?: string;
       examId?: string;
       courseSlug?: string | null;
       isOfficial?: boolean;
+      earnedMarks?: unknown;
+      totalMarks?: unknown;
+      percentage?: unknown;
+      reviewExam?: unknown;
       courseDefinitions?: unknown;
+      examDefinitions?: unknown;
       courses?: unknown;
       exams?: unknown;
     };
@@ -990,6 +1366,37 @@ export async function submitLeaderboardScore(
         ? payload.examId.trim()
         : effectiveExamId;
 
+    const serverEarnedMarks =
+      typeof payload.earnedMarks === 'number' &&
+      Number.isFinite(payload.earnedMarks)
+        ? payload.earnedMarks
+        : undefined;
+    const serverTotalMarks =
+      typeof payload.totalMarks === 'number' &&
+      Number.isFinite(payload.totalMarks)
+        ? payload.totalMarks
+        : undefined;
+    const serverPercentage =
+      typeof payload.percentage === 'number' &&
+      Number.isFinite(payload.percentage)
+        ? payload.percentage
+        : undefined;
+
+    let reviewExam: Exam | undefined;
+    if (payload.reviewExam !== undefined) {
+      const validatedReview = validateExamData(payload.reviewExam);
+      if (validatedReview.ok) {
+        reviewExam = validatedReview.exam;
+      }
+    }
+
+    const gradingMeta = {
+      ...(serverEarnedMarks !== undefined ? { earnedMarks: serverEarnedMarks } : {}),
+      ...(serverTotalMarks !== undefined ? { totalMarks: serverTotalMarks } : {}),
+      ...(serverPercentage !== undefined ? { percentage: serverPercentage } : {}),
+      ...(reviewExam ? { reviewExam } : {}),
+    };
+
     if (payload.status === 'below-threshold') {
       return {
         status: 'below-threshold',
@@ -998,34 +1405,58 @@ export async function submitLeaderboardScore(
         courseSlug: resolvedCourseSlug,
         isOfficial: resolvedIsOfficial,
         message: `Score at least ${LEADERBOARD_MIN_PERCENTAGE}% of total allocated marks to qualify for the ${targetLabel} Leaderboard.`,
+        ...gradingMeta,
+      };
+    }
+
+    if (payload.status === 'ineligible') {
+      return {
+        status: 'ineligible',
+        mode: 'online',
+        examId: resolvedExamId,
+        courseSlug: resolvedCourseSlug,
+        isOfficial: resolvedIsOfficial,
+        message:
+          typeof payload.message === 'string' ? payload.message : '',
+        ...gradingMeta,
       };
     }
 
     const courseDefinitions = parseCourseDefinitions(payload);
-    const normalizedCourses = payload.courses
+    const examDefinitions = parseExamDefinitions(payload);
+    const hasCourses =
+      typeof payload.courses === 'object' && payload.courses !== null;
+    const hasExams =
+      typeof payload.exams === 'object' && payload.exams !== null;
+
+    const normalizedCourses = hasCourses
       ? normalizeLeaderboardPayload(
           payload,
           courseDefinitions ?? OFFICIAL_LEADERBOARD_COURSES,
         )
-      : localCourseData;
-    const normalizedExams = payload.exams
+      : loadLocalLeaderboard();
+    const normalizedExams = hasExams
       ? normalizeExamLeaderboardsPayload(payload)
-      : localExamResult.data;
+      : loadLocalExamLeaderboards();
 
-    if (payload.courses) {
-      saveLocalLeaderboard(normalizedCourses);
-    }
-    if (payload.exams) {
-      saveLocalExamLeaderboards(normalizedExams);
+    if (hasCourses || hasExams || courseDefinitions || examDefinitions) {
+      updateSnapshotCaches({
+        data: normalizedCourses,
+        exams: normalizedExams,
+        courseDefinitions,
+        examDefinitions,
+        mode: 'online',
+      });
     }
 
-    const onlineExamRank = findStudentExamRank(
-      normalizedExams,
-      resolvedExamId,
-      studentKey,
-    );
+    const onlineExamRank =
+      resolvedExamId && studentKey
+        ? findStudentExamRank(normalizedExams, resolvedExamId, studentKey)
+        : { rank: undefined, totalRanked: 0 };
     const onlineCourseRank =
-      resolvedIsOfficial && isOfficialLeaderboardCourse(resolvedCourseSlug ?? undefined)
+      resolvedIsOfficial &&
+      isOfficialLeaderboardCourse(resolvedCourseSlug ?? undefined) &&
+      studentKey
         ? findStudentRank(
             normalizedCourses,
             resolvedCourseSlug as string,
@@ -1045,6 +1476,7 @@ export async function submitLeaderboardScore(
         examRank: onlineExamRank.rank,
         examTotalRanked: onlineExamRank.totalRanked,
         message: `Your ${targetLabel} score qualified (33%+); kept your higher personal best${onlineCourseRank.rank ? ` (#${onlineCourseRank.rank} of ${onlineCourseRank.totalRanked})` : ' on the Leaderboard'}.`,
+        ...gradingMeta,
       };
     }
 
@@ -1059,18 +1491,43 @@ export async function submitLeaderboardScore(
       examRank: onlineExamRank.rank,
       examTotalRanked: onlineExamRank.totalRanked,
       message: `${targetLabel} Leaderboard updated for ${normalizedName}${onlineCourseRank.rank ? ` — Ranked #${onlineCourseRank.rank} of ${onlineCourseRank.totalRanked}!` : '!'}`,
+      ...gradingMeta,
     };
-  } catch {
+  } catch (error) {
+    if (params.requireServerGrading) {
+      const detail = error instanceof Error ? error.message : String(error);
+      return {
+        status: 'error',
+        mode: 'online',
+        message: `Server grading failed (${detail}). Please check your connection and try submitting again.`,
+      };
+    }
+
+    const localRes = applyLocalLeaderboardFallback({
+      effectiveExamId: effectiveExamId!,
+      courseSlug,
+      effectiveIsOfficial,
+      examTitle: params.examTitle,
+      examKind: params.examKind,
+      normalizedName,
+      studentKey,
+      earnedMarks,
+      totalMarks,
+      percentage,
+      timeTakenSeconds: params.timeTakenSeconds,
+      submittedAt: params.submittedAt,
+    });
+
     return {
       status: 'local-only',
       mode: 'local',
-      rank: activeLocalRank.rank,
-      totalRanked: activeLocalRank.totalRanked,
+      rank: localRes.rank,
+      totalRanked: localRes.totalRanked,
       examId: effectiveExamId,
       courseSlug: courseSlug ?? null,
       isOfficial: effectiveIsOfficial,
-      examRank: localExamRank.rank,
-      examTotalRanked: localExamRank.totalRanked,
+      examRank: localRes.examRank,
+      examTotalRanked: localRes.examTotalRanked,
       message: `${targetLabel} personal best saved on this device (live sync unavailable right now).`,
     };
   }

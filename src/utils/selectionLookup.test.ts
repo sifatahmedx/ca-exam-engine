@@ -8,6 +8,7 @@ import {
   isHoverStopWord,
   isWikipediaResultRelevant,
   lookupSelection,
+  normalizeAudioUrl,
 } from './selectionLookup';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -378,6 +379,182 @@ describe('selectionLookup', () => {
       const second = await lookupSelection(sel);
       expect(second.source).toBe('wikipedia');
       expect(fetchSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('resolves BDT, plural/possessive acronyms, curly apostrophes, and symbol terms from CA glossary', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+      const bdt = await lookupSelection(classifySelection('BDT')!);
+      expect(bdt.source).toBe('glossary');
+      if (bdt.source === 'glossary') {
+        expect(bdt.term).toBe('BDT');
+        expect(bdt.definition).toContain('Bangladeshi Taka');
+      }
+
+      const cases: Array<[string, string]> = [
+        ['ISAs', 'ISA'],
+        ['KPIs', 'KPI'],
+        ["ICAB's", 'ICAB'],
+        ['ICAB’s', 'ICAB'],
+        ['AGMs', 'AGM'],
+        ['AOPs', 'AOP'],
+        ['SROs', 'SRO'],
+        ['DVCs', 'DVC'],
+        ['R&D', 'R&D'],
+        ['P/E', 'P/E'],
+        ['A/R', 'A/R'],
+      ];
+
+      for (const [input, expectedTerm] of cases) {
+        const res = await lookupSelection(classifySelection(input)!);
+        expect(res.source).toBe('glossary');
+        if (res.source === 'glossary') {
+          expect(res.term).toBe(expectedTerm);
+        }
+      }
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not false-positive all-lowercase English words against uppercase glossary acronyms', async () => {
+      const words = ['smart', 'man', 'bin', 'tin', 'ram', 'raid', 'it', 'at'];
+      for (const word of words) {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+          jsonResponse([
+            {
+              word,
+              meanings: [
+                {
+                  partOfSpeech: 'noun',
+                  definitions: [{ definition: `Dictionary definition for ${word}.` }],
+                },
+              ],
+            },
+          ]),
+        );
+
+        const result = await lookupSelection(classifySelection(word)!);
+        expect(result.source).toBe('dictionary');
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        fetchSpy.mockRestore();
+      }
+    });
+
+    it('allows uppercase English emphasis words to reach dictionary lookup instead of acronym guard', async () => {
+      const emphasisWords = [
+        'EXCEPT',
+        'VOID',
+        'THREE',
+        'FOUR',
+        'TRUE',
+        'FALSE',
+        'ONLY',
+        'NOT',
+        'ALL',
+        'NONE',
+        'MOST',
+        'LEAST',
+        'FIRST',
+        'LAST',
+        'BOTH',
+        'EACH',
+        'MUST',
+        'NEVER',
+        'ALWAYS',
+      ];
+
+      for (const word of emphasisWords) {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+          jsonResponse([
+            {
+              word: word.toLowerCase(),
+              meanings: [
+                {
+                  partOfSpeech: 'adverb',
+                  definitions: [{ definition: `Definition for ${word.toLowerCase()}.` }],
+                },
+              ],
+            },
+          ]),
+        );
+
+        const result = await lookupSelection(classifySelection(word)!);
+        expect(result.source).toBe('dictionary');
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        expect(String(fetchSpy.mock.calls[0][0])).toContain(
+          `/entries/en/${word.toLowerCase()}`,
+        );
+        fetchSpy.mockRestore();
+      }
+    });
+
+    it('tries proper/original-cased Wikipedia title first and falls back to lowercase on 404', async () => {
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          jsonResponse({
+            type: 'standard',
+            title: 'Bangladesh Bank',
+            description: 'Central bank of Bangladesh',
+            extract: 'Bangladesh Bank is the central bank of Bangladesh.',
+          }),
+        );
+
+      const proper = await lookupSelection(classifySelection('Bangladesh Bank')!);
+      expect(proper.source).toBe('wikipedia');
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy.mock.calls[0][0]).toBe(
+        'https://en.wikipedia.org/api/rest_v1/page/summary/Bangladesh_Bank',
+      );
+
+      // Title-cased common phrase falls back to lowercased slug when original-cased returns 404
+      fetchSpy.mockClear();
+      fetchSpy
+        .mockResolvedValueOnce(new Response(null, { status: 404 }))
+        .mockResolvedValueOnce(
+          jsonResponse({
+            type: 'standard',
+            title: 'Net present value',
+            description: 'Financial metric',
+            extract: 'Net present value is the discounted sum of cash flows.',
+          }),
+        );
+
+      const titleCased = await lookupSelection(classifySelection('Net Present Value')!);
+      expect(titleCased.source).toBe('wikipedia');
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      expect(fetchSpy.mock.calls[0][0]).toBe(
+        'https://en.wikipedia.org/api/rest_v1/page/summary/Net_Present_Value',
+      );
+      expect(fetchSpy.mock.calls[1][0]).toBe(
+        'https://en.wikipedia.org/api/rest_v1/page/summary/net_present_value',
+      );
+    });
+  });
+
+  describe('normalizeAudioUrl', () => {
+    it('allows only HTTPS URLs on trusted dictionary/media hosts', () => {
+      expect(
+        normalizeAudioUrl('//api.dictionaryapi.dev/media/pronunciations/en/audit.mp3'),
+      ).toBe('https://api.dictionaryapi.dev/media/pronunciations/en/audit.mp3');
+      expect(
+        normalizeAudioUrl('http://media.dictionaryapi.dev/audio/tax.mp3'),
+      ).toBe('https://media.dictionaryapi.dev/audio/tax.mp3');
+      expect(
+        normalizeAudioUrl('https://ssl.gstatic.com/dictionary/static/sounds/2020/test.mp3'),
+      ).toBe('https://ssl.gstatic.com/dictionary/static/sounds/2020/test.mp3');
+      expect(
+        normalizeAudioUrl('https://upload.wikimedia.org/wikipedia/commons/a/a1/en-us-tax.ogg'),
+      ).toBe('https://upload.wikimedia.org/wikipedia/commons/a/a1/en-us-tax.ogg');
+
+      // Untrusted or malformed audio URLs are rejected
+      expect(normalizeAudioUrl('https://evil.example/payload.mp3')).toBeUndefined();
+      expect(normalizeAudioUrl('https://api.dictionaryapi.dev.evil.example/a.mp3')).toBeUndefined();
+      expect(normalizeAudioUrl('javascript:alert(1)')).toBeUndefined();
+      expect(normalizeAudioUrl('data:audio/mp3;base64,AAAA')).toBeUndefined();
+      expect(
+        normalizeAudioUrl('https://user:pass@api.dictionaryapi.dev/a.mp3'),
+      ).toBeUndefined();
     });
   });
 });

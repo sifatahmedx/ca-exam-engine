@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FinancialTable as FinancialTableModel } from '../domain/types';
-import { FinancialTable } from './FinancialTable';
+import { FINANCIAL_INDENT_CLASS, FinancialTable } from './FinancialTable';
 
 describe('FinancialTable', () => {
   afterEach(() => {
@@ -94,5 +94,17 @@ describe('FinancialTable', () => {
     expect(container.querySelector('strong')?.textContent).toBe('Bold');
     expect(container.textContent).toContain('<script>alert(1)</script>');
     expect(container.textContent).toContain('<img src=x onerror=alert(1)>100');
+  });
+
+  it('exports unified indentation classes consistent with ScenarioWorkspace', () => {
+    expect(FINANCIAL_INDENT_CLASS).toEqual({
+      0: 'pl-3.5',
+      1: 'pl-7',
+      2: 'pl-11',
+    });
+
+    const { container } = render(<FinancialTable table={sampleTable} />);
+    const totalCell = container.querySelector('tr[data-row-kind="total"] td');
+    expect(totalCell?.className).toContain('pl-3.5');
   });
 });

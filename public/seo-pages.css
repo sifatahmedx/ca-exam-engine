@@ -152,6 +152,17 @@ button,
   border-bottom: 2px solid #00416b;
   color: #ffffff;
   isolation: isolate;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     repeating-linear-gradient(
       135deg,
@@ -163,15 +174,12 @@ button,
     radial-gradient(640px circle at 10% 0%, rgba(56, 178, 240, 0.24), transparent 65%),
     linear-gradient(
       115deg,
-      rgba(0, 74, 122, 0.8) 0%,
-      rgba(0, 98, 158, 0.76) 48%,
-      rgba(0, 121, 191, 0.76) 100%
+      rgb(0, 74, 122) 0%,
+      rgb(0, 98, 158) 48%,
+      rgb(0, 121, 191) 100%
     );
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .header-inner {
@@ -742,6 +750,13 @@ button,
   font-weight: 600;
   line-height: 1.4;
   color: var(--text);
+}
+
+#faq,
+.section-card[id],
+.section-card h2[id],
+.section-card h3[id] {
+  scroll-margin-top: 120px;
 }
 
 p {
@@ -1420,6 +1435,21 @@ td:nth-child(3) {
     width: 100%;
   }
 
+  .weight-table td[data-label] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .weight-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #212529;
+  }
+
   .weight-table td.area-cell {
     min-width: 0;
     font-size: 0.98rem;
@@ -1444,6 +1474,13 @@ td:nth-child(3) {
 }
 
 @media (max-width: 639px) {
+  #faq,
+  .section-card[id],
+  .section-card h2[id],
+  .section-card h3[id] {
+    scroll-margin-top: 164px;
+  }
+
   .top-ribbon {
     display: none;
   }
@@ -1544,6 +1581,19 @@ td:nth-child(3) {
 @media (max-width: 559px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .subject-pill {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+    justify-content: center;
+  }
+
+  .subject-pill .pill-arrow {
+    flex-shrink: 0;
   }
 }
 

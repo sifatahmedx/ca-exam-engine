@@ -93,4 +93,62 @@ describe('StartExamModal', () => {
       { examSlug: 'icab-accounting-sample', studentName: 'Sifat Ahmed' },
     );
   });
+
+  it('accepts secret-stripped AttemptExam and uses mobile-safe 16px input text classes', async () => {
+    const user = userEvent.setup();
+    const onStartExam = vi.fn();
+    const strippedAttemptExam = {
+      examTitle: 'Cloud Accounting Level 1',
+      subject: 'Accounting',
+      durationMinutes: 90,
+      passPercentage: 50,
+      questions: [
+        {
+          id: 1,
+          kind: 'single-choice' as const,
+          subject: 'Accounting',
+          marks: 2,
+          question: 'Which standard covers inventories?',
+          options: ['IAS 2', 'IAS 7', 'IAS 16', 'IFRS 15'],
+        },
+      ],
+    };
+
+    render(
+      <StartExamModal
+        stagedExam={{
+          exam: strippedAttemptExam,
+          examId: 'cloud-acc-1',
+          examKind: 'custom',
+          courseSlug: 'icab-accounting-sample',
+          isOfficialExam: true,
+          overrides: { durationMinutes: 90, passPercentage: 50 },
+        }}
+        onClose={vi.fn()}
+        onStartExam={onStartExam}
+      />,
+    );
+
+    const nameInput = screen.getByLabelText(/Your Name/i);
+    const durationInput = screen.getByLabelText('Duration (minutes)');
+    expect(nameInput).toHaveClass('text-base', 'sm:text-sm');
+    expect(durationInput).toHaveClass('text-base', 'sm:text-sm');
+
+    await user.type(nameInput, 'Nadia Islam');
+    await user.click(screen.getByRole('button', { name: 'Start Exam' }));
+
+    expect(onStartExam).toHaveBeenCalledWith(
+      strippedAttemptExam,
+      { durationMinutes: 90, passPercentage: 50 },
+      undefined,
+      {
+        examSlug: undefined,
+        examId: 'cloud-acc-1',
+        examKind: 'custom',
+        courseSlug: 'icab-accounting-sample',
+        isOfficialExam: true,
+        studentName: 'Nadia Islam',
+      },
+    );
+  });
 });

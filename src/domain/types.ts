@@ -274,10 +274,11 @@ export type AutoSubmittedReason = 'deadline-expired' | 'expired-on-reload';
 export interface ActiveAttempt {
   attemptId: string;
   serverAttemptToken?: string;
-  exam: Exam;
+  exam: AttemptExam;
   examSlug?: string;
   examId?: string;
   examKind?: 'official' | 'custom';
+  examSource?: 'bundled' | 'cloud' | 'local';
   courseSlug?: string | null;
   isOfficialExam?: boolean;
   studentName?: string;
@@ -289,6 +290,7 @@ export interface ActiveAttempt {
   flaggedIds: number[];
   currentQuestionIndex?: number;
   isRetryAttempt?: boolean;
+  retryFromHistoryId?: string;
 }
 
 export type ScoreStatus = 'correct' | 'partial' | 'wrong' | 'unanswered';
@@ -450,11 +452,27 @@ export interface LeaderboardSubmitOutcome {
   isOfficial?: boolean;
   examRank?: number;
   examTotalRanked?: number;
+  earnedMarks?: number;
+  totalMarks?: number;
+  percentage?: number;
+  reviewExam?: Exam;
+}
+
+export interface CustomExamSummary {
+  examTitle: string;
+  subject: string;
+  subjects: Record<string, number>;
+  questionCount: number;
+  totalMarks: number;
+  durationMinutes: number;
+  passPercentage?: number;
+  keyStatus?: ExamKeyStatus;
 }
 
 export interface SavedCustomExam {
   id: string;
-  exam: Exam;
+  exam?: Exam;
+  summary?: CustomExamSummary;
   addedAt: number;
   addedBy?: string;
   source?: 'cloud' | 'local';
@@ -469,6 +487,10 @@ export interface ValidationIssue {
 
 export type ParseExamResult =
   | { ok: true; exam: Exam }
+  | { ok: false; issues: ValidationIssue[] };
+
+export type ParseAttemptExamResult =
+  | { ok: true; exam: AttemptExam }
   | { ok: false; issues: ValidationIssue[] };
 
 export type InlineToken =

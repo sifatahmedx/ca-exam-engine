@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   AlertTriangle,
   BookOpenText,
@@ -6,6 +6,7 @@ import {
   CircleDot,
   ClipboardList,
 } from 'lucide-react';
+import { resolveQuestionExhibits } from '../domain/exhibits';
 import { parseStrictNumeric } from '../domain/numeric';
 import type {
   AnswerValue,
@@ -14,7 +15,7 @@ import type {
   Exhibit,
   ProFormaRowAnswer,
 } from '../domain/types';
-import { FinancialTable } from './FinancialTable';
+import { FINANCIAL_INDENT_CLASS, FinancialTable } from './FinancialTable';
 import { MoodleQuestionMeta } from './MoodleQuestionMeta';
 import { getQuestionStatus } from './QuestionCard';
 import { RichText } from './RichText';
@@ -32,42 +33,8 @@ export interface ScenarioWorkspaceProps {
   onToggleFlag: (questionId: number) => void;
 }
 
-const INDENT_CLASS: Record<0 | 1 | 2, string> = {
-  0: 'pl-3',
-  1: 'pl-7',
-  2: 'pl-11',
-};
-
-export function resolveScenarioExhibits(
-  question: AttemptScenarioQuestion,
-  examExhibits?: Exhibit[],
-): Exhibit[] {
-  const result: Exhibit[] = [];
-  const seenIds = new Set<string>();
-  const examExhibitMap = new Map((examExhibits ?? []).map((ex) => [ex.id, ex]));
-
-  const refIds: string[] = [];
-  if (question.exhibitId) refIds.push(question.exhibitId);
-  for (const id of question.exhibitIds ?? []) {
-    refIds.push(id);
-  }
-
-  for (const id of refIds) {
-    if (seenIds.has(id)) continue;
-    const found = examExhibitMap.get(id);
-    if (found) {
-      seenIds.add(id);
-      result.push(found);
-    }
-  }
-
-  for (const exhibit of question.exhibits ?? []) {
-    if (seenIds.has(exhibit.id)) continue;
-    seenIds.add(exhibit.id);
-    result.push(exhibit);
-  }
-
-  return result;
+function getOwn<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined;
 }
 
 function getProFormaNumericBorderClass(kind: 'numeric' | 'subtotal' | 'total'): string {
@@ -75,7 +42,7 @@ function getProFormaNumericBorderClass(kind: 'numeric' | 'subtotal' | 'total'): 
     case 'subtotal':
       return 'border-t border-b border-[#adb5bd] bg-[#f8f9fa] font-semibold text-[#212529]';
     case 'total':
-      return 'border-t border-[#6c757d] border-b-4 border-double border-[#212529] bg-[#f8f9fa] font-bold text-[#212529]';
+      return 'border-t border-t-[#6c757d] border-b-4 border-double border-b-[#212529] bg-[#f8f9fa] font-bold text-[#212529]';
     case 'numeric':
     default:
       return 'border-b border-[#dee2e6] text-[#212529]';
@@ -103,16 +70,16 @@ function ProFormaNumericField({
   const isInvalid = parsed.state === 'invalid';
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-stretch gap-1 min-[480px]:items-end">
       <div
-        className={`flex items-center overflow-hidden rounded-[3px] border bg-white focus-within:ring-2 ${
+        className={`flex w-full max-w-full items-center overflow-hidden rounded-[3px] border bg-white focus-within:ring-2 min-[480px]:w-auto ${
           isInvalid
             ? 'border-amber-500 focus-within:border-amber-600 focus-within:ring-amber-100'
             : 'border-[#8f959e] focus-within:border-[#0f6cbf] focus-within:ring-[#0f6cbf]/20'
         }`}
       >
         {unitPrefix && (
-          <span className="border-r border-[#dee2e6] bg-[#f8f9fa] px-2 py-1 text-[11px] font-medium text-[#495057]">
+          <span className="shrink-0 border-r border-[#dee2e6] bg-[#f8f9fa] px-2 py-1 text-[11px] font-medium text-[#495057]">
             {unitPrefix}
           </span>
         )}
@@ -124,12 +91,12 @@ function ProFormaNumericField({
           value={raw}
           onChange={(e) => onChangeRaw(e.target.value)}
           placeholder="0"
-          className={`w-24 px-2 py-1 text-right font-mono text-sm tabular-nums placeholder:text-[#adb5bd] focus:outline-none sm:w-32 ${
+          className={`w-full min-w-0 flex-1 px-2 py-1.5 text-right font-mono text-base tabular-nums placeholder:text-[#adb5bd] focus:outline-none min-[480px]:w-28 min-[480px]:flex-initial sm:w-32 sm:py-1 sm:text-sm ${
             emphasize ? 'font-bold text-[#212529]' : 'text-[#212529]'
           }`}
         />
         {unitSuffix && (
-          <span className="border-l border-[#dee2e6] bg-[#f8f9fa] px-2 py-1 text-[11px] font-medium text-[#495057]">
+          <span className="shrink-0 border-l border-[#dee2e6] bg-[#f8f9fa] px-2 py-1 text-[11px] font-medium text-[#495057]">
             {unitSuffix}
           </span>
         )}
@@ -137,7 +104,7 @@ function ProFormaNumericField({
       {isInvalid && (
         <p
           role="alert"
-          className="inline-flex max-w-64 items-center gap-1 rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 text-left text-[11px] font-medium text-amber-900"
+          className="inline-flex max-w-full items-center gap-1 rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 text-left text-[11px] font-medium text-amber-900 min-[480px]:max-w-64"
         >
           <AlertTriangle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
           <span>{parsed.hint}</span>
@@ -151,7 +118,7 @@ function ProFormaNumericField({
  * Split-pane workspace for CA Certificate Level scenario questions (exhibits on left,
  * interactive Pro-forma Statement on right) styled inside the Moodle ice-blue question box.
  */
-export function ScenarioWorkspace({
+export const ScenarioWorkspace = memo(function ScenarioWorkspace({
   question,
   displayIndex,
   examExhibits,
@@ -162,8 +129,13 @@ export function ScenarioWorkspace({
   onToggleFlag,
 }: ScenarioWorkspaceProps) {
   const [mobileTab, setMobileTab] = useState<'exhibits' | 'proforma'>('exhibits');
+  const exhibitsTabRef = useRef<HTMLButtonElement | null>(null);
+  const proformaTabRef = useRef<HTMLButtonElement | null>(null);
 
-  const exhibits = resolveScenarioExhibits(question, examExhibits);
+  const exhibits = useMemo(
+    () => resolveQuestionExhibits(question, examExhibits),
+    [question, examExhibits],
+  );
   const rowsMap: Record<string, ProFormaRowAnswer> =
     answer?.kind === 'scenario' ? answer.rows : {};
 
@@ -172,11 +144,16 @@ export function ScenarioWorkspace({
   const partial = status === 'partial';
   const hasAnyAnswer = status !== 'unanswered';
 
-  const interactiveRows = question.proForma.rows.filter(
-    (row) => row.kind !== 'section-header' && row.kind !== 'note',
+  const interactiveRows = useMemo(
+    () =>
+      question.proForma.rows.filter(
+        (row) => row.kind !== 'section-header' && row.kind !== 'note',
+      ),
+    [question.proForma.rows],
   );
+
   const filledInteractiveCount = interactiveRows.filter((row) => {
-    const rowAns = rowsMap[row.id];
+    const rowAns = getOwn(rowsMap, row.id);
     if (!rowAns) return false;
     if (rowAns.kind === 'dropdown') {
       return typeof rowAns.selectedIndex === 'number';
@@ -190,6 +167,23 @@ export function ScenarioWorkspace({
     return parseStrictNumeric(rowAns.raw).state !== 'empty';
   }).length;
 
+  function handleMobileTabKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nextTab = mobileTab === 'exhibits' ? 'proforma' : 'exhibits';
+      setMobileTab(nextTab);
+      (nextTab === 'exhibits' ? exhibitsTabRef : proformaTabRef).current?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setMobileTab('exhibits');
+      exhibitsTabRef.current?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setMobileTab('proforma');
+      proformaTabRef.current?.focus();
+    }
+  }
+
   function updateRowAnswer(rowId: string, nextRowAnswer: ProFormaRowAnswer) {
     onAnswerChange(question.id, {
       kind: 'scenario',
@@ -201,14 +195,18 @@ export function ScenarioWorkspace({
   }
 
   function renderProFormaRow(row: AttemptProFormaRow) {
-    const indentClass = INDENT_CLASS[row.indent ?? 0];
+    const indentClass = FINANCIAL_INDENT_CLASS[row.indent ?? 0] ?? FINANCIAL_INDENT_CLASS[0];
 
     if (row.kind === 'section-header') {
       return (
-        <tr key={row.id} data-row-kind="section-header" className="bg-[#f1f3f5]">
+        <tr
+          key={row.id}
+          data-row-kind="section-header"
+          className="block bg-[#f1f3f5] min-[480px]:table-row"
+        >
           <td
             colSpan={2}
-            className={`py-2 pr-3 text-xs font-bold uppercase tracking-wide text-[#212529] ${indentClass}`}
+            className={`block py-2 pr-3 text-xs font-bold uppercase tracking-wide text-[#212529] min-[480px]:table-cell ${indentClass}`}
           >
             <RichText text={row.label} />
           </td>
@@ -218,18 +216,26 @@ export function ScenarioWorkspace({
 
     if (row.kind === 'note') {
       return (
-        <tr key={row.id} data-row-kind="note" className="border-b border-[#dee2e6] bg-[#f8f9fa]">
-          <td className={`py-2 pr-3 text-xs italic text-[#495057] sm:text-sm ${indentClass}`}>
+        <tr
+          key={row.id}
+          data-row-kind="note"
+          className="flex flex-col gap-1 border-b border-[#dee2e6] bg-[#f8f9fa] py-2 min-[480px]:table-row min-[480px]:py-0"
+        >
+          <td
+            className={`block pr-3 text-xs italic text-[#495057] min-[480px]:table-cell min-[480px]:py-2 sm:text-sm ${indentClass}`}
+          >
             <RichText text={row.label} />
           </td>
-          <td className="px-3 py-2 text-right text-xs text-[#495057] tabular-nums sm:text-sm">
+          <td
+            className={`block pr-3 text-left text-xs text-[#495057] tabular-nums empty:hidden min-[480px]:table-cell min-[480px]:px-3 min-[480px]:py-2 min-[480px]:text-right sm:text-sm ${indentClass}`}
+          >
             {row.value ? <RichText text={row.value} /> : null}
           </td>
         </tr>
       );
     }
 
-    const rowAnswer = rowsMap[row.id];
+    const rowAnswer = getOwn(rowsMap, row.id);
 
     if (row.kind === 'dropdown') {
       const selected =
@@ -238,11 +244,19 @@ export function ScenarioWorkspace({
           : '';
 
       return (
-        <tr key={row.id} data-row-kind="dropdown" className="border-b border-[#dee2e6]">
-          <td className={`py-2 pr-3 align-middle text-sm text-[#212529] ${indentClass}`}>
+        <tr
+          key={row.id}
+          data-row-kind="dropdown"
+          className="flex flex-col gap-1.5 border-b border-[#dee2e6] py-2.5 min-[480px]:table-row min-[480px]:py-0"
+        >
+          <td
+            className={`block pr-3 text-sm text-[#212529] min-[480px]:table-cell min-[480px]:py-2 min-[480px]:align-middle ${indentClass}`}
+          >
             <RichText text={row.label} />
           </td>
-          <td className="px-3 py-2 text-right align-middle">
+          <td
+            className={`block pr-3 min-[480px]:table-cell min-[480px]:px-3 min-[480px]:py-2 min-[480px]:text-right min-[480px]:align-middle ${indentClass} min-[480px]:pl-3`}
+          >
             <select
               aria-label={row.label}
               value={selected}
@@ -253,7 +267,7 @@ export function ScenarioWorkspace({
                   selectedIndex: val === '' ? null : Number(val),
                 });
               }}
-              className="w-full max-w-48 rounded-[3px] border border-[#8f959e] bg-white px-2 py-1 text-sm text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
+              className="w-full max-w-full rounded-[3px] border border-[#8f959e] bg-white px-2 py-1.5 text-base text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20 min-[480px]:max-w-48 sm:py-1 sm:text-sm"
             >
               <option value="">Choose...</option>
               {row.options.map((opt, optIdx) => (
@@ -276,9 +290,11 @@ export function ScenarioWorkspace({
         <tr
           key={row.id}
           data-row-kind="dropdown-numeric"
-          className="border-b border-[#dee2e6]"
+          className="flex flex-col gap-2 border-b border-[#dee2e6] py-2.5 min-[480px]:table-row min-[480px]:py-0"
         >
-          <td className={`py-2 pr-3 align-top text-sm text-[#212529] ${indentClass}`}>
+          <td
+            className={`block pr-3 text-sm text-[#212529] min-[480px]:table-cell min-[480px]:py-2 min-[480px]:align-top ${indentClass}`}
+          >
             <div className="space-y-1.5">
               <div>
                 <RichText text={row.label} />
@@ -294,7 +310,7 @@ export function ScenarioWorkspace({
                     raw: currentRaw,
                   });
                 }}
-                className="w-full max-w-52 rounded-[3px] border border-[#8f959e] bg-white px-2 py-1 text-sm text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
+                className="w-full max-w-full rounded-[3px] border border-[#8f959e] bg-white px-2 py-1.5 text-base text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20 min-[480px]:max-w-52 sm:py-1 sm:text-sm"
               >
                 <option value="">Choose...</option>
                 {row.options.map((opt, optIdx) => (
@@ -305,7 +321,9 @@ export function ScenarioWorkspace({
               </select>
             </div>
           </td>
-          <td className="px-3 py-2 text-right align-top">
+          <td
+            className={`block pr-3 min-[480px]:table-cell min-[480px]:px-3 min-[480px]:py-2 min-[480px]:text-right min-[480px]:align-top ${indentClass} min-[480px]:pl-3`}
+          >
             <ProFormaNumericField
               ariaLabel={`${row.label} amount`}
               raw={currentRaw}
@@ -335,11 +353,19 @@ export function ScenarioWorkspace({
     const borderClass = getProFormaNumericBorderClass(row.kind);
 
     return (
-      <tr key={row.id} data-row-kind={row.kind}>
-        <td className={`py-2 pr-3 align-middle text-sm ${indentClass} ${borderClass}`}>
+      <tr
+        key={row.id}
+        data-row-kind={row.kind}
+        className={`flex flex-col gap-1.5 py-2.5 min-[480px]:table-row min-[480px]:py-0 ${borderClass}`}
+      >
+        <td
+          className={`block pr-3 text-sm min-[480px]:table-cell min-[480px]:py-2 min-[480px]:align-middle ${indentClass}`}
+        >
           <RichText text={row.label} />
         </td>
-        <td className={`px-3 py-2 text-right align-middle ${borderClass}`}>
+        <td
+          className={`block pr-3 min-[480px]:table-cell min-[480px]:px-3 min-[480px]:py-2 min-[480px]:text-right min-[480px]:align-middle ${indentClass} min-[480px]:pl-3`}
+        >
           <ProFormaNumericField
             ariaLabel={row.label}
             raw={raw}
@@ -359,7 +385,7 @@ export function ScenarioWorkspace({
     <article
       id={`question-${question.id}`}
       aria-label={`Question ${displayIndex}`}
-      className="scroll-mt-24 space-y-2.5"
+      className="scroll-mt-36 sm:scroll-mt-24 space-y-2.5"
     >
       {/* Compact Horizontal Question Metadata Bar */}
       <MoodleQuestionMeta
@@ -374,7 +400,7 @@ export function ScenarioWorkspace({
       />
 
       {/* Moodle Ice-Blue Question Body */}
-      <div className="exam-reading-font rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-2.5 text-[#212529] sm:p-4">
+      <div className="exam-reading-font rounded-[3px] border border-[#cfe3e8] bg-[#e7f3f5] p-2 text-[#212529] sm:p-4">
         {/* Scenario Prompt */}
         <div className="max-w-[76ch] text-[14.5px] font-medium leading-[1.6] text-[#212529]">
           <RichText text={question.question} />
@@ -388,14 +414,17 @@ export function ScenarioWorkspace({
         <div
           role="tablist"
           aria-label="Scenario workspace views"
+          onKeyDown={handleMobileTabKeyDown}
           className="mt-3.5 grid grid-cols-2 rounded-[3px] border border-[#ced4da] bg-white p-1 lg:hidden"
         >
           <button
+            ref={exhibitsTabRef}
             type="button"
             role="tab"
+            tabIndex={mobileTab === 'exhibits' ? 0 : -1}
             aria-selected={mobileTab === 'exhibits'}
             onClick={() => setMobileTab('exhibits')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf] ${
               mobileTab === 'exhibits'
                 ? 'bg-[#0f6cbf] text-white'
                 : 'text-[#495057] hover:bg-[#f8f9fa] hover:text-[#212529]'
@@ -405,11 +434,13 @@ export function ScenarioWorkspace({
             Exhibits ({exhibits.length})
           </button>
           <button
+            ref={proformaTabRef}
             type="button"
             role="tab"
+            tabIndex={mobileTab === 'proforma' ? 0 : -1}
             aria-selected={mobileTab === 'proforma'}
             onClick={() => setMobileTab('proforma')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf] ${
               mobileTab === 'proforma'
                 ? 'bg-[#0f6cbf] text-white'
                 : 'text-[#495057] hover:bg-[#f8f9fa] hover:text-[#212529]'
@@ -425,7 +456,7 @@ export function ScenarioWorkspace({
           {/* Left Pane: Exhibits */}
           <section
             aria-label="Scenario exhibits"
-            className={`space-y-3 rounded-[3px] border border-[#ced4da] bg-white p-2.5 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto ${
+            className={`space-y-3 rounded-[3px] border border-[#ced4da] bg-white p-2 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto ${
               mobileTab === 'exhibits' ? 'block' : 'hidden lg:block'
             }`}
           >
@@ -484,7 +515,7 @@ export function ScenarioWorkspace({
           {/* Right Pane: Interactive Pro-forma Statement */}
           <section
             aria-label="Pro-forma statement"
-            className={`space-y-3 rounded-[3px] border border-[#ced4da] bg-white p-2.5 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto ${
+            className={`space-y-3 rounded-[3px] border border-[#ced4da] bg-white p-2 sm:p-4 lg:col-span-6 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto ${
               mobileTab === 'proforma' ? 'block' : 'hidden lg:block'
             }`}
           >
@@ -507,10 +538,25 @@ export function ScenarioWorkspace({
             </div>
 
             <div className="overflow-x-auto">
+              {/* Compact column label header for stacked <480px mobile layout */}
+              <div
+                aria-hidden="true"
+                className="flex items-center justify-between border-b border-[#adb5bd] bg-[#f8f9fa] px-3.5 py-1.5 text-xs font-semibold text-[#212529] min-[480px]:hidden"
+              >
+                <span>Line Item</span>
+                <span>
+                  {question.proForma.valueColumnHeader ? (
+                    <RichText text={question.proForma.valueColumnHeader} />
+                  ) : (
+                    'Tk.'
+                  )}
+                </span>
+              </div>
+
               <table className="w-full border-collapse text-left">
-                <thead>
+                <thead className="hidden min-[480px]:table-header-group">
                   <tr className="border-b border-[#adb5bd] bg-[#f8f9fa] text-xs font-semibold text-[#212529]">
-                    <th scope="col" className="py-2 pl-3 pr-3">
+                    <th scope="col" className="py-2 pl-3.5 pr-3">
                       Line Item
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
@@ -522,7 +568,9 @@ export function ScenarioWorkspace({
                     </th>
                   </tr>
                 </thead>
-                <tbody>{question.proForma.rows.map(renderProFormaRow)}</tbody>
+                <tbody className="block min-[480px]:table-row-group">
+                  {question.proForma.rows.map(renderProFormaRow)}
+                </tbody>
               </table>
             </div>
           </section>
@@ -562,4 +610,4 @@ export function ScenarioWorkspace({
       </div>
     </article>
   );
-}
+});

@@ -1,5 +1,6 @@
-import { Fragment } from 'react';
+import { Fragment, memo, useMemo } from 'react';
 import { AlertTriangle, FileText } from 'lucide-react';
+import { resolveQuestionExhibits } from '../domain/exhibits';
 import { parseStrictNumeric } from '../domain/numeric';
 import { getOptionLabel } from '../domain/optionLabels';
 import type {
@@ -26,7 +27,10 @@ export interface QuestionCardProps {
   onClearAnswer: (questionId: number) => void;
   onToggleFlag: (questionId: number) => void;
   examExhibits?: Exhibit[];
-  resolvedExhibits?: Exhibit[];
+}
+
+function getOwn<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined;
 }
 
 function getSubPartCompletion(
@@ -42,7 +46,7 @@ function getSubPartCompletion(
   if (part.kind === 'select-blank') {
     const blanksMap = partAnswer?.kind === 'select-blank' ? partAnswer.blanks : undefined;
     const filledCount = part.blanks.filter(
-      (b) => typeof blanksMap?.[b.id] === 'number',
+      (b) => typeof getOwn(blanksMap, b.id) === 'number',
     ).length;
     return {
       complete: part.blanks.length > 0 && filledCount === part.blanks.length,
@@ -76,7 +80,7 @@ function getQuestionCompletion(
     case 'select-blank': {
       const blanksMap = answer?.kind === 'select-blank' ? answer.blanks : undefined;
       const filledCount = question.blanks.filter(
-        (b) => typeof blanksMap?.[b.id] === 'number',
+        (b) => typeof getOwn(blanksMap, b.id) === 'number',
       ).length;
       const complete = question.blanks.length > 0 && filledCount === question.blanks.length;
       const partial = filledCount > 0 && filledCount < question.blanks.length;
@@ -90,7 +94,7 @@ function getQuestionCompletion(
     case 'multi-part': {
       const partsMap = answer?.kind === 'multi-part' ? answer.parts : undefined;
       const statuses = question.parts.map((part) =>
-        getSubPartCompletion(part, partsMap?.[part.id]),
+        getSubPartCompletion(part, getOwn(partsMap, part.id)),
       );
       const complete = statuses.length > 0 && statuses.every((s) => s.complete);
       const anyInput = statuses.some((s) => s.anyInput);
@@ -109,7 +113,7 @@ function getQuestionCompletion(
       let anyInput = false;
 
       for (const row of interactiveRows) {
-        const rowAns = rowsMap?.[row.id];
+        const rowAns = getOwn(rowsMap, row.id);
         if (row.kind === 'dropdown') {
           const hasSelection =
             rowAns?.kind === 'dropdown' && typeof rowAns.selectedIndex === 'number';
@@ -175,28 +179,6 @@ export function getQuestionStatus(
   return 'unanswered';
 }
 
-function resolveQuestionExhibits(
-  question: NonScenarioAttemptQuestion,
-  examExhibits?: Exhibit[],
-  explicitExhibits?: Exhibit[],
-): Exhibit[] {
-  if (explicitExhibits && explicitExhibits.length > 0) {
-    return explicitExhibits;
-  }
-  if (!examExhibits || examExhibits.length === 0) {
-    return [];
-  }
-
-  const targetIds = new Set<string>();
-  if (question.exhibitId) targetIds.add(question.exhibitId);
-  for (const id of question.exhibitIds ?? []) {
-    targetIds.add(id);
-  }
-  if (targetIds.size === 0) return [];
-
-  return examExhibits.filter((ex) => targetIds.has(ex.id));
-}
-
 interface InlineSelectBlankProps {
   template: string;
   blanks: AttemptSelectBlankDef[];
@@ -227,7 +209,7 @@ function InlineSelectBlank({
         if (!entry) {
           return <Fragment key={idx}>{segment}</Fragment>;
         }
-        const selected = values[blankId];
+        const selected = getOwn(values, blankId);
         const selectValue = typeof selected === 'number' ? String(selected) : '';
 
         return (
@@ -239,7 +221,7 @@ function InlineSelectBlank({
               const rawVal = e.target.value;
               onChangeBlank(blankId, rawVal === '' ? null : Number(rawVal));
             }}
-            className="mx-1.5 inline-block rounded-[3px] border border-[#adb5bd] bg-white px-2.5 py-1 text-sm text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
+            className="mx-1.5 inline-block max-w-full rounded-[3px] border border-[#adb5bd] bg-white px-2.5 py-1 text-base text-[#212529] focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20 sm:text-sm"
           >
             <option value="">Choose...</option>
             {entry.blank.options.map((opt, optIdx) => (
@@ -278,14 +260,14 @@ function StrictNumericInput({
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
         <div
-          className={`flex items-center overflow-hidden rounded-[3px] border bg-white focus-within:ring-2 ${
+          className={`flex max-w-full items-center overflow-hidden rounded-[3px] border bg-white focus-within:ring-2 ${
             isInvalid
               ? 'border-amber-500 focus-within:border-amber-600 focus-within:ring-amber-100'
               : 'border-[#8f959e] focus-within:border-[#0f6cbf] focus-within:ring-[#0f6cbf]/20'
           }`}
         >
           {unitPrefix && (
-            <span className="border-r border-[#dee2e6] bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-medium text-[#495057]">
+            <span className="shrink-0 border-r border-[#dee2e6] bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-medium text-[#495057]">
               {unitPrefix}
             </span>
           )}
@@ -298,10 +280,10 @@ function StrictNumericInput({
             value={raw}
             onChange={(e) => onChangeRaw(e.target.value)}
             placeholder="e.g. 125000 or -5000"
-            className="w-48 px-2.5 py-1.5 font-mono text-sm text-[#212529] tabular-nums placeholder:font-sans placeholder:text-[#868e96] focus:outline-none sm:w-56"
+            className="w-full max-w-[12rem] min-w-0 px-2.5 py-1.5 font-mono text-base text-[#212529] tabular-nums placeholder:font-sans placeholder:text-[#868e96] focus:outline-none sm:w-56 sm:max-w-[14rem] sm:text-sm"
           />
           {unitSuffix && (
-            <span className="border-l border-[#dee2e6] bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-medium text-[#495057]">
+            <span className="shrink-0 border-l border-[#dee2e6] bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-medium text-[#495057]">
               {unitSuffix}
             </span>
           )}
@@ -325,7 +307,7 @@ function StrictNumericInput({
   );
 }
 
-export function QuestionCard({
+export const QuestionCard = memo(function QuestionCard({
   question,
   displayIndex,
   answer,
@@ -334,11 +316,13 @@ export function QuestionCard({
   onClearAnswer,
   onToggleFlag,
   examExhibits,
-  resolvedExhibits: explicitExhibits,
 }: QuestionCardProps) {
   const status = getQuestionStatus(question, answer);
   const anyAnswer = status !== 'unanswered';
-  const exhibits = resolveQuestionExhibits(question, examExhibits, explicitExhibits);
+  const exhibits = useMemo(
+    () => resolveQuestionExhibits(question, examExhibits),
+    [question, examExhibits],
+  );
   const exhibitRefIds = [
     ...(question.exhibitId ? [question.exhibitId] : []),
     ...(question.exhibitIds ?? []),
@@ -346,7 +330,7 @@ export function QuestionCard({
 
   function renderSubPart(part: AttemptSubPart, partIdx: number) {
     const partsMap = answer?.kind === 'multi-part' ? answer.parts : {};
-    const partAnswer = partsMap[part.id];
+    const partAnswer = getOwn(partsMap, part.id);
 
     const updatePart = (nextPartAnswer: SubPartAnswer) => {
       onAnswerChange(question.id, {
@@ -470,7 +454,7 @@ export function QuestionCard({
     <article
       id={`question-${question.id}`}
       aria-label={`Question ${displayIndex}`}
-      className="scroll-mt-24 flex flex-col gap-3 md:flex-row md:items-start"
+      className="scroll-mt-36 sm:scroll-mt-24 flex flex-col gap-3 md:flex-row md:items-start"
     >
       {/* Moodle Left Question Info Box */}
       <MoodleQuestionMeta
@@ -710,4 +694,4 @@ export function QuestionCard({
       </div>
     </article>
   );
-}
+});

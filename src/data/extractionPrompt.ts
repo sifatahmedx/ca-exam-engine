@@ -55,9 +55,9 @@ Canonical "subject" values: "Accounting", "Assurance", "Business, Technology & F
    - Syllabus 2025 Weighting: General principles, NBR/tribunal administration & ICAB ethics in taxation (10–15%) | Income tax of individuals under Income Tax Act 2023 (15–20%) | Income tax of business under ITA 2023 incl. s.163 minimum tax, TDS, depreciation allowances, losses, tax holiday/EPZ (20–25%) | Value Added Tax — VAT & SD Act 2012, ToT, SD, Mushak 4.3/6.3/6.6, VDS, ITC, Excises & Salt Act 1944 (30–35%) | Customs & Excise — Customs Act 2023 & Finance Ordinance 2025, GATT Art. VII valuation, ASYCUDA, PAP, offences/penalties (15–20%).
    - Exclude: All UK/US taxes (HMRC, PAYE/NIC, UK CGT, Inheritance Tax, ATED, UK Stamp Duty, ISAs/EIS/SEIS/VCT) and superseded ITO 1984 rules (except historical context).
 
-6. "Law" — 50 marks, 60 min (durationMinutes: 60) [Note: if converting a verbatim exam paper with printed marks/duration like 94/90 min, preserve printed marks & duration.]
-   - Structure: 50 Short Questions × 1 mark = 50 marks.
-   - Syllabus 2025 Weighting: The Companies Act 1994 (30% / 15 marks) | The Negotiable Instruments Act 1881 (20% / 10 marks) | The Partnership Act 1932 (20% / 10 marks) | The Contract Act 1872 & The Sale of Goods Act 1930 (30% / 15 marks).
+6. "Law" — 100 marks, 60 min (durationMinutes: 60) [Note: if converting a verbatim exam paper with printed marks/duration like 94 marks / 60 min, preserve printed marks & duration.]
+   - Structure: 50 Short Questions × 2 marks = 100 marks.
+   - Syllabus 2025 Weighting: The Companies Act 1994 (30% / 30 marks) | The Contract Act 1872 & The Sale of Goods Act 1930 (30% / 30 marks) | The Negotiable Instruments Act 1881 (20% / 20 marks) | The Partnership Act 1932 (20% / 20 marks).
    - Exclude: English Tort/Negligence, UK Employment/Insolvency/Bribery Act 2010/Data Protection/Companies Act 2006 UK-only rules, US UCC, and Professional-level BD Corporate Laws (Bank Company Act, Finance Company Act, Insurance Act, Bangladesh Labour Act, BSEC Rules, FRA 2015).
 
 7. "Information Technology" — 50 marks, 60 min (durationMinutes: 60)

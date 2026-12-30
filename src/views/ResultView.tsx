@@ -1,4 +1,13 @@
-import { Fragment, useId, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  Suspense,
+  lazy,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -22,10 +31,10 @@ import {
 import { AppFooter } from '../components/AppFooter';
 import { FinancialTable } from '../components/FinancialTable';
 import { RichText } from '../components/RichText';
-import { SelectionLookupPopover } from '../components/SelectionLookupPopover';
+import { resolveQuestionExhibits } from '../domain/exhibits';
 import { parseStrictNumeric } from '../domain/numeric';
 import { getOptionLabel } from '../domain/optionLabels';
-import { formatMMSS } from '../domain/timer';
+import { formatHMMSS, formatMMSS } from '../domain/timer';
 import type {
   BlankScoreDetail,
   Exhibit,
@@ -35,7 +44,6 @@ import type {
   MultiPartQuestion,
   NumericQuestion,
   ProFormaRowScoreDetail,
-  Question,
   QuestionScoreDetail,
   ScenarioQuestion,
   ScoreStatus,
@@ -52,6 +60,12 @@ import {
 } from '../utils/format';
 import { getSubjectBadgeClass } from '../utils/subjects';
 
+const LazySelectionLookupPopover = lazy(() =>
+  import('../components/SelectionLookupPopover').then((m) => ({
+    default: m.SelectionLookupPopover,
+  })),
+);
+
 export interface ResultViewProps {
   entry: HistoryEntry;
   historySaveWarning?: string | null;
@@ -60,6 +74,7 @@ export interface ResultViewProps {
   onPracticeWrongUnanswered: (entry: HistoryEntry) => void;
   onLoadNewExam: () => void;
   onViewLeaderboard?: () => void;
+  onOpenGuide?: () => void;
 }
 
 type ReviewFilter = 'all' | 'wrong' | 'partial' | 'unanswered' | 'flagged' | 'correct';
@@ -114,38 +129,25 @@ function formatNumericWithUnits(
   return base;
 }
 
-function resolveExhibitsForQuestion(
-  question: Question,
-  examExhibits?: Exhibit[],
-): Exhibit[] {
-  const result: Exhibit[] = [];
-  const seen = new Set<string>();
-  const map = new Map((examExhibits ?? []).map((ex) => [ex.id, ex]));
+function formatElapsedDuration(totalSeconds: number): string {
+  const safe = Math.max(0, Math.round(totalSeconds));
+  return safe >= 3600 ? formatHMMSS(safe) : formatMMSS(safe);
+}
 
-  const refIds: string[] = [];
-  if (question.exhibitId) refIds.push(question.exhibitId);
-  for (const id of question.exhibitIds ?? []) {
-    refIds.push(id);
-  }
-
-  for (const id of refIds) {
-    if (seen.has(id)) continue;
-    const found = map.get(id);
-    if (found) {
-      seen.add(id);
-      result.push(found);
+function supportsFineHoverPointer(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return true;
+    }
+    if (
+      window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(hover: none)').matches
+    ) {
+      return false;
     }
   }
-
-  if (question.kind === 'scenario' && question.exhibits) {
-    for (const ex of question.exhibits) {
-      if (seen.has(ex.id)) continue;
-      seen.add(ex.id);
-      result.push(ex);
-    }
-  }
-
-  return result;
+  return typeof navigator === 'undefined' || (navigator.maxTouchPoints ?? 0) === 0;
 }
 
 interface BreakdownTableProps {
@@ -169,12 +171,15 @@ function BreakdownTable({ title, groupColumnLabel, rows }: BreakdownTableProps) 
         tabIndex={0}
         role="region"
         aria-labelledby={headingId}
-        className="subject-table-wrapper overflow-x-auto focus-visible:outline-2 focus-visible:outline-[#0f6cbf]"
+        className="subject-table-wrapper overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-[#0f6cbf]"
       >
         <table className="w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-              <th scope="col" className="px-5 py-3">
+              <th
+                scope="col"
+                className="sticky left-0 z-10 bg-slate-50 px-4 py-3 shadow-[1px_0_0_0_#e2e8f0] sm:px-5"
+              >
                 {groupColumnLabel}
               </th>
               <th scope="col" className="px-3 py-3 text-right">
@@ -202,8 +207,11 @@ function BreakdownTable({ title, groupColumnLabel, rows }: BreakdownTableProps) 
           </thead>
           <tbody className="divide-y divide-slate-200 tabular-nums">
             {rows.map((row) => (
-              <tr key={row.name} className="hover:bg-slate-50/70">
-                <th scope="row" className="px-5 py-3 font-semibold text-slate-900">
+              <tr key={row.name} className="group hover:bg-slate-50/70">
+                <th
+                  scope="row"
+                  className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold text-slate-900 shadow-[1px_0_0_0_#e2e8f0] group-hover:bg-slate-50 sm:px-5"
+                >
                   {row.name}
                 </th>
                 <td className="px-3 py-3 text-right font-semibold text-slate-900">
@@ -477,11 +485,19 @@ function ScenarioReviewBody({ question, detail, exhibits }: ScenarioReviewBodyPr
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={question.proForma.title}
+          className="subject-table-wrapper overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-[#0f6cbf]"
+        >
           <table className="w-full min-w-[720px] border-collapse text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700">
-                <th scope="col" className="py-2.5 pl-3.5 pr-3">
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 min-w-[150px] bg-slate-50 py-2.5 pl-3.5 pr-3 shadow-[1px_0_0_0_#cbd5e1]"
+                >
                   Row Label
                 </th>
                 <th scope="col" className="px-3 py-2.5">
@@ -518,7 +534,9 @@ function ScenarioReviewBody({ question, detail, exhibits }: ScenarioReviewBodyPr
                 if (row.kind === 'note') {
                   return (
                     <tr key={row.id} className="bg-slate-50/40 text-slate-600 italic">
-                      <td className={`py-2 pr-3 ${indentClass}`}>
+                      <td
+                        className={`sticky left-0 z-10 bg-slate-50 py-2 pr-3 shadow-[1px_0_0_0_#e2e8f0] ${indentClass}`}
+                      >
                         <RichText text={row.label} />
                       </td>
                       <td colSpan={4} className="px-3 py-2">
@@ -681,13 +699,15 @@ function ScenarioReviewBody({ question, detail, exhibits }: ScenarioReviewBodyPr
                         ? 'bg-slate-50/80 font-semibold'
                         : row.kind === 'subtotal'
                           ? 'bg-slate-50/40 font-semibold'
-                          : 'hover:bg-slate-50/60'
+                          : 'group hover:bg-slate-50/60'
                     }
                   >
                     <td
-                      className={`py-2.5 pr-3 align-top text-slate-900 ${indentClass} ${
-                        isEmphasized ? 'font-semibold' : ''
-                      }`}
+                      className={`sticky left-0 z-10 min-w-[150px] py-2.5 pr-3 align-top text-slate-900 shadow-[1px_0_0_0_#e2e8f0] ${
+                        row.kind === 'total' || row.kind === 'subtotal'
+                          ? 'bg-slate-50'
+                          : 'bg-white group-hover:bg-slate-50'
+                      } ${indentClass} ${isEmphasized ? 'font-semibold' : ''}`}
                     >
                       <RichText text={row.label} />
                     </td>
@@ -903,12 +923,45 @@ export function ResultView({
   onPracticeWrongUnanswered,
   onLoadNewExam,
   onViewLeaderboard,
+  onOpenGuide,
 }: ResultViewProps) {
   const [filter, setFilter] = useState<ReviewFilter>('all');
   const [hoverLookupEnabled, setHoverLookupEnabled] = useState<boolean>(() =>
     loadHoverLookupPreference(),
   );
+  const [canHover, setCanHover] = useState<boolean>(() => supportsFineHoverPointer());
   const reviewSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const syncHoverSupport = () => {
+      setCanHover(supportsFineHoverPointer());
+    };
+    syncHoverSupport();
+
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mqls = [
+      window.matchMedia('(hover: hover) and (pointer: fine)'),
+      window.matchMedia('(pointer: coarse)'),
+    ];
+    for (const mql of mqls) {
+      if (typeof mql.addEventListener === 'function') {
+        mql.addEventListener('change', syncHoverSupport);
+      } else if (typeof mql.addListener === 'function') {
+        mql.addListener(syncHoverSupport);
+      }
+    }
+    return () => {
+      for (const mql of mqls) {
+        if (typeof mql.removeEventListener === 'function') {
+          mql.removeEventListener('change', syncHoverSupport);
+        } else if (typeof mql.removeListener === 'function') {
+          mql.removeListener(syncHoverSupport);
+        }
+      }
+    };
+  }, []);
 
   const toggleHoverLookup = () => {
     setHoverLookupEnabled((prev) => {
@@ -1245,7 +1298,7 @@ export function ResultView({
               </span>
               <span className="inline-flex items-center gap-1 text-slate-500 tabular-nums">
                 <Clock className="h-3 w-3" aria-hidden="true" />
-                {formatMMSS(timeTakenSeconds)}
+                {formatElapsedDuration(timeTakenSeconds)}
               </span>
             </div>
             <div className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
@@ -1320,29 +1373,32 @@ export function ResultView({
               })}
             </div>
             </div>
-            <div className="hidden flex-wrap items-center justify-between gap-2 md:flex">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500">
-                Tip: Hover any word or acronym for an instant lookup, or highlight any
-                phrase/sentence.
+                {canHover
+                  ? 'Tip: Hover any word or acronym for an instant lookup, or highlight any phrase/sentence.'
+                  : 'Tip: Highlight any word, acronym, or phrase for an instant lookup.'}
               </p>
-              <button
-                type="button"
-                aria-pressed={hoverLookupEnabled}
-                onClick={toggleHoverLookup}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf] ${
-                  hoverLookupEnabled
-                    ? 'border-sky-200 bg-sky-50 text-[#0a4a82] hover:bg-sky-100'
-                    : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    hoverLookupEnabled ? 'bg-[#0f6cbf]' : 'bg-slate-300'
+              {canHover && (
+                <button
+                  type="button"
+                  aria-pressed={hoverLookupEnabled}
+                  onClick={toggleHoverLookup}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6cbf] ${
+                    hoverLookupEnabled
+                      ? 'border-sky-200 bg-sky-50 text-[#0a4a82] hover:bg-sky-100'
+                      : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
                   }`}
-                />
-                <span>Hover Look Up: {hoverLookupEnabled ? 'On' : 'Off'}</span>
-              </button>
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      hoverLookupEnabled ? 'bg-[#0f6cbf]' : 'bg-slate-300'
+                    }`}
+                  />
+                  <span>Hover Look Up: {hoverLookupEnabled ? 'On' : 'Off'}</span>
+                </button>
+              )}
             </div>
             {exam.keyStatus === 'unofficial-ai' && (
               <p className="text-xs text-amber-900">
@@ -1369,13 +1425,14 @@ export function ResultView({
             <div className="space-y-4">
               {filteredItems.map(({ question, displayIndex, detail, status, isFlagged }) => {
                 const badge = STATUS_BADGE[status];
-                const exhibits = resolveExhibitsForQuestion(question, exam.exhibits);
+                const exhibits = resolveQuestionExhibits(question, exam.exhibits);
 
                 return (
                   <article
                     key={question.id}
                     aria-label={`Review Question ${displayIndex}`}
                     data-lookup-subject={question.subject}
+                    data-lookup-question-id={String(question.id)}
                     className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-6"
                   >
                     {/* Header badges */}
@@ -1619,11 +1676,13 @@ export function ResultView({
         </section>
       </main>
 
-      <SelectionLookupPopover
-        containerRef={reviewSectionRef}
-        hoverEnabled={hoverLookupEnabled}
-      />
-      <AppFooter maxWidthClass="max-w-6xl" />
+      <Suspense fallback={null}>
+        <LazySelectionLookupPopover
+          containerRef={reviewSectionRef}
+          hoverEnabled={hoverLookupEnabled}
+        />
+      </Suspense>
+      <AppFooter maxWidthClass="max-w-6xl" onOpenGuide={onOpenGuide} />
     </div>
   );
 }

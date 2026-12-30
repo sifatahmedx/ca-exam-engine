@@ -100,7 +100,10 @@ function scoreSelectBlanks(
   let attempted = false;
 
   const details: BlankScoreDetail[] = blanks.map((blank) => {
-    const rawSelected = blankAnswers?.[blank.id];
+    const rawSelected =
+      blankAnswers && Object.hasOwn(blankAnswers, blank.id)
+        ? blankAnswers[blank.id]
+        : undefined;
     const selectedIndex =
       typeof rawSelected === 'number' && Number.isInteger(rawSelected)
         ? rawSelected
@@ -466,7 +469,9 @@ function scoreQuestion(
     let totalEarnedUnrounded = 0;
     let attempted = false;
     const partDetails: SubPartScoreDetail[] = question.parts.map((part, idx) => {
-      const scored = scoreSubPart(part, partsMap?.[part.id], weights[idx] ?? 0);
+      const partAnswer =
+        partsMap && Object.hasOwn(partsMap, part.id) ? partsMap[part.id] : undefined;
+      const scored = scoreSubPart(part, partAnswer, weights[idx] ?? 0);
       totalEarnedUnrounded += scored.earnedUnrounded;
       if (scored.attempted) attempted = true;
       return scored.detail;
@@ -499,7 +504,9 @@ function scoreQuestion(
   let totalEarnedUnrounded = 0;
   let attempted = false;
   const rowDetails: ProFormaRowScoreDetail[] = interactiveRows.map((row, idx) => {
-    const scored = scoreProFormaRow(row, rowsMap?.[row.id], weights[idx] ?? 0);
+    const rowAnswer =
+      rowsMap && Object.hasOwn(rowsMap, row.id) ? rowsMap[row.id] : undefined;
+    const scored = scoreProFormaRow(row, rowAnswer, weights[idx] ?? 0);
     totalEarnedUnrounded += scored.earnedUnrounded;
     if (scored.attempted) attempted = true;
     return scored.detail;
@@ -531,6 +538,7 @@ function summarizeGroup(
   let unanswered = 0;
 
   for (const question of questions) {
+    if (!Object.hasOwn(questionScores, question.id)) continue;
     const detail = questionScores[question.id];
     earnedSum += detail.earnedMarks;
     totalSum += detail.maxMarks;
@@ -595,7 +603,10 @@ export function scoreAttempt(
 ): AttemptResult {
   const questionScores: Record<number, QuestionScoreDetail> = {};
   for (const question of exam.questions) {
-    questionScores[question.id] = scoreQuestion(question, answers[question.id]);
+    const answer = Object.hasOwn(answers, question.id)
+      ? answers[question.id]
+      : undefined;
+    questionScores[question.id] = scoreQuestion(question, answer);
   }
 
   const overall = summarizeGroup('Overall', exam.questions, questionScores);
@@ -709,8 +720,10 @@ export function buildRetryExam(
 ): Exam | null {
   const result = scoreAttempt(exam, answers);
   const retryQuestions = exam.questions.filter((question) => {
-    const score = result.questionScores[question.id];
-    return score.status !== 'correct';
+    const score = Object.hasOwn(result.questionScores, question.id)
+      ? result.questionScores[question.id]
+      : undefined;
+    return !score || score.status !== 'correct';
   });
 
   if (retryQuestions.length === 0) {

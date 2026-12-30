@@ -3,6 +3,7 @@ import { TEST_CA_EXAM } from '../test/fixtures';
 import {
   parseExamJson,
   stripAnswerSecrets,
+  validateAttemptExamData,
   validateExamData,
 } from './parser';
 
@@ -247,6 +248,131 @@ describe('parseExamJson & validateExamData', () => {
     expect(q.question).toBe(`Evaluate ${sqliDrop} and ${xssPayload}`);
     if (q.kind === 'single-choice') {
       expect(q.options).toEqual([sqliDrop, sqliOr, xssPayload, 'Safe option']);
+    }
+  });
+
+  it('rejects examTitle > 160 chars, questions.length > 250, and forbidden prototype identifier keys', () => {
+    const overlongTitle = 'A'.repeat(161);
+    const tooManyQuestions = Array.from({ length: 251 }, (_, idx) => ({
+      id: idx + 1,
+      subject: 'Accounting',
+      kind: 'single-choice',
+      question: `Q${idx + 1}`,
+      options: ['A', 'B'],
+      correctIndex: 0,
+    }));
+
+    const limitCheck = validateExamData({
+      examTitle: overlongTitle,
+      durationMinutes: 60,
+      questions: tooManyQuestions,
+    });
+    expect(limitCheck.ok).toBe(false);
+    if (!limitCheck.ok) {
+      const paths = limitCheck.issues.map((i) => i.path);
+      expect(paths).toContain('examTitle');
+      expect(paths).toContain('questions');
+    }
+
+    const forbiddenKeysExam = {
+      examTitle: 'Prototype Guard Exam',
+      durationMinutes: 60,
+      questions: [
+        {
+          id: 1,
+          subject: 'Law',
+          kind: 'select-blank',
+          question: 'Pick blank',
+          template: 'Value {{__proto__}} and {{toString}}.',
+          blanks: [
+            { id: '__proto__', options: ['A', 'B'], correctIndex: 0 },
+            { id: 'toString', options: ['C', 'D'], correctIndex: 1 },
+          ],
+        },
+        {
+          id: 2,
+          subject: 'Law',
+          kind: 'multi-part',
+          question: 'Parts',
+          parts: [
+            {
+              id: 'constructor',
+              kind: 'single-choice',
+              options: ['Yes', 'No'],
+              correctIndex: 0,
+            },
+            {
+              id: 'hasOwnProperty',
+              kind: 'numeric',
+              correctValue: 10,
+            },
+          ],
+        },
+        {
+          id: 3,
+          subject: 'Accounting',
+          kind: 'scenario',
+          question: 'Scenario',
+          exhibits: [{ id: 'ex1', text: 'Note' }],
+          proForma: {
+            title: 'Statement',
+            rows: [
+              { id: 'prototype', kind: 'numeric', label: 'Line 1', correctValue: 100 },
+              { id: 'valueOf', kind: 'total', label: 'Total', correctValue: 100 },
+            ],
+          },
+        },
+      ],
+    };
+
+    const protoCheck = validateExamData(forbiddenKeysExam);
+    expect(protoCheck.ok).toBe(false);
+    if (!protoCheck.ok) {
+      const paths = protoCheck.issues.map((i) => i.path);
+      expect(paths).toContain('questions[0].blanks[0].id');
+      expect(paths).toContain('questions[0].blanks[1].id');
+      expect(paths).toContain('questions[1].parts[0].id');
+      expect(paths).toContain('questions[1].parts[1].id');
+      expect(paths).toContain('questions[2].proForma.rows[0].id');
+      expect(paths).toContain('questions[2].proForma.rows[1].id');
+    }
+  });
+});
+
+describe('validateAttemptExamData', () => {
+  it('validates secret-stripped AttemptExams across all 6 question kinds and strips any stray secrets', () => {
+    const stripped = stripAnswerSecrets(TEST_CA_EXAM);
+    const parsed = validateAttemptExamData(stripped);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.exam.questions).toHaveLength(6);
+
+    // Stray secrets on an otherwise valid AttemptExam are stripped cleanly
+    const withStraySecret = {
+      ...stripped,
+      questions: stripped.questions.map((q) => ({
+        ...q,
+        explanation: 'Should not survive',
+        ...(q.kind === 'single-choice' ? { correctIndex: 1 } : {}),
+      })),
+    };
+    const cleaned = validateAttemptExamData(withStraySecret);
+    expect(cleaned.ok).toBe(true);
+    if (!cleaned.ok) return;
+    expect('explanation' in cleaned.exam.questions[1]).toBe(false);
+    expect('correctIndex' in cleaned.exam.questions[1]).toBe(false);
+
+    // Invalid requiredSelections fails validation
+    const badMulti = {
+      ...stripped,
+      questions: stripped.questions.map((q) =>
+        q.kind === 'multiple-response' ? { ...q, requiredSelections: 99 } : q,
+      ),
+    };
+    const badRes = validateAttemptExamData(badMulti);
+    expect(badRes.ok).toBe(false);
+    if (!badRes.ok) {
+      expect(badRes.issues.map((i) => i.path)).toContain('questions[2].requiredSelections');
     }
   });
 });

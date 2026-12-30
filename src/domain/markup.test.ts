@@ -96,4 +96,43 @@ describe('parseInlineMarkup', () => {
     const raw = '<script>alert("xss")</script> <u>not html</u>';
     expect(parseInlineMarkup(raw)).toEqual([{ type: 'text', value: raw }]);
   });
+
+  it('parses ***bold-italic*** and mixed bold/italic nesting cleanly', () => {
+    expect(parseInlineMarkup('Apply ***prudent*** judgment.')).toEqual([
+      { type: 'text', value: 'Apply ' },
+      {
+        type: 'bold',
+        children: [{ type: 'italic', children: [{ type: 'text', value: 'prudent' }] }],
+      },
+      { type: 'text', value: ' judgment.' },
+    ]);
+
+    expect(parseInlineMarkup('Use **bold *and italic*** text.')).toEqual([
+      { type: 'text', value: 'Use ' },
+      {
+        type: 'bold',
+        children: [
+          { type: 'text', value: 'bold ' },
+          { type: 'italic', children: [{ type: 'text', value: 'and italic' }] },
+        ],
+      },
+      { type: 'text', value: ' text.' },
+    ]);
+
+    expect(parseInlineMarkup('Use ***italic* then bold** text.')).toEqual([
+      { type: 'text', value: 'Use ' },
+      {
+        type: 'bold',
+        children: [
+          { type: 'italic', children: [{ type: 'text', value: 'italic' }] },
+          { type: 'text', value: ' then bold' },
+        ],
+      },
+      { type: 'text', value: ' text.' },
+    ]);
+
+    expect(parseInlineMarkup('Unclosed ***triple stays literal')).toEqual([
+      { type: 'text', value: 'Unclosed ***triple stays literal' },
+    ]);
+  });
 });

@@ -13,10 +13,16 @@ import {
  */
 export const DEFAULT_LEADERBOARD_API_URL = `${DEFAULT_CLOUDFLARE_API_BASE_URL}/api/leaderboard`;
 
-export const LEADERBOARD_API_URL = (
-  import.meta.env.VITE_LEADERBOARD_API_URL ??
-  (CLOUDFLARE_API_BASE_URL ? `${CLOUDFLARE_API_BASE_URL}/api/leaderboard` : '')
-).trim();
+const EXPLICIT_LEADERBOARD_API_URL =
+  typeof import.meta.env.VITE_LEADERBOARD_API_URL === 'string'
+    ? import.meta.env.VITE_LEADERBOARD_API_URL.trim()
+    : '';
+
+export const LEADERBOARD_API_URL =
+  EXPLICIT_LEADERBOARD_API_URL ||
+  (CLOUDFLARE_API_BASE_URL !== null
+    ? `${CLOUDFLARE_API_BASE_URL}/api/leaderboard`
+    : '');
 
 /** Minimum percentage of total allocated marks required to appear on a course leaderboard. */
 export const LEADERBOARD_MIN_PERCENTAGE = 33;

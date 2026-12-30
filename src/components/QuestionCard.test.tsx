@@ -6,6 +6,7 @@ import { stripAnswerSecrets } from '../domain/parser';
 import type { AnswerValue } from '../domain/types';
 import { TEST_CA_EXAM } from '../test/fixtures';
 import {
+  getQuestionStatus,
   hasAnyQuestionAnswer,
   isQuestionAnswered,
   isQuestionPartiallyAnswered,
@@ -244,5 +245,113 @@ describe('QuestionCard', () => {
     await user.type(partBInput, '45000');
     expect(screen.getByTestId('answered').textContent).toBe('true');
     expect(screen.getByTestId('partial').textContent).toBe('false');
+  });
+
+  it('guards dynamic ID lookups against Object.prototype keys like toString and constructor', () => {
+    const selectBlankQ: NonScenarioAttemptQuestion = {
+      id: 901,
+      subject: 'Accounting',
+      marks: 2,
+      kind: 'select-blank',
+      question: 'Complete the sentence.',
+      template: 'Value is {{toString}} and {{constructor}}.',
+      blanks: [
+        { id: 'toString', options: ['Debit', 'Credit'] },
+        { id: 'constructor', options: ['Asset', 'Liability'] },
+      ],
+    };
+
+    expect(getQuestionStatus(selectBlankQ, { kind: 'select-blank', blanks: {} })).toBe(
+      'unanswered',
+    );
+
+    const multiPartQ: NonScenarioAttemptQuestion = {
+      id: 902,
+      subject: 'Accounting',
+      marks: 2,
+      kind: 'multi-part',
+      question: 'Multi-part proto safety.',
+      parts: [
+        { id: 'toString', kind: 'numeric', prompt: 'Enter amount' },
+        { id: 'constructor', kind: 'single-choice', options: ['Yes', 'No'] },
+      ],
+    };
+
+    expect(getQuestionStatus(multiPartQ, { kind: 'multi-part', parts: {} })).toBe(
+      'unanswered',
+    );
+
+    render(
+      <QuestionCard
+        question={multiPartQ}
+        displayIndex={9}
+        answer={{ kind: 'multi-part', parts: {} }}
+        isFlagged={false}
+        onAnswerChange={vi.fn()}
+        onClearAnswer={vi.fn()}
+        onToggleFlag={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Not yet answered')).toBeInTheDocument();
+  });
+
+  it('resolves exhibits via shared resolver in reference order and applies mobile-safe classes', () => {
+    const baseNumeric = getNonScenarioQuestion(6);
+    const qWithExhibits: NonScenarioAttemptQuestion = {
+      ...baseNumeric,
+      exhibitIds: ['ex-second', 'ex-first'],
+    };
+    const examExhibits = [
+      { id: 'ex-first', title: 'Exhibit First' },
+      { id: 'ex-second', title: 'Exhibit Second' },
+    ];
+
+    render(
+      <QuestionCard
+        question={qWithExhibits}
+        displayIndex={6}
+        answer={undefined}
+        isFlagged={false}
+        examExhibits={examExhibits}
+        onAnswerChange={vi.fn()}
+        onClearAnswer={vi.fn()}
+        onToggleFlag={vi.fn()}
+      />,
+    );
+
+    const article = screen.getByRole('article', { name: 'Question 6' });
+    expect(article.className).toContain('scroll-mt-36');
+    expect(article.className).toContain('sm:scroll-mt-24');
+
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual(['Exhibit Second', 'Exhibit First']);
+
+    const input = screen.getByLabelText('Numeric answer for Question 6');
+    expect(input.className).toContain('w-full');
+    expect(input.className).toContain('max-w-[12rem]');
+    expect(input.className).toContain('min-w-0');
+    expect(input.className).toContain('text-base');
+    expect(input.className).toContain('sm:text-sm');
+
+    cleanup();
+
+    const qSelectBlank = getNonScenarioQuestion(5);
+    render(
+      <QuestionCard
+        question={qSelectBlank}
+        displayIndex={5}
+        answer={undefined}
+        isFlagged={false}
+        onAnswerChange={vi.fn()}
+        onClearAnswer={vi.fn()}
+        onToggleFlag={vi.fn()}
+      />,
+    );
+
+    const blankSelect = screen.getByLabelText('Question 5 blank 1');
+    expect(blankSelect.className).toContain('max-w-full');
+    expect(blankSelect.className).toContain('text-base');
+    expect(blankSelect.className).toContain('sm:text-sm');
   });
 });

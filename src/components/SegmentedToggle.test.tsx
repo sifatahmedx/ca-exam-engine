@@ -303,4 +303,53 @@ describe('SegmentedToggle (3-option Tri-Toggle)', () => {
     fireEvent.keyDown(tablist, { key: 'ArrowLeft' });
     expect(screen.getByRole('tab', { name: /Exams/i })).toHaveAttribute('aria-selected', 'true');
   });
+
+  it('implements ARIA roving tabIndex, Home/End keys, and overflow-safe button classes on tabs', () => {
+    render(<TriHarness />);
+    const tablist = screen.getByRole('tablist', { name: /Workspace tri-sections/i });
+    const examsTab = screen.getByRole('tab', { name: /Exams/i });
+    const historyTab = screen.getByRole('tab', { name: /History/i });
+    const guideTab = screen.getByRole('tab', { name: /Guide/i });
+
+    expect(examsTab).toHaveAttribute('tabindex', '0');
+    expect(historyTab).toHaveAttribute('tabindex', '-1');
+    expect(guideTab).toHaveAttribute('tabindex', '-1');
+
+    // Overflow protection on narrow 320px screens
+    expect(examsTab).toHaveClass('min-w-0', 'overflow-hidden', 'text-ellipsis');
+
+    // End jumps to last tab and updates roving tabIndex + focus
+    fireEvent.keyDown(tablist, { key: 'End' });
+    expect(guideTab).toHaveAttribute('aria-selected', 'true');
+    expect(guideTab).toHaveAttribute('tabindex', '0');
+    expect(examsTab).toHaveAttribute('tabindex', '-1');
+    expect(guideTab).toHaveFocus();
+
+    // Home jumps back to first tab and updates roving tabIndex + focus
+    fireEvent.keyDown(tablist, { key: 'Home' });
+    expect(examsTab).toHaveAttribute('aria-selected', 'true');
+    expect(examsTab).toHaveAttribute('tabindex', '0');
+    expect(guideTab).toHaveAttribute('tabindex', '-1');
+    expect(examsTab).toHaveFocus();
+  });
+
+  it('keeps variant="group" buttons individually tabbable without roving tabIndex=-1', () => {
+    render(
+      <SegmentedToggle<'one' | 'all'>
+        ariaLabel="Display mode"
+        variant="group"
+        value="one"
+        onChange={vi.fn()}
+        options={[
+          { value: 'one', label: 'One by one' },
+          { value: 'all', label: 'All' },
+        ]}
+      />,
+    );
+
+    const oneBtn = screen.getByRole('button', { name: 'One by one' });
+    const allBtn = screen.getByRole('button', { name: 'All' });
+    expect(oneBtn).not.toHaveAttribute('tabindex');
+    expect(allBtn).not.toHaveAttribute('tabindex');
+  });
 });

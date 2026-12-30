@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import type { FinancialTable as FinancialTableModel, FinancialTableRowKind } from '../domain/types';
 import { RichText } from './RichText';
 
@@ -6,7 +7,7 @@ export interface FinancialTableProps {
   className?: string;
 }
 
-const INDENT_PADDING_CLASS: Record<0 | 1 | 2, string> = {
+export const FINANCIAL_INDENT_CLASS: Record<0 | 1 | 2, string> = {
   0: 'pl-3.5',
   1: 'pl-7',
   2: 'pl-11',
@@ -30,10 +31,17 @@ function getRowCellClass(kind: FinancialTableRowKind): string {
  * Crisp accounting table renderer with indentation, right-aligned tabular numeric columns,
  * subtotal/total double-underline borders, and XSS-safe RichText rendering (ADR-0003).
  */
-export function FinancialTable({ table, className = '' }: FinancialTableProps) {
-  const numericColumnSet = new Set<number>(
-    table.numericColumns ??
-      table.columns.map((_, idx) => idx).filter((idx) => idx !== 0),
+export const FinancialTable = memo(function FinancialTable({
+  table,
+  className = '',
+}: FinancialTableProps) {
+  const numericColumnSet = useMemo(
+    () =>
+      new Set<number>(
+        table.numericColumns ??
+          table.columns.map((_, idx) => idx).filter((idx) => idx !== 0),
+      ),
+    [table.numericColumns, table.columns],
   );
 
   return (
@@ -79,7 +87,7 @@ export function FinancialTable({ table, className = '' }: FinancialTableProps) {
             {table.rows.map((row, rowIdx) => {
               const kind: FinancialTableRowKind = row.kind ?? 'line';
               const indent = row.indent ?? 0;
-              const indentClass = INDENT_PADDING_CLASS[indent];
+              const indentClass = FINANCIAL_INDENT_CLASS[indent] ?? FINANCIAL_INDENT_CLASS[0];
               const rowCellClass = getRowCellClass(kind);
               const values = row.values ?? [];
 
@@ -124,4 +132,4 @@ export function FinancialTable({ table, className = '' }: FinancialTableProps) {
       </div>
     </div>
   );
-}
+});

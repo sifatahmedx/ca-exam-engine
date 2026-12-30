@@ -5,7 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearLookupCache } from '../utils/selectionLookup';
 import { SelectionLookupPopover } from './SelectionLookupPopover';
 
-function mockMatchMedia(desktop: boolean, coarsePointer = false) {
+function mockMatchMedia(
+  desktop: boolean,
+  coarsePointer = false,
+  options?: { fineHover?: boolean; mobileSheet?: boolean },
+) {
+  const fineHover = options?.fineHover ?? !coarsePointer;
+  const mobileSheet = options?.mobileSheet ?? !desktop;
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     configurable: true,
@@ -13,9 +19,15 @@ function mockMatchMedia(desktop: boolean, coarsePointer = false) {
       matches:
         query === '(min-width: 768px)'
           ? desktop
-          : query === '(pointer: coarse)'
-            ? coarsePointer
-            : false,
+          : query === '(max-width: 639px)'
+            ? mobileSheet
+            : query === '(hover: hover) and (pointer: fine)'
+              ? fineHover
+              : query === '(pointer: coarse)'
+                ? coarsePointer
+                : query === '(hover: none)'
+                  ? !fineHover
+                  : false,
       media: query,
       onchange: null,
       addEventListener: vi.fn(),
@@ -56,7 +68,7 @@ function TestHarness({ hoverEnabled = true }: { hoverEnabled?: boolean }) {
     <div>
       <p data-testid="outside">Outside review text example</p>
       <section ref={reviewRef} aria-label="Detailed Question Review">
-        <article data-lookup-subject="Information Technology">
+        <article data-lookup-subject="Information Technology" data-lookup-question-id="q1">
           <p data-testid="inside">
             Depreciation allocates the cost of a tangible asset over its useful life.
           </p>
@@ -66,6 +78,12 @@ function TestHarness({ hoverEnabled = true }: { hoverEnabled?: boolean }) {
             Nomination and Remuneration Committee (NRC) reviews policy.
           </p>
           <p data-testid="phrase-line">Professional bureaucracy</p>
+          <p data-testid="symbol-line">ICAB’s ISAs cover R&amp;D and P/E plus profit/loss</p>
+        </article>
+        <article data-lookup-subject="Information Technology" data-lookup-question-id="q2">
+          <p data-testid="context-line-2">
+            Network Routing Controller (NRC) manages traffic.
+          </p>
         </article>
       </section>
       <SelectionLookupPopover containerRef={reviewRef} hoverEnabled={hoverEnabled} />
@@ -101,18 +119,111 @@ describe('SelectionLookupPopover', () => {
     vi.restoreAllMocks();
   });
 
-  it('stays disabled on mobile viewports (< 768px)', () => {
-    mockMatchMedia(false, true);
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+  it('enables explicit text-selection lookup as a bottom-sheet on mobile phones (< 640px) while keeping hover off', async () => {
+    mockMatchMedia(false, true, { fineHover: false, mobileSheet: true });
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: 375,
+    });
+    Object.defineProperty(navigator, 'maxTouchPoints', {
+      writable: true,
+      configurable: true,
+      value: 5,
+    });
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([
+          {
+            word: 'depreciation',
+            meanings: [
+              {
+                partOfSpeech: 'noun',
+                definitions: [
+                  {
+                    definition: 'A reduction in the value of an asset over time.',
+                  },
+                ],
+              },
+            ],
+          },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
     render(<TestHarness />);
 
     const insideText = screen.getByTestId('inside').firstChild!;
     selectTextInNode(insideText, 0, 12);
-    fireEvent.mouseUp(screen.getByTestId('inside'));
+    fireEvent(document, new Event('selectionchange'));
 
-    expect(screen.queryByRole('dialog', { name: 'Word lookup' })).toBeNull();
-    expect(screen.queryByRole('dialog', { name: 'Selection actions' })).toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('dialog', { name: 'Word lookup' });
+    expect(dialog).toHaveAttribute('data-layout', 'bottom-sheet');
+    expect(dialog).toHaveClass('max-w-[calc(100vw-1.5rem)]');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('A reduction in the value of an asset over time.'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('keeps hover lookup active and drag-selection flicker-free on Windows touchscreen laptops', async () => {
+    vi.useFakeTimers();
+    mockMatchMedia(true, false, { fineHover: true, mobileSheet: false });
+    Object.defineProperty(navigator, 'maxTouchPoints', {
+      writable: true,
+      configurable: true,
+      value: 10,
+    });
+
+    const origGetRect = Range.prototype.getBoundingClientRect;
+    Range.prototype.getBoundingClientRect = () => DEFAULT_RECT;
+    const doc = document as unknown as {
+      caretPositionFromPoint?: (
+        x: number,
+        y: number,
+      ) => { offsetNode: Node; offset: number; getClientRect: () => DOMRect | null } | null;
+    };
+    const origCaret = doc.caretPositionFromPoint;
+
+    try {
+      render(<TestHarness hoverEnabled={true} />);
+
+      // Hover over "ERP" works even when navigator.maxTouchPoints > 0
+      const acronymNode = screen.getByTestId('acronym-line').firstChild!;
+      doc.caretPositionFromPoint = () => ({
+        offsetNode: acronymNode,
+        offset: 5,
+        getClientRect: () => DEFAULT_RECT,
+      });
+      fireEvent.mouseMove(screen.getByTestId('acronym-line'), {
+        clientX: 320,
+        clientY: 230,
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(450);
+        await Promise.resolve();
+      });
+
+      expect(screen.getByRole('dialog', { name: 'Word lookup' })).toBeInTheDocument();
+      expect(screen.getByText('Enterprise Resource Planning')).toBeInTheDocument();
+
+      // Mouse drag mid-selection does NOT pop up prematurely
+      fireEvent.mouseDown(screen.getByTestId('acronym-line'));
+      selectTextInNode(acronymNode, 14, 18);
+      fireEvent(document, new Event('selectionchange'));
+      await act(async () => {
+        vi.advanceTimersByTime(350);
+      });
+      expect(screen.queryByRole('dialog', { name: 'Word lookup' })).toBeNull();
+    } finally {
+      doc.caretPositionFromPoint = origCaret;
+      Range.prototype.getBoundingClientRect = origGetRect;
+    }
   });
 
   it('ignores selections made outside the review container', () => {
@@ -395,5 +506,194 @@ describe('SelectionLookupPopover', () => {
 
     await user.click(screen.getByRole('button', { name: 'Close lookup' }));
     expect(screen.queryByRole('dialog', { name: 'Selection actions' })).toBeNull();
+  });
+
+  it('handles hover lookup for curly-apostrophe possessives, symbol acronyms, and separate question containers', async () => {
+    vi.useFakeTimers();
+    const makeRect = (left: number): DOMRect =>
+      ({
+        top: 220,
+        bottom: 244,
+        left,
+        right: left + 50,
+        width: 50,
+        height: 24,
+        x: left,
+        y: 220,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    let currentRect = makeRect(300);
+    const origGetRect = Range.prototype.getBoundingClientRect;
+    Range.prototype.getBoundingClientRect = () => currentRect;
+    const doc = document as unknown as {
+      caretPositionFromPoint?: (
+        x: number,
+        y: number,
+      ) => { offsetNode: Node; offset: number; getClientRect: () => DOMRect | null } | null;
+    };
+    const origCaret = doc.caretPositionFromPoint;
+
+    try {
+      render(<TestHarness hoverEnabled={true} />);
+      const symbolNode = screen.getByTestId('symbol-line').firstChild!;
+      const symbolText = symbolNode.textContent ?? '';
+
+      // Hover "ICAB’s"
+      currentRect = makeRect(300);
+      doc.caretPositionFromPoint = () => ({
+        offsetNode: symbolNode,
+        offset: 2,
+        getClientRect: () => currentRect,
+      });
+      fireEvent.mouseMove(screen.getByTestId('symbol-line'), {
+        clientX: 320,
+        clientY: 230,
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(450);
+        await Promise.resolve();
+      });
+      expect(
+        screen.getByText('Institute of Chartered Accountants of Bangladesh'),
+      ).toBeInTheDocument();
+
+      // Hover "R&D"
+      currentRect = makeRect(380);
+      const rdIndex = symbolText.indexOf('R&D') + 1;
+      doc.caretPositionFromPoint = () => ({
+        offsetNode: symbolNode,
+        offset: rdIndex,
+        getClientRect: () => currentRect,
+      });
+      fireEvent.mouseMove(screen.getByTestId('symbol-line'), {
+        clientX: 400,
+        clientY: 230,
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(450);
+        await Promise.resolve();
+      });
+      expect(screen.getByText('Research and Development')).toBeInTheDocument();
+
+      // Hover "NRC" in Q1 vs Q2 resolves distinct question-local definitions
+      currentRect = makeRect(460);
+      const q1Node = screen.getByTestId('context-line').firstChild!;
+      doc.caretPositionFromPoint = () => ({
+        offsetNode: q1Node,
+        offset: 40,
+        getClientRect: () => currentRect,
+      });
+      fireEvent.mouseMove(screen.getByTestId('context-line'), {
+        clientX: 480,
+        clientY: 230,
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(450);
+        await Promise.resolve();
+      });
+      expect(
+        screen.getByText('Nomination and Remuneration Committee'),
+      ).toBeInTheDocument();
+
+      currentRect = makeRect(540);
+      const q2Node = screen.getByTestId('context-line-2').firstChild!;
+      doc.caretPositionFromPoint = () => ({
+        offsetNode: q2Node,
+        offset: 29,
+        getClientRect: () => currentRect,
+      });
+      fireEvent.mouseMove(screen.getByTestId('context-line-2'), {
+        clientX: 560,
+        clientY: 230,
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(450);
+        await Promise.resolve();
+      });
+      expect(screen.getByText('Network Routing Controller')).toBeInTheDocument();
+    } finally {
+      doc.caretPositionFromPoint = origCaret;
+      Range.prototype.getBoundingClientRect = origGetRect;
+    }
+  });
+
+  it('does not abort an identical in-flight hover request when pointer moves within the same word', async () => {
+    vi.useFakeTimers();
+    let resolveFetch!: (res: Response) => void;
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+
+    const origGetRect = Range.prototype.getBoundingClientRect;
+    Range.prototype.getBoundingClientRect = () => DEFAULT_RECT;
+    const doc = document as unknown as {
+      caretPositionFromPoint?: (
+        x: number,
+        y: number,
+      ) => { offsetNode: Node; offset: number; getClientRect: () => DOMRect | null } | null;
+    };
+    const origCaret = doc.caretPositionFromPoint;
+
+    try {
+      render(<TestHarness hoverEnabled={true} />);
+      const insideNode = screen.getByTestId('inside').firstChild!;
+      doc.caretPositionFromPoint = () => ({
+        offsetNode: insideNode,
+        offset: 4,
+        getClientRect: () => DEFAULT_RECT,
+      });
+
+      // Start first hover on "Depreciation"
+      fireEvent.mouseMove(screen.getByTestId('inside'), {
+        clientX: 320,
+        clientY: 230,
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(420);
+      });
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+      // Jiggle pointer over the same word while request is still in-flight
+      fireEvent.mouseMove(screen.getByTestId('inside'), {
+        clientX: 330,
+        clientY: 232,
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(420);
+      });
+      // Must NOT have aborted & fired a duplicate fetch
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+      // Complete original in-flight response
+      await act(async () => {
+        resolveFetch(
+          new Response(
+            JSON.stringify([
+              {
+                word: 'depreciation',
+                meanings: [
+                  {
+                    partOfSpeech: 'noun',
+                    definitions: [{ definition: 'Allocation of asset cost.' }],
+                  },
+                ],
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(screen.getByText('Allocation of asset cost.')).toBeInTheDocument();
+    } finally {
+      doc.caretPositionFromPoint = origCaret;
+      Range.prototype.getBoundingClientRect = origGetRect;
+    }
   });
 });

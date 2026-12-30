@@ -26,7 +26,9 @@ export interface AddExamModalProps {
 
 export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps) {
   const [loaderMode, setLoaderMode] = useState<'paste' | 'file'>('paste');
-  const [uploaderName, setUploaderName] = useState('');
+  const [uploaderName, setUploaderName] = useState(() =>
+    open ? loadSavedStudentName() : '',
+  );
   const [nameError, setNameError] = useState<string | null>(null);
   const [rawJson, setRawJson] = useState('');
   const [isDragging, setIsDragging] = useState(false);
@@ -36,6 +38,8 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const uploaderInputRef = useRef<HTMLInputElement | null>(null);
+  const pasteTabRef = useRef<HTMLButtonElement | null>(null);
+  const fileTabRef = useRef<HTMLButtonElement | null>(null);
   const uploaderNameId = useId();
   const pasteTextareaId = useId();
   const instructionsPanelId = useId();
@@ -78,6 +82,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
   }
 
   async function handleParseRawJson() {
+    if (isSaving) return;
     const addedBy = requireUploaderName();
     if (!addedBy) return;
     const result = parseExamJson(rawJson);
@@ -89,6 +94,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
   }
 
   async function handleFile(file: File | null | undefined) {
+    if (isSaving) return;
     if (!file) return;
     const addedBy = requireUploaderName();
     if (!addedBy) return;
@@ -218,7 +224,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
             }}
             placeholder="e.g. Sifat Ahmed"
             aria-invalid={Boolean(nameError)}
-            className={`w-full rounded-lg border bg-white px-3 py-2 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+            className={`w-full rounded-lg border bg-white px-3 py-2 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 sm:text-sm ${
               nameError
                 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
                 : 'border-slate-300 focus:border-[#00629E] focus:ring-[#00629E]/20'
@@ -315,14 +321,27 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
             <div
               role="tablist"
               aria-label="Custom Exam input mode"
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'End') {
+                  e.preventDefault();
+                  setLoaderMode('file');
+                  fileTabRef.current?.focus();
+                } else if (e.key === 'ArrowLeft' || e.key === 'Home') {
+                  e.preventDefault();
+                  setLoaderMode('paste');
+                  pasteTabRef.current?.focus();
+                }
+              }}
               className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
             >
               <button
+                ref={pasteTabRef}
                 type="button"
                 role="tab"
+                tabIndex={loaderMode === 'paste' ? 0 : -1}
                 aria-selected={loaderMode === 'paste'}
                 onClick={() => setLoaderMode('paste')}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E] ${
                   loaderMode === 'paste'
                     ? 'bg-white text-slate-900 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -331,11 +350,13 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
                 Paste from Gemini
               </button>
               <button
+                ref={fileTabRef}
                 type="button"
                 role="tab"
+                tabIndex={loaderMode === 'file' ? 0 : -1}
                 aria-selected={loaderMode === 'file'}
                 onClick={() => setLoaderMode('file')}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00629E] ${
                   loaderMode === 'file'
                     ? 'bg-white text-slate-900 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -357,7 +378,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
                 value={rawJson}
                 onChange={(e) => setRawJson(e.target.value)}
                 placeholder="Paste what Google Gemini gave you here..."
-                className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#00629E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00629E]/20"
+                className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-3 font-mono text-base leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#00629E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00629E]/20 sm:text-sm"
               />
               <p className="text-xs text-slate-500">
                 Paste Gemini&apos;s full reply as-is — extra formatting is cleaned up
@@ -374,6 +395,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
               onDrop={(e) => {
                 e.preventDefault();
                 setIsDragging(false);
+                if (isSaving) return;
                 const file = e.dataTransfer.files?.[0];
                 void handleFile(file);
               }}
@@ -393,6 +415,7 @@ export function AddExamModal({ open, onClose, onImportExam }: AddExamModalProps)
               <input
                 ref={fileInputRef}
                 type="file"
+                disabled={isSaving}
                 accept=".json,application/json"
                 aria-label="Choose Exam JSON file"
                 className="sr-only"

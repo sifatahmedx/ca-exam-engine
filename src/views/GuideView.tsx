@@ -280,7 +280,7 @@ export function GuideView({
 
         <section
           id="guide-faq"
-          className={`${SECTION_CARD_CLASS} scroll-mt-24`}
+          className={`${SECTION_CARD_CLASS} scroll-mt-32 sm:scroll-mt-28`}
           aria-labelledby="guide-faq-heading"
         >
           <h2
@@ -418,13 +418,15 @@ export function GuideView({
       <section className={SECTION_CARD_CLASS} aria-labelledby="subject-weight-heading">
         <h2
           id="subject-weight-heading"
-          className="text-xl font-bold leading-snug text-[#111827]"
+          className={`text-xl font-bold leading-snug text-[#111827]${subject.weightIntro ? '' : ' mb-4'}`}
         >
           ICAB Syllabus 2025 Weighting &amp; Syllabus Breakdown
         </h2>
-        <p className="mt-1.5 mb-4 text-[14.5px] leading-relaxed text-[#212529]">
-          {subject.weightIntro}
-        </p>
+        {subject.weightIntro ? (
+          <p className="mt-1.5 mb-4 text-[14.5px] leading-relaxed text-[#212529]">
+            {subject.weightIntro}
+          </p>
+        ) : null}
 
         {/* Desktop & Tablet Table */}
         <div className="hidden overflow-x-auto rounded-[8px] border border-[#d7dfe7] bg-white md:block">

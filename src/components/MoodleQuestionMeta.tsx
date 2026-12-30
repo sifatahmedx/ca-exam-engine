@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Flag } from 'lucide-react';
 
 export type MoodleQuestionStatus = 'answered' | 'partial' | 'unanswered';
@@ -25,7 +26,7 @@ export function getMoodleQuestionStatusLabel(status: MoodleQuestionStatus): stri
   }
 }
 
-export function MoodleQuestionMeta({
+export const MoodleQuestionMeta = memo(function MoodleQuestionMeta({
   questionId,
   displayIndex,
   section,
@@ -139,4 +140,4 @@ export function MoodleQuestionMeta({
       <div className="md:mt-2.5">{flagButton}</div>
     </div>
   );
-}
+});

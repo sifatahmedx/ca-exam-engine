@@ -14,3 +14,30 @@ const FALLBACK_SUBJECT_BADGE = 'bg-slate-100 text-slate-700 border-slate-200';
 export function getSubjectBadgeClass(subject: string): string {
   return SUBJECT_BADGE_STYLES[subject] ?? FALLBACK_SUBJECT_BADGE;
 }
+
+export function getPrimarySubject(exam: {
+  subject?: string;
+  questions: readonly { subject?: string }[];
+}): string {
+  const direct = exam.subject?.trim();
+  if (direct) return direct;
+
+  const counts = new Map<string, number>();
+  for (const question of exam.questions) {
+    const subj = question.subject?.trim();
+    if (subj) {
+      counts.set(subj, (counts.get(subj) ?? 0) + 1);
+    }
+  }
+
+  let topSubject: string | undefined;
+  let topCount = -1;
+  for (const [subj, count] of counts.entries()) {
+    if (count > topCount) {
+      topSubject = subj;
+      topCount = count;
+    }
+  }
+
+  return topSubject ?? 'General';
+}

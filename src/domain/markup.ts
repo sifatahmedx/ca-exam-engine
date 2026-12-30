@@ -18,15 +18,52 @@ function countRun(line: string, start: number, char: string): number {
   return end - start;
 }
 
+function findDoubleAsteriskClose(line: string, fromIndex: number): number {
+  let idx = fromIndex;
+  while (idx < line.length) {
+    if (line[idx] === '*') {
+      const runLen = countRun(line, idx, '*');
+      if (runLen === 2) {
+        return idx;
+      }
+      if (runLen === 3) {
+        // Leave the first '*' inside inner content so **bold *italic*** closes cleanly
+        return idx + 1;
+      }
+      idx += runLen;
+      continue;
+    }
+    idx += 1;
+  }
+  return -1;
+}
+
+function findTripleAsteriskClose(line: string, fromIndex: number): number {
+  let idx = fromIndex;
+  while (idx < line.length) {
+    if (line[idx] === '*') {
+      const runLen = countRun(line, idx, '*');
+      if (runLen === 3) {
+        return idx;
+      }
+      idx += runLen;
+      continue;
+    }
+    idx += 1;
+  }
+  return -1;
+}
+
 function findSingleAsteriskClose(line: string, fromIndex: number): number {
   let idx = fromIndex;
   while (idx < line.length) {
     if (line[idx] === '*') {
-      if (line[idx + 1] === '*') {
-        idx += 2;
-        continue;
+      const runLen = countRun(line, idx, '*');
+      if (runLen === 1) {
+        return idx;
       }
-      return idx;
+      idx += runLen;
+      continue;
     }
     idx += 1;
   }
@@ -55,7 +92,7 @@ function parseLine(line: string): InlineToken[] {
   let i = 0;
 
   while (i < line.length) {
-    // 1. **bold** (leave 4+ consecutive asterisks as literal text)
+    // 1. ***bold-italic*** and **bold** (leave 4+ consecutive asterisks as literal text)
     if (line.startsWith('**', i)) {
       const runLen = countRun(line, i, '*');
       if (runLen >= 4) {
@@ -63,7 +100,34 @@ function parseLine(line: string): InlineToken[] {
         i += runLen;
         continue;
       }
-      const closeIdx = line.indexOf('**', i + 2);
+      if (runLen === 3) {
+        const closeTriple = findTripleAsteriskClose(line, i + 3);
+        if (closeTriple > i + 3) {
+          const inner = line.slice(i + 3, closeTriple);
+          if (inner.trim().length > 0 && !/^\s/.test(inner) && !/\s$/.test(inner)) {
+            tokens.push({
+              type: 'bold',
+              children: [{ type: 'italic', children: parseLine(inner) }],
+            });
+            i = closeTriple + 3;
+            continue;
+          }
+        }
+        // Handle mixed nesting like ***italic* then bold**
+        const closeBold = findDoubleAsteriskClose(line, i + 2);
+        if (closeBold > i + 2) {
+          const inner = line.slice(i + 2, closeBold);
+          if (inner.trim().length > 0) {
+            tokens.push({ type: 'bold', children: parseLine(inner) });
+            i = closeBold + 2;
+            continue;
+          }
+        }
+        pushText(tokens, '***');
+        i += 3;
+        continue;
+      }
+      const closeIdx = findDoubleAsteriskClose(line, i + 2);
       if (closeIdx > i + 2) {
         const inner = line.slice(i + 2, closeIdx);
         if (inner.trim().length > 0) {

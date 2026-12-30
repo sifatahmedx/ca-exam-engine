@@ -8,7 +8,7 @@ Practice for ICAB Certificate Level exams in a clean, timed computer-based test 
 
 **Live site: [https://caexam.pages.dev](https://caexam.pages.dev)**
 
-![CA Exam Engine](public/og-homepage.jpg)
+![CA Exam Engine](public/og-homepage-v2.jpg)
 
 CA Exam Engine (branded in-app as **CA Bangladesh · Mock Test Platform**) is a free, browser-based mock exam platform covering all seven ICAB Certificate Level subjects. Pick a paper, set your timer, and start practicing right away — with instant marking, detailed answer reviews, syllabus guides, and live leaderboards for every course.
 
@@ -19,7 +19,7 @@ CA Exam Engine (branded in-app as **CA Bangladesh · Mock Test Platform**) is a 
 | **Accounting** | 100 | 90 min | Financial statement scenarios & objective questions |
 | **Assurance** | 100 | 90 min | Controls, evidence, ethics & assurance concepts |
 | **Business, Technology & Finance** | 100 | 90 min | Finance, governance, economics & technology |
-| **Business Law** | 100 | 60 min | Practice sets on BD statutes; main exam is written format — 50 marks / 60 min |
+| **Business Law** | 100 | 60 min | 100 marks / 60 min written blueprint; bundled sample set is 47 questions / 94 marks (60 min) |
 | **Information Technology** | 50 | 60 min | Practice sets; main exam is 25 MCQs only |
 | **Management Information** | 100 | 90 min | Costing, budgeting & decision-making scenarios |
 | **Principles of Taxation** | 100 | 90 min | Income Tax, VAT & Customs cases |
@@ -77,7 +77,7 @@ wrangler.toml             # Cloudflare Pages and D1 database configuration
 git clone https://github.com/sifatahmedx/ca-exam-engine.git
 cd ca-exam-engine
 pnpm install
-pnpm dev:vite      # Start the frontend dev server
+pnpm dev:vite      # Start the frontend-only dev server (offline on localhost:5173)
 pnpm typecheck     # Check TypeScript types
 pnpm test:run      # Run the test suite once
 pnpm build         # Build for production
@@ -85,7 +85,11 @@ pnpm build         # Build for production
 
 Vite's default `base` (`"/"`) works for root-domain hosts (Cloudflare Pages, Vercel, Netlify, and local dev); if you fork and deploy to a `github.io/<repo>` subpath, set `VITE_BASE_PATH=/<repo>/`.
 
-The Vite dev server starts with the built-in papers in offline mode — no backend setup is required to browse the app or run tests. The Cloudflare Pages Worker API (`worker.js`), `pages-routes.json`, and D1 (`ca-exam-engine-db`) schema/grading keys are intentionally excluded from this public repository and staged externally via `CA_PRIVATE_CF_DIR` (see [wrangler.toml](wrangler.toml), [.env.example](.env.example), and [scripts/stage-pages.mjs](scripts/stage-pages.mjs)).
+Leave `VITE_API_BASE_URL` unset or empty (see [.env.example](.env.example)):
+- **`pnpm dev:vite` (`localhost:5173`)** runs in offline mode with the built-in papers — no backend setup is required to browse the app or run tests.
+- **`npm run dev` (`wrangler pages dev dist` on `localhost:8788`)** and **Cloudflare Pages deployments** automatically use same-origin `/api/*` when `VITE_API_BASE_URL` is empty. Set `VITE_API_BASE_URL` only if you want to point a standalone Vite dev server at a custom backend origin.
+
+The Cloudflare Pages Worker API (`worker.js`), `pages-routes.json`, and D1 (`ca-exam-engine-db`) schema/grading keys are intentionally excluded from this public repository and staged externally via `CA_PRIVATE_CF_DIR` (see [wrangler.toml](wrangler.toml), [.env.example](.env.example), and [scripts/stage-pages.mjs](scripts/stage-pages.mjs)).
 
 ## Contributing
 

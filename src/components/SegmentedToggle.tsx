@@ -247,12 +247,18 @@ export function SegmentedToggle<T extends string>({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') {
+      nextIndex = Math.min(maxIndex, activeIndex + 1);
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = Math.max(0, activeIndex - 1);
+    } else if (isTabs && e.key === 'Home') {
+      nextIndex = 0;
+    } else if (isTabs && e.key === 'End') {
+      nextIndex = maxIndex;
+    }
+    if (nextIndex === null) return;
     e.preventDefault();
-    const nextIndex =
-      e.key === 'ArrowRight'
-        ? Math.min(maxIndex, activeIndex + 1)
-        : Math.max(0, activeIndex - 1);
     const targetOption = options[nextIndex];
     if (targetOption.value !== value) {
       onChange(targetOption.value);
@@ -272,7 +278,7 @@ export function SegmentedToggle<T extends string>({
       aria-label={ariaLabel}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
-      className={`icab-glass-toggle-track relative inline-grid touch-none select-none ${
+      className={`icab-glass-toggle-track relative inline-grid max-w-full touch-none select-none ${
         isTriple ? 'grid-cols-3' : 'grid-cols-2'
       } rounded-full ${isSmall ? 'p-0.5' : 'p-1'}`}
     >
@@ -311,14 +317,15 @@ export function SegmentedToggle<T extends string>({
             }}
             type="button"
             role={isTabs ? 'tab' : undefined}
+            tabIndex={isTabs ? (isSelected ? 0 : -1) : undefined}
             aria-selected={isTabs ? isSelected : undefined}
             aria-pressed={isTabs ? undefined : isSelected}
             onClick={() => handleTabClick(option.value)}
-            className={`relative z-10 inline-flex touch-none select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full transition-colors duration-150 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+            className={`relative z-10 inline-flex min-w-0 touch-none select-none items-center justify-center gap-1.5 overflow-hidden text-ellipsis whitespace-nowrap rounded-full transition-colors duration-150 tabular-nums [&>svg]:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
               isSmall
                 ? 'px-3.5 py-1 text-[11px] sm:text-xs'
                 : isTriple
-                  ? 'px-3 py-1.5 text-xs lg:px-4 lg:text-sm xl:px-5'
+                  ? 'px-2.5 py-1.5 text-xs sm:px-3 lg:px-4 lg:text-sm xl:px-5'
                   : 'px-5 py-1.5 text-sm'
             } ${
               isSelected
@@ -331,10 +338,10 @@ export function SegmentedToggle<T extends string>({
             }`}
           >
             {option.icon}
-            <span>{option.label}</span>
+            <span className="min-w-0 truncate">{option.label}</span>
             {option.badge !== undefined && (
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[11px] font-semibold transition-colors duration-150 ${
+                className={`shrink-0 rounded-full px-1.5 py-0.2 text-[11px] font-semibold transition-colors duration-150 ${
                   isVisuallyActive
                     ? 'border border-white/30 bg-white/25 text-white'
                     : 'bg-black/20 text-white/85'

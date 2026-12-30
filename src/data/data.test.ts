@@ -86,6 +86,8 @@ describe('EXTRACTION_PROMPT', () => {
     }
 
     expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('"keyStatus": "unofficial-ai"');
+    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('"Law" — 100 marks, 60 min');
+    expect(EXTRACTION_PROMPT_AI_ANSWERS).toContain('50 Short Questions × 2 marks = 100 marks');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('official answer sheet');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('"keyStatus": "official"');
     expect(EXTRACTION_PROMPT_WITH_ANSWERS).toContain('[ICAB 2025 Synthesis]');
@@ -161,6 +163,7 @@ describe('CA Exam Registry & Sample Papers', () => {
       expect(exam.keyStatus).toBe('unofficial-ai');
       expect(exam.passPercentage).toBe(50);
 
+      expect(meta.label).toBe(exam.examTitle);
       expect(meta.questionCount).toBe(exam.questions.length);
       expect(meta.totalMarks).toBe(expectedTotalMarks);
       expect(meta.durationMinutes).toBe(expectedDurationMinutes);
@@ -361,5 +364,33 @@ describe('CA Exam Registry & Sample Papers', () => {
     if (!missing.ok) {
       expect(missing.issues[0].message).toMatch(/not found/i);
     }
+  });
+
+  it('infers subject groups accurately (law before business, word-boundary it/mi) and caches parsed exams', async () => {
+    let loadCalls = 0;
+    const validRaw = JSON.stringify(TEST_CA_EXAM);
+    const registry = createCAExamRegistry({
+      './exams/icab-business-law-2.json': async () => {
+        loadCalls += 1;
+        return validRaw;
+      },
+      './exams/audit-practice.json': async () => validRaw,
+      './exams/preliminary-mock.json': async () => validRaw,
+      './exams/ca-it-mock.json': async () => validRaw,
+      './exams/ca-mi-mock.json': async () => validRaw,
+    });
+
+    const bySlug = new Map(registry.exams.map((e) => [e.slug, e.subjectGroup]));
+    expect(bySlug.get('icab-business-law-2')).toBe('Law');
+    expect(bySlug.get('audit-practice')).toBe('Other');
+    expect(bySlug.get('preliminary-mock')).toBe('Other');
+    expect(bySlug.get('ca-it-mock')).toBe('Information Technology');
+    expect(bySlug.get('ca-mi-mock')).toBe('Management Information');
+
+    const first = await registry.loadCAExam('icab-business-law-2');
+    const second = await registry.loadCAExam('icab-business-law-2');
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    expect(loadCalls).toBe(1);
   });
 });

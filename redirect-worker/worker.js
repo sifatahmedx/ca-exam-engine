@@ -3,7 +3,7 @@
  *
  * Preserves pathname and query string across all routes:
  *   - OPTIONS       -> 204 No Content with CORS headers
- *   - GET / HEAD    -> 302 Found to https://caexam.pages.dev${pathname}${search}
+ *   - GET / HEAD    -> 301 Moved Permanently to https://caexam.pages.dev${pathname}${search}
  *   - POST / other  -> 307 Temporary Redirect to https://caexam.pages.dev${pathname}${search}
  */
 
@@ -30,14 +30,14 @@ export default {
 
     const url = new URL(request.url);
     const location = `${TARGET_ORIGIN}${url.pathname}${url.search}`;
-    // Flip 302 -> 301 once the Cloudflare Pages migration is verified in production.
-    const status = method === 'GET' || method === 'HEAD' ? 302 : 307;
+    const isPermanent = method === 'GET' || method === 'HEAD';
+    const status = isPermanent ? 301 : 307;
 
     return new Response(null, {
       status,
       headers: {
         Location: location,
-        'Cache-Control': 'no-store',
+        'Cache-Control': isPermanent ? 'public, max-age=3600' : 'no-store',
         'Access-Control-Allow-Origin': '*',
       },
     });

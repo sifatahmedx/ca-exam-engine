@@ -2,13 +2,13 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resolveQuestionExhibits } from '../domain/exhibits';
 import { stripAnswerSecrets } from '../domain/parser';
 import type { AnswerValue } from '../domain/types';
 import { TEST_CA_EXAM } from '../test/fixtures';
 import {
   AttemptScenarioQuestion,
   ScenarioWorkspace,
-  resolveScenarioExhibits,
 } from './ScenarioWorkspace';
 
 const attemptExam = stripAnswerSecrets(TEST_CA_EXAM);
@@ -36,7 +36,7 @@ describe('ScenarioWorkspace', () => {
       ],
     };
 
-    const resolved = resolveScenarioExhibits(withLocalExhibit, attemptExam.exhibits);
+    const resolved = resolveQuestionExhibits(withLocalExhibit, attemptExam.exhibits);
     expect(resolved.map((e) => e.id)).toEqual(['ex-sofp', 'ex-local']);
   });
 
@@ -140,5 +140,95 @@ describe('ScenarioWorkspace', () => {
 
     await user.click(screen.getByRole('button', { name: 'Flag question' }));
     expect(onToggleFlag).toHaveBeenCalledWith(q.id);
+  });
+
+  it('supports keyboard ArrowLeft/ArrowRight navigation with roving tabIndex on mobile view tabs', async () => {
+    const user = userEvent.setup();
+    const q = getScenarioQuestion();
+
+    render(
+      <ScenarioWorkspace
+        question={q}
+        displayIndex={1}
+        examExhibits={attemptExam.exhibits}
+        answer={undefined}
+        isFlagged={false}
+        onAnswerChange={vi.fn()}
+        onClearAnswer={vi.fn()}
+        onToggleFlag={vi.fn()}
+      />,
+    );
+
+    const exhibitsTab = screen.getByRole('tab', { name: /Exhibits/i });
+    const proformaTab = screen.getByRole('tab', { name: /Pro-forma Statement/i });
+
+    expect(exhibitsTab).toHaveAttribute('tabindex', '0');
+    expect(proformaTab).toHaveAttribute('tabindex', '-1');
+
+    exhibitsTab.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(proformaTab).toHaveAttribute('aria-selected', 'true');
+    expect(proformaTab).toHaveAttribute('tabindex', '0');
+    expect(exhibitsTab).toHaveAttribute('tabindex', '-1');
+    expect(document.activeElement).toBe(proformaTab);
+
+    await user.keyboard('{ArrowLeft}');
+    expect(exhibitsTab).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(exhibitsTab);
+  });
+
+  it('guards against Object.prototype row IDs and applies responsive mobile classes', () => {
+    const base = getScenarioQuestion();
+    const protoQuestion: AttemptScenarioQuestion = {
+      ...base,
+      proForma: {
+        ...base.proForma,
+        rows: [
+          {
+            id: 'toString',
+            kind: 'numeric',
+            label: 'Proto-safe numeric row',
+            indent: 2,
+          },
+          {
+            id: 'constructor',
+            kind: 'dropdown',
+            label: 'Proto-safe dropdown row',
+            options: ['Inflow', 'Outflow'],
+            indent: 1,
+          },
+        ],
+      },
+    };
+
+    const { container } = render(
+      <ScenarioWorkspace
+        question={protoQuestion}
+        displayIndex={1}
+        examExhibits={attemptExam.exhibits}
+        answer={{ kind: 'scenario', rows: {} }}
+        isFlagged={false}
+        onAnswerChange={vi.fn()}
+        onClearAnswer={vi.fn()}
+        onToggleFlag={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('0 / 2 filled')).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Question 1' }).className).toContain(
+      'scroll-mt-36',
+    );
+
+    const numericRow = container.querySelector('tr[data-row-kind="numeric"]');
+    expect(numericRow?.className).toContain('flex-col');
+    expect(numericRow?.className).toContain('min-[480px]:table-row');
+
+    const numericInput = screen.getByLabelText('Proto-safe numeric row');
+    expect(numericInput.className).toContain('text-base');
+    expect(numericInput.className).toContain('sm:text-sm');
+
+    const dropdown = screen.getByLabelText('Proto-safe dropdown row');
+    expect(dropdown.className).toContain('text-base');
+    expect(dropdown.className).toContain('sm:text-sm');
   });
 });

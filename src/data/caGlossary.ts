@@ -570,6 +570,27 @@ const RAW_GLOSSARY_ENTRIES: GlossaryEntry[] = [
     definition:
       'A bank-issued guarantee assuring a seller that payment will be made once required shipping documents are presented.',
   },
+  {
+    term: 'BDT',
+    fullForm: 'Bangladeshi Taka',
+    category: 'Accounting',
+    definition:
+      'Bangladeshi Taka — official currency of Bangladesh, widely used in ICAB financial statements and tax computations.',
+  },
+  {
+    term: 'R&D',
+    fullForm: 'Research and Development',
+    category: 'Accounting',
+    definition:
+      'Research activities (expensed as incurred) and development activities (capitalized as an intangible asset once IAS 38 recognition criteria are met).',
+  },
+  {
+    term: 'A/R',
+    fullForm: 'Accounts Receivable',
+    category: 'Accounting',
+    definition:
+      'Amounts owed to an entity by customers for goods sold or services rendered on credit, recognized as a current asset.',
+  },
 
   // Assurance
   {
@@ -716,6 +737,13 @@ const RAW_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   },
   {
     term: 'PE',
+    fullForm: 'Price-to-Earnings Ratio',
+    category: 'Business, Technology & Finance',
+    definition:
+      'Market share price divided by earnings per share (EPS), indicating how much investors pay for each unit of earnings.',
+  },
+  {
+    term: 'P/E',
     fullForm: 'Price-to-Earnings Ratio',
     category: 'Business, Technology & Finance',
     definition:
@@ -1246,6 +1274,13 @@ const RAW_GLOSSARY_ENTRIES: GlossaryEntry[] = [
       'ICAB’s digital verification platform assigning a unique Document Verification Code (DVC) to authenticated audited financial statements.',
   },
   {
+    term: 'DVC',
+    fullForm: 'Document Verification Code',
+    category: 'Assurance',
+    definition:
+      'A unique verification code generated through ICAB’s Document Verification System (DVS) to authenticate audited financial statements.',
+  },
+  {
     term: 'OAR',
     fullForm: 'Overhead Absorption Rate',
     category: 'Management Information',
@@ -1345,11 +1380,86 @@ for (const entry of RAW_GLOSSARY_ENTRIES) {
   }
 }
 
-export function lookupGlossary(term: string, subject?: string): GlossaryEntry | null {
-  const normalized = term.trim().toUpperCase();
-  if (!normalized) return null;
+const ALLOWED_TITLE_CASE_ABBREVS = new Set(['Dr', 'Cr']);
 
-  const candidates = glossaryByKey.get(normalized);
+function countUppercaseLetters(value: string): number {
+  let count = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code >= 65 && code <= 90) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function isSingleWordAcronymEntry(entry: GlossaryEntry): boolean {
+  return !/\s/.test(entry.term) && /[A-Z]/.test(entry.term);
+}
+
+function matchesAcronymCasing(rawTrimmed: string, entry: GlossaryEntry): boolean {
+  if (!isSingleWordAcronymEntry(entry)) {
+    return true;
+  }
+  const upperCount = countUppercaseLetters(rawTrimmed);
+  if (upperCount === 0) {
+    // Never match all-lowercase common English words (e.g. "smart", "man", "bin", "tin", "ram", "raid", "it", "at")
+    return false;
+  }
+  if (upperCount === 1) {
+    // Permit standard accounting abbreviations like "Dr"/"Cr", reject sentence-start Title Case words like "Smart"/"At"/"It"
+    return ALLOWED_TITLE_CASE_ABBREVS.has(rawTrimmed);
+  }
+  return true;
+}
+
+function getGlossaryCandidateKeys(rawTrimmed: string): string[] {
+  const normalizedApostrophe = rawTrimmed.replace(/\u2019/g, "'");
+  const keys: string[] = [];
+  const pushKey = (key: string) => {
+    if (key && !keys.includes(key)) {
+      keys.push(key);
+    }
+  };
+
+  pushKey(normalizedApostrophe.toUpperCase());
+
+  // Possessive acronyms: ICAB's, BSEC's, ISAs', R&D's, SaaS's
+  const possessiveMatch = /^([A-Za-z0-9&/]{2,10})(?:'s|s')$/.exec(
+    normalizedApostrophe,
+  );
+  if (possessiveMatch && countUppercaseLetters(possessiveMatch[1]) >= 2) {
+    pushKey(possessiveMatch[1].toUpperCase());
+  }
+
+  // Pluralized acronyms with strictly lowercase trailing 's': ISAs, KPIs, AGMs, AOPs, SROs, DVCs
+  const pluralMatch = /^([A-Za-z0-9&/]{2,10})s$/.exec(normalizedApostrophe);
+  if (pluralMatch && countUppercaseLetters(pluralMatch[1]) >= 2) {
+    pushKey(pluralMatch[1].toUpperCase());
+  }
+
+  return keys;
+}
+
+export function lookupGlossary(term: string, subject?: string): GlossaryEntry | null {
+  const trimmed = term.trim();
+  if (!trimmed) return null;
+
+  const candidateKeys = getGlossaryCandidateKeys(trimmed);
+  let candidates: GlossaryEntry[] | undefined;
+  for (const key of candidateKeys) {
+    const found = glossaryByKey.get(key);
+    if (found && found.length > 0) {
+      const casingMatched = found.filter((entry) =>
+        matchesAcronymCasing(trimmed, entry),
+      );
+      if (casingMatched.length > 0) {
+        candidates = casingMatched;
+        break;
+      }
+    }
+  }
+
   if (!candidates || candidates.length === 0) {
     return null;
   }

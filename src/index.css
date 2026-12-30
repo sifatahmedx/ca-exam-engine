@@ -1,12 +1,12 @@
 @import "tailwindcss";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/noto-sans-bengali/400.css";
-@import "@fontsource/noto-sans-bengali/500.css";
-@import "@fontsource/noto-sans-bengali/600.css";
-@import "@fontsource/noto-sans-bengali/700.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/noto-sans-bengali/bengali-400.css";
+@import "@fontsource/noto-sans-bengali/bengali-500.css";
+@import "@fontsource/noto-sans-bengali/bengali-600.css";
+@import "@fontsource/noto-sans-bengali/bengali-700.css";
 
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, "Noto Sans Bengali", sans-serif;
@@ -40,8 +40,6 @@
   }
 
   body {
-    background-color: #f4f5f7;
-    color: #212529;
     line-height: 1.75;
   }
 
@@ -112,15 +110,6 @@
   max-inline-size: 100%;
 }
 
-@keyframes icab-ribbon-drift {
-  0% {
-    background-position: 0 0, 0 0, 0% 50%;
-  }
-  100% {
-    background-position: 0 0, 0 0, 100% 50%;
-  }
-}
-
 @keyframes icab-card-enter {
   from {
     opacity: 0;
@@ -144,9 +133,7 @@
     ),
     radial-gradient(520px circle at 14% 0%, rgba(255, 255, 255, 0.14), transparent 65%),
     linear-gradient(120deg, #78070b 0%, #9e0b0f 38%, #be151b 68%, #73060a 100%);
-  background-size: 100% 100%, 100% 100%, 200% 200%;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  animation: icab-ribbon-drift 20s ease-in-out infinite alternate;
 }
 
 .icab-blue-ribbon {
@@ -161,9 +148,7 @@
     ),
     radial-gradient(560px circle at 16% 0%, rgba(186, 230, 253, 0.16), transparent 64%),
     linear-gradient(115deg, #003a61 0%, #005a92 38%, #0e77b8 70%, #004a7a 100%);
-  background-size: 100% 100%, 100% 100%, 200% 200%;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  animation: icab-ribbon-drift 18s ease-in-out infinite alternate;
 }
 
 .icab-page-canvas {
@@ -555,15 +540,16 @@
     radial-gradient(640px circle at 10% 0%, rgba(56, 178, 240, 0.24), transparent 65%),
     linear-gradient(
       115deg,
-      rgba(0, 74, 122, 0.8) 0%,
-      rgba(0, 98, 158, 0.76) 48%,
-      rgba(0, 121, 191, 0.76) 100%
+      rgb(0, 74, 122) 0%,
+      rgb(0, 98, 158) 48%,
+      rgb(0, 121, 191) 100%
     );
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
 }
 
 .icab-glass-sticky-red {
+  isolation: isolate;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
@@ -593,6 +579,7 @@
 }
 
 .icab-glass-bar {
+  isolation: isolate;
   border-top: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -722,8 +709,6 @@
     scroll-behavior: auto;
   }
 
-  .icab-red-banner,
-  .icab-blue-ribbon,
   .icab-card-enter,
   .icab-glass-lookup {
     animation: none !important;

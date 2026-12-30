@@ -14,6 +14,7 @@ interface CalculatorState {
   accumulator: number | null;
   operator: Operator | null;
   waitingForOperand: boolean;
+  operatorPending: boolean;
   error: boolean;
 }
 
@@ -22,6 +23,7 @@ const INITIAL_STATE: CalculatorState = {
   accumulator: null,
   operator: null,
   waitingForOperand: false,
+  operatorPending: false,
   error: false,
 };
 
@@ -87,16 +89,24 @@ export function CalculatorPopover({
       if (prev.error) {
         return { ...INITIAL_STATE, display: digit };
       }
-      if (prev.waitingForOperand) {
-        return { ...prev, display: digit, waitingForOperand: false };
+      if (prev.waitingForOperand || /[eE]/.test(prev.display)) {
+        return {
+          ...prev,
+          display: digit,
+          waitingForOperand: false,
+          operatorPending: false,
+        };
       }
       if (prev.display === '0') {
-        return { ...prev, display: digit };
+        return { ...prev, display: digit, operatorPending: false };
+      }
+      if (prev.display === '-0') {
+        return { ...prev, display: `-${digit}`, operatorPending: false };
       }
       if (prev.display.length >= 16) {
         return prev;
       }
-      return { ...prev, display: `${prev.display}${digit}` };
+      return { ...prev, display: `${prev.display}${digit}`, operatorPending: false };
     });
   }
 
@@ -105,19 +115,50 @@ export function CalculatorPopover({
       if (prev.error) {
         return { ...INITIAL_STATE, display: '0.' };
       }
-      if (prev.waitingForOperand) {
-        return { ...prev, display: '0.', waitingForOperand: false };
+      if (prev.waitingForOperand || /[eE]/.test(prev.display)) {
+        return {
+          ...prev,
+          display: '0.',
+          waitingForOperand: false,
+          operatorPending: false,
+        };
       }
       if (prev.display.includes('.')) {
         return prev;
       }
-      return { ...prev, display: `${prev.display}.` };
+      return { ...prev, display: `${prev.display}.`, operatorPending: false };
     });
   }
 
   function toggleSign() {
     setState((prev) => {
-      if (prev.error || prev.display === '0') return prev;
+      if (prev.error) {
+        return { ...INITIAL_STATE, display: '-0' };
+      }
+      if (prev.operatorPending) {
+        return {
+          ...prev,
+          display: '-0',
+          waitingForOperand: false,
+          operatorPending: false,
+        };
+      }
+      if (prev.display === '0') {
+        return {
+          ...prev,
+          display: '-0',
+          waitingForOperand: false,
+          operatorPending: false,
+        };
+      }
+      if (prev.display === '-0') {
+        return {
+          ...prev,
+          display: '0',
+          waitingForOperand: false,
+          operatorPending: false,
+        };
+      }
       const next = prev.display.startsWith('-')
         ? prev.display.slice(1)
         : `-${prev.display}`;
@@ -139,7 +180,8 @@ export function CalculatorPopover({
       return {
         ...prev,
         display: formatCalcNumber(percentValue),
-        waitingForOperand: false,
+        waitingForOperand: true,
+        operatorPending: false,
       };
     });
   }
@@ -151,7 +193,7 @@ export function CalculatorPopover({
   function clearEntry() {
     setState((prev) => {
       if (prev.error) return INITIAL_STATE;
-      return { ...prev, display: '0', waitingForOperand: false };
+      return { ...prev, display: '0', waitingForOperand: false, operatorPending: false };
     });
   }
 
@@ -159,6 +201,9 @@ export function CalculatorPopover({
     setState((prev) => {
       if (prev.error) return INITIAL_STATE;
       if (prev.waitingForOperand) return prev;
+      if (/[eE]/.test(prev.display)) {
+        return { ...prev, display: '0' };
+      }
       if (
         prev.display.length <= 1 ||
         (prev.display.length === 2 && prev.display.startsWith('-'))
@@ -175,7 +220,7 @@ export function CalculatorPopover({
       const current = Number(prev.display);
       if (!Number.isFinite(current)) return prev;
 
-      if (prev.accumulator !== null && prev.operator && !prev.waitingForOperand) {
+      if (prev.accumulator !== null && prev.operator && !prev.operatorPending) {
         const result = applyOperator(prev.accumulator, current, prev.operator);
         if (result === null || !Number.isFinite(result)) {
           return {
@@ -183,6 +228,7 @@ export function CalculatorPopover({
             accumulator: null,
             operator: null,
             waitingForOperand: true,
+            operatorPending: false,
             error: true,
           };
         }
@@ -191,6 +237,7 @@ export function CalculatorPopover({
           accumulator: result,
           operator: nextOp,
           waitingForOperand: true,
+          operatorPending: true,
           error: false,
         };
       }
@@ -200,6 +247,7 @@ export function CalculatorPopover({
         accumulator: current,
         operator: nextOp,
         waitingForOperand: true,
+        operatorPending: true,
       };
     });
   }
@@ -208,7 +256,7 @@ export function CalculatorPopover({
     setState((prev) => {
       if (prev.error) return prev;
       if (prev.accumulator === null || !prev.operator) {
-        return { ...prev, waitingForOperand: true };
+        return { ...prev, waitingForOperand: true, operatorPending: false };
       }
       const current = Number(prev.display);
       if (!Number.isFinite(current)) return prev;
@@ -219,6 +267,7 @@ export function CalculatorPopover({
           accumulator: null,
           operator: null,
           waitingForOperand: true,
+          operatorPending: false,
           error: true,
         };
       }
@@ -227,12 +276,16 @@ export function CalculatorPopover({
         accumulator: null,
         operator: null,
         waitingForOperand: true,
+        operatorPending: false,
         error: false,
       };
     });
   }
 
   function handlePanelKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      return;
+    }
     if (e.key >= '0' && e.key <= '9') {
       e.preventDefault();
       inputDigit(e.key);
@@ -258,9 +311,13 @@ export function CalculatorPopover({
       evaluateEquals();
       return;
     }
-    if (e.key === 'Enter' && (e.target as HTMLElement | null)?.tagName !== 'BUTTON') {
-      e.preventDefault();
-      evaluateEquals();
+    if (e.key === 'Enter') {
+      const targetEl = e.target as HTMLElement | null;
+      const keepNativeEnter = targetEl?.closest('button[data-calc-keep-enter="true"]') !== null;
+      if (!keepNativeEnter) {
+        e.preventDefault();
+        evaluateEquals();
+      }
       return;
     }
     if (e.key === 'Backspace') {
@@ -273,7 +330,7 @@ export function CalculatorPopover({
       clearEntry();
       return;
     }
-    if (e.key === 'c' || e.key === 'C') {
+    if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       clearAll();
       return;
@@ -302,64 +359,75 @@ export function CalculatorPopover({
     }`;
 
   return (
-    <div
-      ref={panelRef}
-      role="dialog"
-      aria-label="Calculator"
-      aria-modal="false"
-      tabIndex={-1}
-      onKeyDown={handlePanelKeyDown}
-      className={`fixed bottom-16 right-4 z-40 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-300 bg-white p-3 shadow-2xl focus:outline-none lg:bottom-4 ${className}`.trim()}
-    >
-      {/* Header */}
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Calculator
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close calculator"
-          className="rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf]"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
-
-      {/* Display */}
-      <div className="mb-2.5 rounded-lg border border-slate-200 bg-slate-900 px-3 py-2 text-right text-white">
-        <div
-          aria-live="off"
-          className="min-h-4 text-[11px] font-medium text-slate-400 tabular-nums"
-        >
-          {pendingExpression}
+    <>
+      {/* Unobtrusive mobile/tablet backdrop so tapping outside dismisses cleanly */}
+      <div
+        aria-hidden="true"
+        data-testid="calculator-backdrop"
+        onClick={onClose}
+        className="fixed inset-0 z-[35] bg-slate-900/15 lg:hidden"
+      />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-label="Calculator"
+        aria-modal="false"
+        tabIndex={-1}
+        onKeyDown={handlePanelKeyDown}
+        className={`fixed bottom-3 right-3 sm:bottom-16 sm:right-4 lg:bottom-4 z-40 w-[min(18rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl border border-slate-300 bg-white p-3 shadow-2xl focus:outline-none ${className}`.trim()}
+      >
+        {/* Header */}
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            Calculator
+          </span>
+          <button
+            type="button"
+            data-calc-keep-enter="true"
+            onClick={onClose}
+            aria-label="Close calculator"
+            className="rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6cbf]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
-        <output
-          aria-label="Calculator display"
-          className="block truncate font-mono text-xl font-semibold tracking-tight tabular-nums"
-        >
-          {state.display}
-        </output>
-      </div>
 
-      {/* Keypad */}
-      <div className="grid grid-cols-4 gap-1.5">
-        <button
-          type="button"
-          onClick={clearAll}
-          aria-label="Clear all"
-          className={utilityButtonClass}
-        >
-          C
-        </button>
-        <button
-          type="button"
-          onClick={clearEntry}
-          aria-label="Clear entry"
-          className={utilityButtonClass}
-        >
-          CE
-        </button>
+        {/* Display */}
+        <div className="mb-2.5 rounded-lg border border-slate-200 bg-slate-900 px-3 py-2 text-right text-white">
+          <div
+            aria-live="off"
+            className="min-h-4 text-[11px] font-medium text-slate-400 tabular-nums"
+          >
+            {pendingExpression}
+          </div>
+          <output
+            aria-label="Calculator display"
+            className="block truncate font-mono text-xl font-semibold tracking-tight tabular-nums"
+          >
+            {state.display}
+          </output>
+        </div>
+
+        {/* Keypad */}
+        <div className="grid grid-cols-4 gap-1.5">
+          <button
+            type="button"
+            data-calc-keep-enter="true"
+            onClick={clearAll}
+            aria-label="Clear all"
+            className={utilityButtonClass}
+          >
+            C
+          </button>
+          <button
+            type="button"
+            data-calc-keep-enter="true"
+            onClick={clearEntry}
+            aria-label="Clear entry"
+            className={utilityButtonClass}
+          >
+            CE
+          </button>
         <button
           type="button"
           onClick={backspace}
@@ -475,6 +543,7 @@ export function CalculatorPopover({
           =
         </button>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

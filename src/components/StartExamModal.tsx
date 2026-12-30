@@ -4,7 +4,7 @@ import {
   MAX_EXAM_DURATION_MINUTES,
   clampExamDurationMinutes,
 } from '../domain/timer';
-import type { Exam, ExamOverrides } from '../domain/types';
+import type { AttemptExam, Exam, ExamOverrides } from '../domain/types';
 import {
   loadSavedStudentName,
   normalizeStudentName,
@@ -15,11 +15,11 @@ import {
   isInformationTechnologyExam,
 } from '../config/leaderboard';
 import { formatScore, getSubjectCounts } from '../utils/format';
-import { getSubjectBadgeClass } from '../utils/subjects';
+import { getPrimarySubject, getSubjectBadgeClass } from '../utils/subjects';
 import { ModalDialog } from './ModalDialog';
 
 export interface StagedExamState {
-  exam: Exam;
+  exam: Exam | AttemptExam;
   examSlug?: string;
   examId?: string;
   examKind?: 'official' | 'custom';
@@ -43,7 +43,7 @@ export interface StartExamModalProps {
   saveWarning?: string | null;
   onClose: () => void;
   onStartExam: (
-    exam: Exam,
+    exam: Exam | AttemptExam,
     overrides: ExamOverrides,
     isRetryAttempt?: boolean,
     meta?: StartExamMeta,
@@ -56,9 +56,19 @@ export function StartExamModal({
   onClose,
   onStartExam,
 }: StartExamModalProps) {
-  const [nameInput, setNameInput] = useState('');
+  const [nameInput, setNameInput] = useState(() =>
+    stagedExam ? loadSavedStudentName() : '',
+  );
   const [nameTouched, setNameTouched] = useState(false);
-  const [durationInput, setDurationInput] = useState('');
+  const [durationInput, setDurationInput] = useState(() =>
+    stagedExam
+      ? String(
+          Math.round(
+            clampExamDurationMinutes(stagedExam.overrides.durationMinutes),
+          ),
+        )
+      : '',
+  );
 
   const nameInputId = useId();
   const durationInputId = useId();
@@ -89,7 +99,7 @@ export function StartExamModal({
         ? isInformationTechnologyExam({
             courseSlug: stagedExam.courseSlug,
             examSlug: stagedExam.examSlug,
-            examSubject: stagedExam.exam.subject,
+            examSubject: getPrimarySubject(stagedExam.exam),
             subjects: subjectBreakdown.map((s) => s.subject),
           })
         : false,
@@ -297,7 +307,7 @@ export function StartExamModal({
                 onChange={(e) => setNameInput(e.target.value)}
                 onBlur={() => setNameTouched(true)}
                 placeholder="e.g. Sifat Ahmed"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20 sm:text-sm"
               />
               {!isNameValid && nameTouched ? (
                 <p className="mt-1 text-xs text-rose-600">
@@ -325,7 +335,7 @@ export function StartExamModal({
                 step={1}
                 value={durationInput}
                 onChange={(e) => setDurationInput(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20"
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 tabular-nums focus:border-[#0f6cbf] focus:outline-none focus:ring-2 focus:ring-[#0f6cbf]/20 sm:text-sm"
               />
               {!isDurationValid ? (
                 <p className="mt-1 text-xs text-rose-600">

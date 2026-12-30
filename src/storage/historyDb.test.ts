@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { scoreAttempt } from '../domain/scoring';
 import type { AnswerValue, Exam, HistoryEntry } from '../domain/types';
+import { openAppDb, resetAppDbCache } from './indexedDb';
 import {
   HISTORY_DB_NAME,
   HISTORY_DB_VERSION,
@@ -146,5 +147,19 @@ describe('historyDb IndexedDB persistence (ADR-0001)', () => {
     const clearRes = await clearHistory();
     expect(clearRes.ok).toBe(false);
     expect(clearRes.available).toBe(false);
+  });
+
+  it('reuses a cached IDBDatabase connection across calls and resets cleanly on onclose', async () => {
+    resetAppDbCache();
+    const db1 = await openAppDb();
+    const db2 = await openAppDb();
+    expect(db1).toBe(db2);
+
+    // Trigger onclose handler to invalidate cache
+    if (typeof db1.onclose === 'function') {
+      db1.onclose(new Event('close'));
+    }
+    const db3 = await openAppDb();
+    expect(db3).not.toBe(db1);
   });
 });

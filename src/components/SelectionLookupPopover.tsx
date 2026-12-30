@@ -11,6 +11,7 @@ import { BookOpen, ExternalLink, Globe, Search, Volume2, X } from 'lucide-react'
 import {
   buildGoogleSearchUrl,
   classifySelection,
+  isAcronymWord,
   isHoverStopWord,
   lookupSelection,
   type ClassifiedSelection,
@@ -45,18 +46,38 @@ interface ComputedPosition {
   placement: 'above' | 'below';
 }
 
-const MIN_DESKTOP_IPAD_WIDTH_QUERY = '(min-width: 768px)';
+const MOBILE_SHEET_QUERY = '(max-width: 639px)';
+const FINE_HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 const COARSE_POINTER_QUERY = '(pointer: coarse)';
+const NO_HOVER_QUERY = '(hover: none)';
 const VIEWPORT_PADDING = 12;
 const LOOKUP_CARD_WIDTH = 340;
 const SEARCH_BAR_ESTIMATED_WIDTH = 228;
-const LOOKUP_CARD_ESTIMATED_HEIGHT = 270;
+const LOOKUP_CARD_ESTIMATED_HEIGHT = 360;
 const SEARCH_BAR_ESTIMATED_HEIGHT = 48;
 const HOVER_DWELL_MS = 400;
 const HOVER_CLOSE_GRACE_MS = 240;
 const INTERACTIVE_SELECTOR = 'button, a, input, textarea, select';
-const WORD_CHAR_RE = /[A-Za-z0-9'-]/;
+const WORD_CHAR_RE = /[A-Za-z0-9'\u2019-]/;
+const SYMBOL_SPAN_CHAR_RE = /[A-Za-z0-9'\u2019&/-]/;
+const SYMBOL_TERM_RE = /^[A-Z]{1,3}[&/][A-Z]{1,3}(?:['\u2019]s|s)?$/;
 const CORPORATE_SUFFIX_RE = /^\s+(?:Ltd\.?|Limited|Co\.?|Company|Corp\.?|Inc\.?|Group)\b/i;
+
+const elementContainerIds = new WeakMap<Element, string>();
+let nextElementContainerId = 1;
+
+function getContainerId(el: Element): string {
+  const explicit =
+    el.getAttribute('data-lookup-question-id')?.trim() ||
+    el.getAttribute('aria-label')?.trim();
+  if (explicit) return explicit;
+  const cached = elementContainerIds.get(el);
+  if (cached) return cached;
+  const created = `q-${nextElementContainerId}`;
+  nextElementContainerId += 1;
+  elementContainerIds.set(el, created);
+  return created;
+}
 
 function getElementFromNode(node: Node | null): Element | null {
   if (!node) return null;
@@ -102,32 +123,83 @@ function collectBlockAwareText(node: Node): string {
   return BLOCK_TAGS.has(el.tagName) ? `\n${out}\n` : out;
 }
 
-function resolveQuestionContext(node: Node | null): {
+function resolveQuestionContext(
+  node: Node | null,
+  includeContextText: boolean,
+): {
   subject?: string;
   contextText?: string;
+  containerId: string;
 } {
   const el = getElementFromNode(node);
   const subjectEl = el?.closest('[data-lookup-subject]');
-  if (!subjectEl) return {};
+  if (!subjectEl) return { containerId: '' };
   const subject = subjectEl.getAttribute('data-lookup-subject')?.trim() || undefined;
+  const containerId = getContainerId(subjectEl);
+  if (!includeContextText) {
+    return { subject, containerId };
+  }
   const contextText = collectBlockAwareText(subjectEl).trim() || undefined;
-  return { subject, contextText };
+  return { subject, contextText, containerId };
 }
 
-function supportsDesktopOrIpad(): boolean {
+function isMobileViewport(): boolean {
   if (typeof window === 'undefined') return false;
   if (typeof window.matchMedia === 'function') {
-    return window.matchMedia(MIN_DESKTOP_IPAD_WIDTH_QUERY).matches;
+    const mql = window.matchMedia(MOBILE_SHEET_QUERY);
+    if (mql.matches) return true;
   }
-  return window.innerWidth >= 768;
+  return window.innerWidth < 640;
+}
+
+function supportsFineHoverPointer(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    if (window.matchMedia(FINE_HOVER_QUERY).matches) {
+      return true;
+    }
+    if (
+      window.matchMedia(COARSE_POINTER_QUERY).matches ||
+      window.matchMedia(NO_HOVER_QUERY).matches
+    ) {
+      return false;
+    }
+  }
+  return typeof navigator === 'undefined' || (navigator.maxTouchPoints ?? 0) === 0;
 }
 
 function isTouchDevice(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (typeof window.matchMedia === 'function' && window.matchMedia(COARSE_POINTER_QUERY).matches) {
-    return true;
+  return !supportsFineHoverPointer();
+}
+
+function getAnchorRectForRange(range: Range, preferBelow: boolean): AnchorRect | null {
+  const clientRects =
+    typeof range.getClientRects === 'function'
+      ? Array.from(range.getClientRects()).filter((r) => r.width > 0 || r.height > 0)
+      : [];
+  if (clientRects.length > 0) {
+    const target = preferBelow ? clientRects[clientRects.length - 1] : clientRects[0];
+    return {
+      top: target.top,
+      bottom: target.bottom,
+      left: target.left,
+      right: target.right,
+      width: target.width,
+      height: target.height,
+    };
   }
-  return typeof navigator !== 'undefined' && (navigator.maxTouchPoints ?? 0) > 0;
+  const rect = range.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) {
+    return null;
+  }
+  return {
+    top: rect.top,
+    bottom: rect.bottom,
+    left: rect.left,
+    right: rect.right,
+    width: rect.width,
+    height: rect.height,
+  };
 }
 
 function computePosition(
@@ -245,29 +317,73 @@ function getWordAtPoint(
   if (!text) return null;
 
   let idx = Math.max(0, Math.min(caret.offset, text.length));
-  if (idx === text.length || !WORD_CHAR_RE.test(text[idx] ?? '')) {
-    if (idx > 0 && WORD_CHAR_RE.test(text[idx - 1] ?? '')) {
+  if (idx === text.length || !SYMBOL_SPAN_CHAR_RE.test(text[idx] ?? '')) {
+    if (idx > 0 && SYMBOL_SPAN_CHAR_RE.test(text[idx - 1] ?? '')) {
       idx -= 1;
     } else {
       return null;
     }
   }
 
-  let start = idx;
-  while (start > 0 && WORD_CHAR_RE.test(text[start - 1] ?? '')) {
-    start -= 1;
+  // First check whether the hovered span is a short uppercase symbol acronym (e.g. R&D, P/E, A/R)
+  let symStart = idx;
+  while (symStart > 0 && SYMBOL_SPAN_CHAR_RE.test(text[symStart - 1] ?? '')) {
+    symStart -= 1;
   }
-  let end = idx + 1;
-  while (end < text.length && WORD_CHAR_RE.test(text[end] ?? '')) {
-    end += 1;
+  let symEnd = idx + 1;
+  while (symEnd < text.length && SYMBOL_SPAN_CHAR_RE.test(text[symEnd] ?? '')) {
+    symEnd += 1;
+  }
+  while (
+    symStart < symEnd &&
+    (text[symStart] === '-' ||
+      text[symStart] === "'" ||
+      text[symStart] === '\u2019' ||
+      text[symStart] === '&' ||
+      text[symStart] === '/')
+  ) {
+    symStart += 1;
+  }
+  while (
+    symEnd > symStart &&
+    (text[symEnd - 1] === '-' ||
+      text[symEnd - 1] === "'" ||
+      text[symEnd - 1] === '\u2019' ||
+      text[symEnd - 1] === '&' ||
+      text[symEnd - 1] === '/')
+  ) {
+    symEnd -= 1;
   }
 
-  // Trim leading/trailing hyphens or apostrophes
-  while (start < end && (text[start] === '-' || text[start] === "'")) {
-    start += 1;
-  }
-  while (end > start && (text[end - 1] === '-' || text[end - 1] === "'")) {
-    end -= 1;
+  let start = symStart;
+  let end = symEnd;
+  const symbolCandidate = text.slice(symStart, symEnd);
+  if (!SYMBOL_TERM_RE.test(symbolCandidate)) {
+    if (!WORD_CHAR_RE.test(text[idx] ?? '')) {
+      return null;
+    }
+    start = idx;
+    while (start > 0 && WORD_CHAR_RE.test(text[start - 1] ?? '')) {
+      start -= 1;
+    }
+    end = idx + 1;
+    while (end < text.length && WORD_CHAR_RE.test(text[end] ?? '')) {
+      end += 1;
+    }
+    while (
+      start < end &&
+      (text[start] === '-' || text[start] === "'" || text[start] === '\u2019')
+    ) {
+      start += 1;
+    }
+    while (
+      end > start &&
+      (text[end - 1] === '-' ||
+        text[end - 1] === "'" ||
+        text[end - 1] === '\u2019')
+    ) {
+      end -= 1;
+    }
   }
 
   if (end - start < 2) return null;
@@ -309,8 +425,13 @@ function getWordAtPoint(
     return null;
   }
 
-  const { subject, contextText } = resolveQuestionContext(node);
-  const key = `hover:${classified.kind}:${classified.cleanedText}:${subject ?? ''}`;
+  const needsContext =
+    classified.kind === 'word' && isAcronymWord(classified.cleanedText);
+  const { subject, contextText, containerId } = resolveQuestionContext(
+    node,
+    needsContext,
+  );
+  const key = `hover:${classified.kind}:${classified.cleanedText}:${subject ?? ''}:${containerId}`;
   return { classified, anchor, key, subject, contextText };
 }
 
@@ -318,7 +439,8 @@ export function SelectionLookupPopover({
   containerRef,
   hoverEnabled = true,
 }: SelectionLookupPopoverProps) {
-  const [enabled, setEnabled] = useState<boolean>(() => supportsDesktopOrIpad());
+  const [isMobileSheet, setIsMobileSheet] = useState<boolean>(() => isMobileViewport());
+  const [canHover, setCanHover] = useState<boolean>(() => supportsFineHoverPointer());
   const [active, setActive] = useState<ActivePopoverState | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<LookupResult | null>(null);
@@ -327,10 +449,12 @@ export function SelectionLookupPopover({
 
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const inFlightKeyRef = useRef<string | null>(null);
   const debounceTimerRef = useRef<number | null>(null);
   const hoverDwellTimerRef = useRef<number | null>(null);
   const hoverCloseTimerRef = useRef<number | null>(null);
   const isPointerDownRef = useRef(false);
+  const lastPointerTypeRef = useRef<string>('mouse');
   const lastLookupKeyRef = useRef<string | null>(null);
   const activeRef = useRef<ActivePopoverState | null>(null);
 
@@ -371,6 +495,7 @@ export function SelectionLookupPopover({
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
+    inFlightKeyRef.current = null;
     lastLookupKeyRef.current = null;
     setActive(null);
     setLoading(false);
@@ -385,11 +510,22 @@ export function SelectionLookupPopover({
       hoverCloseTimerRef.current = window.setTimeout(() => {
         hoverCloseTimerRef.current = null;
         if (activeRef.current?.mode === 'hover') {
-          dismiss();
+          // Close the previous hover card without cancelling a pending dwell timer for a newly hovered word
+          if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+            abortControllerRef.current = null;
+          }
+          inFlightKeyRef.current = null;
+          lastLookupKeyRef.current = null;
+          setActive(null);
+          setLoading(false);
+          setResult(null);
+          setPosition(null);
+          setAudioError(false);
         }
       }, delayMs);
     },
-    [clearHoverCloseTimer, dismiss],
+    [clearHoverCloseTimer],
   );
 
   // Close hover card if hoverEnabled is switched off
@@ -403,38 +539,42 @@ export function SelectionLookupPopover({
     }
   }, [clearHoverCloseTimer, clearHoverDwellTimer, dismiss, hoverEnabled]);
 
-  // Gate strictly to Desktop & iPad (>= 768px)
+  // Track mobile bottom-sheet viewport (< 640px) and fine-hover capability reactively
   useEffect(() => {
-    const syncViewport = () => {
-      const next = supportsDesktopOrIpad();
-      setEnabled(next);
-      if (!next) {
+    const syncCapabilities = () => {
+      setIsMobileSheet(isMobileViewport());
+      const nextCanHover = supportsFineHoverPointer();
+      setCanHover(nextCanHover);
+      if (!nextCanHover && activeRef.current?.mode === 'hover') {
         dismiss();
       }
     };
 
-    syncViewport();
+    syncCapabilities();
 
-    let mql: MediaQueryList | null = null;
+    const mqls: MediaQueryList[] = [];
     if (typeof window.matchMedia === 'function') {
-      mql = window.matchMedia(MIN_DESKTOP_IPAD_WIDTH_QUERY);
-      if (typeof mql.addEventListener === 'function') {
-        mql.addEventListener('change', syncViewport);
-      } else if (typeof mql.addListener === 'function') {
-        mql.addListener(syncViewport);
-      }
-    }
-    window.addEventListener('resize', syncViewport);
-
-    return () => {
-      if (mql) {
-        if (typeof mql.removeEventListener === 'function') {
-          mql.removeEventListener('change', syncViewport);
-        } else if (typeof mql.removeListener === 'function') {
-          mql.removeListener(syncViewport);
+      for (const query of [MOBILE_SHEET_QUERY, FINE_HOVER_QUERY, COARSE_POINTER_QUERY]) {
+        const mql = window.matchMedia(query);
+        mqls.push(mql);
+        if (typeof mql.addEventListener === 'function') {
+          mql.addEventListener('change', syncCapabilities);
+        } else if (typeof mql.addListener === 'function') {
+          mql.addListener(syncCapabilities);
         }
       }
-      window.removeEventListener('resize', syncViewport);
+    }
+    window.addEventListener('resize', syncCapabilities);
+
+    return () => {
+      for (const mql of mqls) {
+        if (typeof mql.removeEventListener === 'function') {
+          mql.removeEventListener('change', syncCapabilities);
+        } else if (typeof mql.removeListener === 'function') {
+          mql.removeListener(syncCapabilities);
+        }
+      }
+      window.removeEventListener('resize', syncCapabilities);
     };
   }, [dismiss]);
 
@@ -459,6 +599,16 @@ export function SelectionLookupPopover({
         return;
       }
 
+      // Never abort an identical in-flight hover request when the pointer jiggles within the same word
+      if (
+        mode === 'hover' &&
+        inFlightKeyRef.current === key &&
+        abortControllerRef.current &&
+        !abortControllerRef.current.signal.aborted
+      ) {
+        return;
+      }
+
       lastLookupKeyRef.current = key;
       setAudioError(false);
 
@@ -466,6 +616,7 @@ export function SelectionLookupPopover({
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
       }
+      inFlightKeyRef.current = null;
 
       if (mode === 'hover') {
         if (classified.kind === 'sentence' || classified.kind === 'search-only') {
@@ -475,6 +626,7 @@ export function SelectionLookupPopover({
 
         const controller = new AbortController();
         abortControllerRef.current = controller;
+        inFlightKeyRef.current = key;
 
         lookupSelection(classified, { signal: controller.signal, subject, contextText })
           .then((res) => {
@@ -505,6 +657,11 @@ export function SelectionLookupPopover({
             if (lastLookupKeyRef.current === key) {
               lastLookupKeyRef.current = null;
             }
+          })
+          .finally(() => {
+            if (inFlightKeyRef.current === key) {
+              inFlightKeyRef.current = null;
+            }
           });
         return;
       }
@@ -526,6 +683,7 @@ export function SelectionLookupPopover({
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      inFlightKeyRef.current = key;
       setLoading(true);
       setResult(null);
 
@@ -543,6 +701,11 @@ export function SelectionLookupPopover({
           }
           setResult({ source: 'none', reason: 'error' });
           setLoading(false);
+        })
+        .finally(() => {
+          if (inFlightKeyRef.current === key) {
+            inFlightKeyRef.current = null;
+          }
         });
     },
     [],
@@ -556,7 +719,7 @@ export function SelectionLookupPopover({
     contextText?: string;
   } | null => {
     const container = containerRef.current;
-    if (!container || !supportsDesktopOrIpad()) return null;
+    if (!container) return null;
 
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
@@ -587,21 +750,18 @@ export function SelectionLookupPopover({
     const classified = classifySelection(sel.toString());
     if (!classified) return null;
 
-    const rect = range.getBoundingClientRect();
-    if (!rect || (rect.width === 0 && rect.height === 0)) {
+    const anchor = getAnchorRectForRange(range, isTouchDevice());
+    if (!anchor) {
       return null;
     }
 
-    const anchor: AnchorRect = {
-      top: rect.top,
-      bottom: rect.bottom,
-      left: rect.left,
-      right: rect.right,
-      width: rect.width,
-      height: rect.height,
-    };
-    const { subject, contextText } = resolveQuestionContext(range.startContainer);
-    const key = `sel:${classified.kind}:${classified.rawText}:${subject ?? ''}`;
+    const needsContext =
+      classified.kind === 'word' && isAcronymWord(classified.cleanedText);
+    const { subject, contextText, containerId } = resolveQuestionContext(
+      range.startContainer,
+      needsContext,
+    );
+    const key = `sel:${classified.kind}:${classified.rawText}:${subject ?? ''}:${containerId}`;
 
     return { classified, anchor, key, subject, contextText };
   }, [containerRef]);
@@ -637,9 +797,11 @@ export function SelectionLookupPopover({
     [applySelection, clearSelectionTimer],
   );
 
-  // Selection event listeners (fixed for 2-word drag selections on desktop)
+  // Selection event listeners (cross-device: desktop, Windows touch laptops, tablets & phones)
   useEffect(() => {
-    if (!enabled) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      lastPointerTypeRef.current = event.pointerType || 'mouse';
+    };
 
     const handleMouseDown = (event: MouseEvent) => {
       const target = event.target as Node | null;
@@ -678,9 +840,10 @@ export function SelectionLookupPopover({
     };
 
     const handleSelectionChange = () => {
-      const touch = isTouchDevice();
+      const touchInteraction =
+        isTouchDevice() || lastPointerTypeRef.current === 'touch';
       // Never pop up or re-target mid-drag while desktop mouse button is held down
-      if (!touch && isPointerDownRef.current) {
+      if (!touchInteraction && isPointerDownRef.current) {
         return;
       }
 
@@ -699,11 +862,12 @@ export function SelectionLookupPopover({
         return;
       }
 
-      if (touch) {
+      if (touchInteraction) {
         scheduleSelectionCheck(280);
       }
     };
 
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('mousedown', handleMouseDown);
     document.addEventListener('mouseup', handleMouseUp);
     document.addEventListener('keyup', handleKeyUp);
@@ -712,6 +876,7 @@ export function SelectionLookupPopover({
 
     return () => {
       clearSelectionTimer();
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('mousedown', handleMouseDown);
       document.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('keyup', handleKeyUp);
@@ -723,13 +888,12 @@ export function SelectionLookupPopover({
     clearHoverDwellTimer,
     clearSelectionTimer,
     dismiss,
-    enabled,
     scheduleSelectionCheck,
   ]);
 
-  // Desktop hover-to-lookup listener
+  // Desktop & fine-pointer hover-to-lookup listener
   useEffect(() => {
-    if (!enabled || !hoverEnabled || isTouchDevice()) return;
+    if (!hoverEnabled || !canHover) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -801,7 +965,7 @@ export function SelectionLookupPopover({
     clearHoverCloseTimer,
     clearHoverDwellTimer,
     containerRef,
-    enabled,
+    canHover,
     hoverEnabled,
     openLookup,
     scheduleHoverClose,
@@ -847,8 +1011,8 @@ export function SelectionLookupPopover({
         return;
       }
 
-      const rect = sel.getRangeAt(0).getBoundingClientRect();
-      if (!rect || (rect.width === 0 && rect.height === 0) || !isAnchorVisible(rect)) {
+      const anchor = getAnchorRectForRange(sel.getRangeAt(0), isTouchDevice());
+      if (!anchor || (!isMobileSheet && !isAnchorVisible(anchor))) {
         dismiss();
         return;
       }
@@ -857,14 +1021,7 @@ export function SelectionLookupPopover({
         prev
           ? {
               ...prev,
-              anchor: {
-                top: rect.top,
-                bottom: rect.bottom,
-                left: rect.left,
-                right: rect.right,
-                width: rect.width,
-                height: rect.height,
-              },
+              anchor,
             }
           : null,
       );
@@ -874,7 +1031,7 @@ export function SelectionLookupPopover({
     return () => {
       window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [active !== null, dismiss]);
+  }, [active !== null, dismiss, isMobileSheet]);
 
   // Cleanup in-flight lookup on unmount
   useEffect(() => {
@@ -892,9 +1049,9 @@ export function SelectionLookupPopover({
       active.selection.kind === 'search-only' ||
       (!loading && result?.source === 'none'));
 
-  // Measure and clamp popover coordinates
+  // Measure and clamp popover coordinates for tablet/desktop (>= 640px)
   useLayoutEffect(() => {
-    if (!active) {
+    if (!active || isMobileSheet) {
       setPosition(null);
       return;
     }
@@ -914,9 +1071,9 @@ export function SelectionLookupPopover({
           : LOOKUP_CARD_ESTIMATED_HEIGHT;
 
     setPosition(computePosition(active.anchor, width, height, isTouchDevice()));
-  }, [active, isSearchOnlyBar, loading, result]);
+  }, [active, isMobileSheet, isSearchOnlyBar, loading, result]);
 
-  if (!enabled || !active || typeof document === 'undefined') {
+  if (!active || typeof document === 'undefined') {
     return null;
   }
 
@@ -969,13 +1126,22 @@ export function SelectionLookupPopover({
         ref={popoverRef}
         role="dialog"
         aria-label="Selection actions"
+        data-layout={isMobileSheet ? 'bottom-sheet' : 'popover'}
         onMouseEnter={handlePopoverMouseEnter}
         onMouseLeave={handlePopoverMouseLeave}
-        style={{
-          left: `${initialPosition.left}px`,
-          top: `${initialPosition.top}px`,
-        }}
-        className="icab-glass-lookup fixed z-50 flex items-center gap-1 rounded-full px-2 py-1.5"
+        style={
+          isMobileSheet
+            ? undefined
+            : {
+                left: `${initialPosition.left}px`,
+                top: `${initialPosition.top}px`,
+              }
+        }
+        className={
+          isMobileSheet
+            ? 'icab-glass-lookup fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-1 rounded-full px-2 py-1.5'
+            : 'icab-glass-lookup fixed z-50 flex max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full px-2 py-1.5'
+        }
       >
         <a
           href={googleUrl}
@@ -1017,17 +1183,26 @@ export function SelectionLookupPopover({
       ref={popoverRef}
       role="dialog"
       aria-label="Word lookup"
+      data-layout={isMobileSheet ? 'bottom-sheet' : 'popover'}
       onMouseEnter={handlePopoverMouseEnter}
       onMouseLeave={handlePopoverMouseLeave}
-      style={{
-        left: `${initialPosition.left}px`,
-        top: `${initialPosition.top}px`,
-        width: `min(${LOOKUP_CARD_WIDTH}px, calc(100vw - ${VIEWPORT_PADDING * 2}px))`,
-      }}
-      className="icab-glass-lookup fixed z-50 flex flex-col overflow-hidden rounded-2xl text-slate-900"
+      style={
+        isMobileSheet
+          ? undefined
+          : {
+              left: `${initialPosition.left}px`,
+              top: `${initialPosition.top}px`,
+              width: `min(${LOOKUP_CARD_WIDTH}px, calc(100vw - 1.5rem))`,
+            }
+      }
+      className={
+        isMobileSheet
+          ? 'icab-glass-lookup fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex max-h-[min(360px,calc(100dvh-2rem))] w-[min(360px,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-col overflow-hidden rounded-2xl text-slate-900'
+          : 'icab-glass-lookup fixed z-50 flex max-h-[min(360px,calc(100dvh-2rem))] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl text-slate-900'
+      }
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-2 border-b border-slate-200/70 px-4 pb-2.5 pt-3">
+      <div className="flex shrink-0 items-start justify-between gap-2 border-b border-slate-200/70 px-4 pb-2.5 pt-3">
         <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#0f6cbf]">
             {isWikipedia ? (
@@ -1084,7 +1259,7 @@ export function SelectionLookupPopover({
       </div>
 
       {/* Body */}
-      <div className="max-h-56 overflow-y-auto px-4 py-3 text-sm leading-relaxed">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm leading-relaxed">
         {loading && (
           <div className="space-y-2 py-1" aria-label="Loading definition">
             <div className="h-3 w-20 animate-pulse rounded bg-slate-200/90" />
@@ -1194,7 +1369,7 @@ export function SelectionLookupPopover({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-slate-200/70 bg-white/55 px-3 py-2">
+      <div className="shrink-0 border-t border-slate-200/70 bg-white/55 px-3 py-2">
         <a
           href={googleUrl}
           target="_blank"

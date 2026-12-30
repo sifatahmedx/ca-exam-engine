@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, memo, useMemo, type ReactNode } from 'react';
 import { parseInlineMarkup } from '../domain/markup';
 import type { InlineToken } from '../domain/types';
 
@@ -41,7 +41,7 @@ function renderTokens(tokens: readonly InlineToken[], keyPrefix: string): ReactN
  * XSS-safe renderer for Exam inline markup (ADR-0003).
  * Renders InlineToken[] purely as React nodes; never uses dangerouslySetInnerHTML.
  */
-export function RichText({ text, className }: RichTextProps) {
-  const tokens = parseInlineMarkup(text);
+export const RichText = memo(function RichText({ text, className }: RichTextProps) {
+  const tokens = useMemo(() => parseInlineMarkup(text), [text]);
   return <span className={className}>{renderTokens(tokens, 'rt')}</span>;
-}
+});

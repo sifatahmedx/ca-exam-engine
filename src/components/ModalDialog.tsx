@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 export interface ModalDialogProps {
@@ -12,9 +12,31 @@ export interface ModalDialogProps {
   dismissOnBackdrop?: boolean;
 }
 
+function restoreFocusIfNeeded(
+  target: HTMLElement | null,
+  dialog?: HTMLDialogElement | null,
+): void {
+  if (!target || !target.isConnected || typeof target.focus !== 'function') return;
+  const active = document.activeElement;
+  if (
+    !active ||
+    active === document.body ||
+    active === document.documentElement ||
+    (dialog ? dialog.contains(active) : false)
+  ) {
+    try {
+      target.focus({ preventScroll: true });
+    } catch {
+      target.focus();
+    }
+  }
+}
+
 /**
  * Accessible native <dialog> modal wrapper.
- * Uses showModal() in real browsers with a safe fallback for jsdom test environments.
+ * Uses showModal() in real browsers with a safe fallback for jsdom test environments,
+ * cleanly calls dialog.close() on open->false transitions, and restores keyboard focus
+ * back to the triggering element on close.
  */
 export function ModalDialog({
   open,
@@ -27,23 +49,65 @@ export function ModalDialog({
   dismissOnBackdrop = true,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const closingProgrammaticallyRef = useRef(false);
   const pressedOutsideRef = useRef(false);
+  const openRef = useRef(open);
+  openRef.current = open;
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !open || dialog.open) return;
+  // Capture trigger element before commit mounts any [autoFocus] child inside the dialog.
+  if (open && !previousFocusRef.current && typeof document !== 'undefined') {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      !dialogRef.current?.contains(active)
+    ) {
+      previousFocusRef.current = active;
+    }
+  }
 
-    if (typeof dialog.showModal === 'function') {
-      try {
-        dialog.showModal();
-      } catch {
+  useLayoutEffect(() => {
+    if (!open) {
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      restoreFocusIfNeeded(prev);
+      return;
+    }
+
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') {
+        try {
+          dialog.showModal();
+        } catch {
+          dialog.setAttribute('open', '');
+        }
+      } else {
         dialog.setAttribute('open', '');
       }
-    } else {
-      dialog.setAttribute('open', '');
     }
+
+    return () => {
+      closingProgrammaticallyRef.current = true;
+      try {
+        if (dialog.open) {
+          if (typeof dialog.close === 'function') {
+            dialog.close();
+          } else {
+            dialog.removeAttribute('open');
+          }
+        }
+      } finally {
+        closingProgrammaticallyRef.current = false;
+      }
+
+      restoreFocusIfNeeded(previousFocusRef.current, dialog);
+    };
   }, [open]);
 
   if (!open) {
@@ -74,7 +138,10 @@ export function ModalDialog({
         onClose();
       }}
       onClose={() => {
-        if (open) onClose();
+        const dialog = dialogRef.current;
+        if (openRef.current && !closingProgrammaticallyRef.current && (!dialog || !dialog.open)) {
+          onClose();
+        }
       }}
       onPointerDown={(e) => {
         if (!dismissOnBackdrop) return;

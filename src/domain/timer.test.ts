@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_EXAM_DURATION_MINUTES,
+  clampExamDurationMinutes,
   createDeadline,
   formatHMMSS,
   formatMMSS,
@@ -10,6 +12,18 @@ import {
 } from './timer';
 
 describe('timer utilities (ADR-0002 wall-clock Deadline)', () => {
+  it('clamps exam durationMinutes strictly to [1, MAX_EXAM_DURATION_MINUTES] including sub-1 fractions', () => {
+    expect(clampExamDurationMinutes(0.4)).toBe(1);
+    expect(clampExamDurationMinutes(0.01)).toBe(1);
+    expect(clampExamDurationMinutes(0)).toBe(1);
+    expect(clampExamDurationMinutes(-10)).toBe(1);
+    expect(clampExamDurationMinutes(Number.NaN)).toBe(1);
+    expect(clampExamDurationMinutes(Number.POSITIVE_INFINITY)).toBe(1);
+    expect(clampExamDurationMinutes(1)).toBe(1);
+    expect(clampExamDurationMinutes(60)).toBe(60);
+    expect(clampExamDurationMinutes(180)).toBe(MAX_EXAM_DURATION_MINUTES);
+  });
+
   it('creates an absolute wall-clock Deadline from startedAt and durationMinutes', () => {
     const startedAt = 1_700_000_000_000;
     expect(createDeadline(startedAt, 45)).toBe(startedAt + 45 * 60_000);

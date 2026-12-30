@@ -1,10 +1,12 @@
 import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as markup from '../domain/markup';
 import { RichText } from './RichText';
 
 describe('RichText (ADR-0003 XSS-safe inline markup)', () => {
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
   });
   it('renders bold, italic, underline, and line breaks as semantic React elements', () => {
     const { container } = render(
@@ -36,5 +38,23 @@ describe('RichText (ADR-0003 XSS-safe inline markup)', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('u')).toBeNull();
     expect(container.textContent).toBe(payload);
+  });
+
+  it('memoizes inline markup parsing across unchanged text re-renders', () => {
+    const parseSpy = vi.spyOn(markup, 'parseInlineMarkup');
+    const { rerender } = render(<RichText text="Hello **world**" className="a" />);
+    expect(parseSpy).toHaveBeenCalledTimes(1);
+
+    // Same props -> React.memo skips re-render
+    rerender(<RichText text="Hello **world**" className="a" />);
+    expect(parseSpy).toHaveBeenCalledTimes(1);
+
+    // Changing className only -> useMemo skips re-parsing text
+    rerender(<RichText text="Hello **world**" className="b" />);
+    expect(parseSpy).toHaveBeenCalledTimes(1);
+
+    // Changing text -> parses new text once
+    rerender(<RichText text="Updated *text*" className="b" />);
+    expect(parseSpy).toHaveBeenCalledTimes(2);
   });
 });
