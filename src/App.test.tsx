@@ -104,7 +104,7 @@ describe('CA Exam Engine UI integration', () => {
       within(library).getByText('BTF Level 1'),
     ).toBeInTheDocument();
     expect(
-      within(library).getByText('Information Technology Introductory Exam'),
+      within(library).getByText('Information Technology Level 1'),
     ).toBeInTheDocument();
     expect(
       within(library).getByText('ICAB Certificate Level Business Law Sample Paper'),
@@ -159,14 +159,14 @@ describe('CA Exam Engine UI integration', () => {
     await user.click(within(filters).getByRole('button', { name: /^Assurance/i }));
     expect(within(library).getByText('Assurance Level 1')).toBeInTheDocument();
     expect(
-      within(library).queryByText('Information Technology Introductory Exam'),
+      within(library).queryByText('Information Technology Level 1'),
     ).not.toBeInTheDocument();
 
     await user.click(
       within(filters).getByRole('button', { name: /^Information Technology/i }),
     );
     expect(
-      within(library).getByText('Information Technology Introductory Exam'),
+      within(library).getByText('Information Technology Level 1'),
     ).toBeInTheDocument();
     expect(within(library).queryByText('Assurance Level 1')).not.toBeInTheDocument();
 
@@ -202,7 +202,7 @@ describe('CA Exam Engine UI integration', () => {
     const noteText = 'Note: The main exam will be based on 25 MCQ only.';
     const library = screen.getByRole('region', { name: /Exams Library/i });
     const itCard = within(library).getByRole('button', {
-      name: /Information Technology Introductory Exam/i,
+      name: /Information Technology Level 1/i,
     });
     const assuranceCard = within(library).getByRole('button', {
       name: /Assurance Level 1/i,
@@ -240,7 +240,7 @@ describe('CA Exam Engine UI integration', () => {
     await user.click(within(filters).getByRole('button', { name: /^Accounting/i }));
     expect(within(library).getByText(TEST_CA_EXAM.examTitle)).toBeInTheDocument();
     expect(
-      within(library).queryByText('Information Technology Introductory Exam'),
+      within(library).queryByText('Information Technology Level 1'),
     ).not.toBeInTheDocument();
 
     // Persisted across reload
@@ -988,7 +988,7 @@ describe('CA Exam Engine UI integration', () => {
     expect(getCardTitles()).toEqual([
       'Information Technology Final Exam',
       'Information Technology Intermediate Exam',
-      'Information Technology Introductory Exam',
+      'Information Technology Level 1',
     ]);
   });
 

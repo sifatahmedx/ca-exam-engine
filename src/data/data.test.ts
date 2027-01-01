@@ -199,7 +199,7 @@ describe('CA Exam Registry & Sample Papers', () => {
     expect(exam.questions.reduce((sum, q) => sum + q.marks, 0)).toBe(100);
   });
 
-  it('verifies Information Technology Introductory Exam has 50 questions × 1 mark = 50', async () => {
+  it('verifies Information Technology Level 1 has 50 questions × 1 mark = 50', async () => {
     const loaded = await loadCAExam('icab-information-technology-sample');
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;

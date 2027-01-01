@@ -51,7 +51,7 @@ const KNOWN_CA_CATALOG: Record<string, StaticExamCatalogEntry> = {
     keyStatus: 'unofficial-ai',
   },
   'icab-information-technology-sample': {
-    label: 'Information Technology Introductory Exam',
+    label: 'Information Technology Level 1',
     subjectGroup: 'Information Technology',
     subjects: ['Information Technology'],
     questionCount: 50,
