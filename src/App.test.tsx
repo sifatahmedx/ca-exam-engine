@@ -1179,4 +1179,42 @@ describe('CA Exam Engine UI integration', () => {
       await screen.findByRole('region', { name: /Recent History/i }),
     ).toBeInTheDocument();
   });
+
+  it('switches the top header button from Finish attempt to Submit on the Summary screen and reverts on Return to attempt', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const startModal = await importTestExamViaModal(user);
+    await startModalWithName(user, startModal, 'Sifat Ahmed');
+
+    const finishBtn = await screen.findByRole('button', { name: /^Finish attempt$/i });
+    await user.click(finishBtn);
+
+    const summarySection = await screen.findByRole('region', {
+      name: /Summary of attempt/i,
+    });
+    const header = document.querySelector('header')!;
+    const submitHeaderBtn = within(header).getByRole('button', { name: /^Submit$/i });
+    expect(submitHeaderBtn).toBeInTheDocument();
+    expect(
+      within(header).queryByRole('button', { name: /^Finish attempt$/i }),
+    ).not.toBeInTheDocument();
+
+    await user.click(submitHeaderBtn);
+    const confirmDialog = await screen.findByRole('dialog', { name: /Confirmation/i });
+    expect(
+      within(confirmDialog).getByRole('button', { name: /Submit all and finish/i }),
+    ).toBeInTheDocument();
+    await user.click(within(confirmDialog).getByRole('button', { name: /^Cancel$/i }));
+
+    await user.click(
+      within(summarySection).getByRole('button', { name: /Return to attempt/i }),
+    );
+    expect(
+      await within(header).findByRole('button', { name: /^Finish attempt$/i }),
+    ).toBeInTheDocument();
+    expect(
+      within(header).queryByRole('button', { name: /^Submit$/i }),
+    ).not.toBeInTheDocument();
+  });
 });

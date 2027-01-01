@@ -897,11 +897,13 @@ export function ExamView({
             />
           </div>
 
-          {/* Finish Attempt CTA (Row 1 right on mobile; final right CTA on >= md) */}
+          {/* Finish Attempt / Submit CTA (Row 1 right on mobile; final right CTA on >= md) */}
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={openSummary}
+            onClick={
+              viewMode === 'summary' ? () => setSubmitModalOpen(true) : openSummary
+            }
             className="icab-btn-dynamic icab-glass-blue order-3 ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white disabled:pointer-events-none disabled:opacity-60 sm:px-3.5 sm:py-1.5 sm:text-xs md:order-6 md:ml-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {isSubmitting ? (
@@ -909,6 +911,8 @@ export function ExamView({
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 <span>Submitting...</span>
               </>
+            ) : viewMode === 'summary' ? (
+              'Submit'
             ) : (
               'Finish attempt'
             )}
